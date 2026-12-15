@@ -1,0 +1,269 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{pdftitle={The Johnson Linear Program at the Packing Transition},
+ pdfauthor={G\"okhan Mergen},pdfsubject={Information Theory Preprint},
+ pdfkeywords={Constant-weight codes, Johnson scheme, linear programming, Hahn polynomials}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\LP}{M_{\rm LP}}
+\newcommand{\fall}[2]{(#1)_{\underline{#2}}}
+\title{The Johnson Linear Program at the Packing Transition}
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+AI research agents assisted in preparing this draft. An independent AI referee checked the arguments. Lean~4 verification is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/johnson-lp-transition.html}.
+Source archive: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+\markboth{The Johnson Linear Program at the Packing Transition}{The Johnson Linear Program at the Packing Transition}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+How much does the Delsarte linear program improve on subset packing for sparse binary constant-weight codes? We determine its exact unrounded optimum and unique maximizing intersection distribution for all sufficiently large terms of a class of sequences. The weight $w$ tends to infinity, distinct supports share fewer than $k$ elements, $k/w$ tends to $t$ strictly between zero and one, and the length divided by $w^2$ tends to $c$ greater than half the larger of $(1-t)^2$ and $t(1-t)$. A formula in the finite parameters covers both transitions where the active inequalities change. We express the low Hahn transforms as a probability vector. Three inequalities suffice to determine its optimum, and strict concavity identifies degree $k-1$ as the optimal addition when degrees $0$ and $k$ alone are infeasible. Two alternating series then certify the remaining inequalities. For $t=1/2$ and $c=1/6$, the optimum is asymptotic to five times the packing bound divided by $w$, where shortening followed by the Plotkin bound gives nine in place of five. Realizability of the distribution by a code remains open in general.
+\end{abstract}
+\begin{IEEEkeywords}
+Constant-weight codes, Delsarte linear programming, Hahn polynomials, Johnson scheme.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{E}{very} binary code of weight $w$ and minimum Hamming distance at least $2D$ packs $w$-sets in $[n]=\{1,\ldots,n\}$. For $k=w-D+1$, each $k$-set occurs in at most one support. Thus the code size is at most
+\[
+ J=\binom nk\bigg/\binom wk .
+\]
+How far below $J$ can the full Delsarte linear program go? For instance, Valiant~\cite[Secs.~1--3]{V} reports a unique LP optimum of $52$ at $(n,2D,w)=(14,6,7)$ and rules out a code of this size. Schmidt and Wei{\ss}~\cite{SW} determine optima for many classical schemes, including subspace packings, while explicitly excluding the ordinary Johnson scheme from that general solution.
+
+Consider integer sequences with
+\begin{equation}\label{sc}
+ w\to\infty,\quad k/w\to t\in(0,1),\quad n/w^2\to c\in(0,\infty).
+\end{equation}
+The two parameters controlling the transition are
+\[
+ \lambda=(1-t)^2/c,\qquad \xi=t(1-t)/c.
+\]
+We solve the full program for $\max(\lambda,\xi)<2$. Table~\ref{tab} compares unrounded bounds, using
+\[
+ s(u)=1-2(u-1)_+/u^2,\qquad
+ K=\frac{\lambda^2}{(1-t)(\lambda-1)}\quad(\lambda>1),
+\]
+where $v_+=\max(v,0)$. The anticode comparison uses the complete intersection theorem~\cite{AK}. Shortening fixes $k-2$ common elements and applies the constant-weight Plotkin bound. Section~\ref{comp} derives both comparisons.
+\begin{table}[t]
+\centering
+\caption{Leading equivalents divided by $J$ for $1<\xi<2$.}\label{tab}
+\begin{tabular}{lcc}
+\toprule
+Upper bound & $0<\lambda<1$ & $1<\lambda<2$\\
+\midrule
+Subset packing & $1$ & $1$\\
+Best code--anticode~\cite{AK} & $1/\xi$ & $1/\xi$\\
+Shortened Plotkin & inapplicable & $K/w$\\
+Full LP (this work) & $s(\xi)$ & $Ks(\xi)/w$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $\lambda,\xi>1$, shortening already gives an upper bound of order $J/w$. Yet if only degrees $0,k$ contribute among the first $k+1$ Hahn transforms, the degree-$(k+1)$ inequality forces the objective divided by $J$ to be at least $1-1/\xi+o(1)$. Section~\ref{pre} turns these degrees into coordinates of a probability vector. Section~\ref{opt} shows why degree $k-1$ resolves the conflict at minimum cost. Section~\ref{feas} checks feasibility even when either limiting parameter equals one. The result concerns the relaxation. In~\eqref{sc} even $\log J=O(w\log w)=o(n)$, so this comparison does not determine a fixed-positive-weight rate.
+
+\section{Preliminaries and Notation}\label{pre}
+Take $n\ge2w$ and $2\le k\le w-2$, as eventually holds. For $0\le j\le w$, let $q_j$ be the degree-$j$ polynomial orthogonal to lower degrees under
+\[
+ \pi_s=\binom ws\binom{n-w}{w-s}\bigg/\binom nw,\qquad 0\le s\le w,
+\]
+normalized by $q_j(w)=1$. These are the Hahn polynomials in intersection coordinates. With $B_j=\sum_s a_s q_j(s)$, the Johnson LP~\cite[Sec.~2]{V} in this normalization is
+\begin{equation}\label{lp}
+ \begin{aligned}
+ \LP&=\max B_0,\qquad B_0=\sum_s a_s,\\
+ a_w&=1,\qquad a_k=\cdots=a_{w-1}=0,\\
+ a_s&\ge0\ (0\le s<k),\qquad B_j\ge0\ (1\le j\le w).
+ \end{aligned}
+\end{equation}
+The distance index in~\cite{V} is $w-s$, and each transform is divided by its positive value on the diagonal alone.
+
+For completeness, take $j$ uniformly sampled ordered disjoint pairs $(u_i,v_i)$ of distinct coordinates and set $F(Y)=\prod_i(\mathbf1_{u_i\in Y}-\mathbf1_{v_i\in Y})$. The kernel $\mathbb E[F(Y)F(Z)]$ is positive semidefinite with positive constant diagonal. Conditional on $F(Y)\ne0$, orient each pair with its first element in $Y$. The two lists are now uniform independent samples without replacement inside and outside $Y$. The normalized kernel therefore equals, for $s=|Y\cap Z|$,
+\[
+ \sum_{i=0}^j(-1)^{j-i}\binom ji
+ \frac{\fall{s}{i}\fall{w-s}{j-i}}{\fall{w}{i}\fall{n-w}{j-i}},
+\]
+where underlines denote falling factorials. Its leading coefficient is positive since the sign from $(w-s)_{\underline{j-i}}$ cancels $(-1)^{j-i}$. For fixed pairs, $F(Z)$ is orthogonal under uniform $Z$ to every indicator $\mathbf1_{T\subseteq Z}$ with $|T|<j$, by transposing a pair disjoint from $T$. Summing over $T\subseteq Y$ shows orthogonality to $\binom sr$ for $r<j$. Thus the kernel is $q_j(s)$. To match the distance convention of~\cite[Sec.~2]{V}, fix the oriented pairs and average over $Z$ at distance $d=w-s$ from $Y$ in the Johnson scheme. A nonzero product requires exactly one member of each pair in $Z$. If $h$ pairs are reversed, the sign is $(-1)^h$ and $d-h$ further elements of $Y$ must be replaced outside the pairs. Hence
+\[
+ q_j(w-d)=
+ \frac{\sum_{h=0}^j(-1)^h\binom jh\binom{w-j}{d-h}\binom{n-w-j}{d-h}}
+ {\binom wd\binom{n-w}d},
+\]
+with out-of-range binomial coefficients zero. Ordered pair counts of codewords with intersection $s$, divided by code size, give feasible $a_s$ by positive semidefiniteness.
+
+Put $f_r(s)=\binom sr$, $f_r=\sum_{i\le r}e_{ri}q_i$ and $q_j=\sum_{r\le j}c_{jr}f_r$, with missing coefficients zero. The operator
+\[
+ \mathcal Lg(s)=(w-s)^2[g(s+1)-g(s)]
+ +s(n-2w+s)[g(s-1)-g(s)]
+\]
+omits zero boundary terms and is self-adjoint by the ratio $\pi_{s+1}/\pi_s$. Pascal's identity gives
+$\mathcal Lf_r=-r(n-r+1)f_r+(w-r+1)^2f_{r-1}$ for $r\ge1$, and $\mathcal L1=0$. Hence $\mathcal Lq_j=-j(n-j+1)q_j$ by orthogonality. Comparing coefficients in both expansions gives
+\begin{equation}\label{rec}
+ \frac{e_{r+1,i}}{e_{ri}}=\frac{(w-r)^2}{(r+1-i)(n-r-i)},\qquad
+ \frac{c_{jr}}{c_{j,r+1}}=-\frac{(w-r)^2}{(j-r)(n+1-j-r)}
+\end{equation}
+for $i\le r<w$ and $r<j\le w$, respectively. Both diagonals are positive by leading coefficients, so all $e_{ri}$ for $i\le r$ are positive. Counting common $r$-sets yields $e_{r0}=\binom wr^2/\binom nr$.
+
+Let $m_r=\sum_s a_sf_r(s)$ and $C=\binom wk$. Since $m_k=C$, the numbers
+\begin{equation}\label{prob}
+ p_h=e_{k,k-h}B_{k-h}/C,\qquad 0\le h\le k
+\end{equation}
+sum to one, are nonnegative and satisfy $p_k=B_0/J$. Thus the feasible set is bounded, closed and nonempty (the diagonal alone suffices). Conversely each probability vector gives moments
+\begin{equation}\label{mom}
+ m_r=C\sum_h p_h e_{r,k-h}/e_{k,k-h}\quad(r\le k),
+ \qquad m_r=\binom wr\quad(r>k).
+\end{equation}
+Triangular inversion from $r=w$ down gives the prescribed diagonal and zeros, then unique signed entries below $k$. Inverting the basis change through $k$ recovers~\eqref{prob}. Only the signs of the entries below $k$ and transforms above $k$ remain to be checked.
+
+\section{Exact optimum and active inequalities}\label{opt}
+We retain just $a_{k-2},B_{k+1},B_{k+2}\ge0$ beyond the simplex. To specify their coefficients set
+\[
+ Q=n-2k,\quad X_h=h(Q+h+1),\]
+\[ U=\frac{(D-1)^2}{Q},\quad H=\frac{(D-2)^2}{Q-2},
+ \quad r_i=\binom w{k+i}/C\quad(i=1,2).
+\]
+Define
+\begin{align*}
+ A_h&=\frac{(D+1)X_h}{D^2k}
+ \left(1-\frac{X_h-Q-2}{(k-1)(D+1)^2}\right),\\
+ G_h&=\frac{UX_h}{Q+X_h},\qquad
+ V_h=\frac{H(D-1)^2}{X_h+2(Q-1)}.
+\end{align*}
+With $f=U-r_1$, the three inequalities are respectively
+\begin{equation}\label{rows}
+ \sum_h A_hp_h\le1,\qquad \sum_h G_hp_h\ge f,\qquad
+ r_2-Hr_1+\sum_h V_hp_h\ge0 .
+\end{equation}
+Indeed, $a_{k-2}=m_{k-2}-(k-1)m_{k-1}+D\binom w{k-2}$. The downward factors from degree $k$ in~\eqref{mom} are $X_h/D^2$ and $(X_h-Q-2)/(D+1)^2$ by~\eqref{rec}, stopping at a zero. Substitution gives the first row after division by $D\binom w{k-2}$. Extend the low-degree formula in~\eqref{mom} up two steps with factors
+\[
+ u_h=\frac{(D-1)^2}{Q+X_h},\qquad
+ v_h=\frac{(D-2)^2}{X_h+2(Q-1)} .
+\]
+This extension has zero transforms at both new degrees by basis inversion. Subtract it from the actual moments. Since $c_{k+2,k+1}/c_{k+2,k+2}=-H$, the resulting $B_{k+i}/(Cc_{k+i,k+i})$ are the last two slacks in~\eqref{rows}, using $U-u_h=G_h$ and $u_h(H-v_h)=V_h$.
+
+\begin{theorem}\label{th}
+Under~\eqref{sc} with $\max(\lambda,\xi)<2$, put
+\[
+ P=\frac1{\max(1,A_k)},\qquad S=\frac{r_2-Hr_1+V_0}{V_0-V_k},
+ \qquad b=\min(P,S),\quad z=f/G_k,\quad m=A_1/G_1.
+\]
+For all sufficiently large terms of the sequence, $\LP=Jx$. Its unique optimizer has $p_k=x$, $p_1=y$, $p_0=1-x-y$ and all other coordinates zero, where
+\begin{equation}\label{xy}
+ \begin{aligned}
+ b\ge z:\quad & x=b,\qquad y=0,\\
+ b<z:\quad & x=\frac{1-mf}{A_k-mG_k},\qquad y=\frac{f-G_kx}{G_1}.
+ \end{aligned}
+\end{equation}
+In particular $x\to s(\xi)$ if $\lambda<1$ and $wx\to Ks(\xi)$ if $\lambda>1$. The finite formula also applies at $\lambda=1$ or $\xi=1$ without restrictions on lower-order offsets.
+\end{theorem}
+
+\subsection{Upper bound and uniqueness}
+Strict decrease of $V_h$ gives $p_k\le S$. If $A_k>1$, the bracket in $A_h$ is positive for every $h$ by monotonicity, so $p_k\le P$ in all cases. If $p_k=b<1$, equality in at least one of these bounds forces all remaining mass onto $h=0$ by strictness for $1\le h<k$. For $b=1$ the simplex alone gives uniqueness. If $b\ge z$, the vector $p_k=b$, $p_0=1-b$ with other entries zero satisfies~\eqref{rows}.
+
+Directly from $Q/w^2\to c$, $D/w\to1-t$ and $X_k=k(n-k+1)$,
+\begin{equation}\label{limits}
+\begin{gathered}
+ G_k\to\lambda,\quad G_1\to\lambda/2,\quad A_1\to1/\xi,\quad
+ A_k/w\to(1-t)(\lambda-1)/\lambda^2,\\
+ r_i\to(\lambda/\xi)^i,\quad H\to\lambda,\quad V_0\to\lambda^2/2,\quad V_k\to0,\\
+ z\to z_0=1-1/\xi,\quad S\to S_0=1-2(\xi-1)/\xi^2,\quad mf\to1-S_0.
+\end{gathered}
+\end{equation}
+Here $S_0>0$, $S_0-z_0=(2-\xi)/\xi^2>0$ and $z_0<1/2$. Thus on the second branch eventually $0<b=1/A_k<z$, $f>0$ and $A_k/G_k>1/f>m$. For $h\ge1$ the ratio
+\[
+ \frac{A_h}{G_h}=\frac{D+1}{D^2 kU}(Q+X_h)
+ \left(1-\frac{X_h-Q-2}{(k-1)(D+1)^2}\right)
+\]
+is strictly concave in $X_h$. Since the endpoint at $h=k$ strictly exceeds the value $m$ at $h=1$, every interior value exceeds $m$ as well. Consequently $A_h-mG_h$ vanishes for $h=0,1$ and is positive elsewhere. Combining the first two rows yields
+\[
+ (A_k-mG_k)p_k\le\sum_h(A_h-mG_h)p_h\le1-mf.
+\]
+As $m>0$, equality requires support in $\{0,1,k\}$ and tightness in both rows. The two equations uniquely give~\eqref{xy} since $G_1(A_k-mG_k)>0$. Cross multiplication using $A_k f>G_k$ gives $0<x<1/A_k<z$. Also $y>0$ and $x+y\le(G_k/G_1)z\to2z_0<1$ along this branch. This proves uniqueness conditional on feasibility.
+
+\subsection{Size of the candidate}
+In both branches $1/x=O(w)$, improving to $o(w)$ when $\lambda\le1$, since then $A_k$ is eventually negative or $o(w)$ and $1-mf$ stays bounded away from zero. For $\lambda<1$, eventually $P=1$ and $b\ge z$, giving $x\to\min(1,S_0)=s(\xi)$. For $\lambda>1$, $P\to0$, so $x\to0$ and $A_kx+A_1y=1$ eventually. The mixed branch is then forced if $\xi>1$, impossible if $\xi<1$, and gives $y\to0$ if $\xi=1$. Hence
+\begin{equation}\label{size}
+ y\to y_0=2(z_0)_+,\qquad wx\to K(1-y_0/\xi)=Ks(\xi)\quad(\lambda>1).
+\end{equation}
+
+\section{Feasibility of the optimizer}\label{feas}
+Suppose some omitted sign fails infinitely often. Pass to a subsequence with fixed branch, $x\to x_0$, $y\to y_0$, and a violating index whose offset from $k$ is fixed or tends to infinity. For diverging offsets a full exponential series gives a positive limit. For fixed offsets we need its truncations $E_p(-u)=\sum_{i=0}^p(-u)^i/i!$. For $0<u<2$, even truncations are positive by Taylor's theorem, and odd truncations of order at least five dominate $E_5(-u)\ge E_5(-2)=1/15$ by pairing and $\frac{d}{du}E_5(-u)=-E_4(-u)$. For $u\le1$ pairing also gives positivity except possibly at order one.
+
+\subsection{Intersection entries}
+Set $R_r=J\binom wr/\binom nr$ and $L=(Q+2)/(Dk)\to1/\xi$. By~\eqref{mom} and~\eqref{rec}, $m_r/\binom wr=xR_r+yL\mathbf1_{r=k-1}$ for $r<k$. For $s<k$ put $a=w-s$, $N=n-s$, $p=k-1-s$. Inverting the moments after removing the diagonal gives
+\begin{equation}\label{entry}
+ \frac{a_s}{\binom ws xR_s}
+ =\sum_{i=0}^p(-1)^i\frac{\fall a i^2}{i!\fall N i}
+ -\frac{(-1)^p}{xR_s}\left(\binom{a-1}p-yL\binom ap\right).
+\end{equation}
+Indeed the inversion coefficients are $(-1)^{r-s}\binom rs$, $R_{s+i}/R_s=\fall a i/\fall N i$, and the diagonal contributes the partial alternating sum of $\binom ai$.
+
+Choose $F$ bounding $w^2/(n-2w)$ eventually. If $p\to\infty$, pass to $a/w\to v$. Domination by $F^i/i!$ gives limit $e^{-v^2/c}$ for the sum. Since $R_s=\fall N{p+1}/\fall a{p+1}\ge(N/a)^{p+1}$, the correction is $O((a/N)x^{-1}F^p/p!)=o(1)$.
+
+For fixed $p$, the sum tends to $E_p(-\lambda)$. The correction vanishes for $\lambda\le1$. For $\lambda>1$, use $\binom ap/R_s\sim(a/N)\lambda^p/p!$, $wa/N\to\lambda/(1-t)$ and~\eqref{size}. The factor $1-y_0/\xi$ cancels, giving limit
+\[
+ E_p(-\lambda)-\frac{(-\lambda)^p}{p!}\frac{\lambda-1}{\lambda}.
+\]
+For $p=0,2,3,4$ respectively this is
+\[
+ 1/\lambda,\quad 1-\lambda/2,\quad 1-\lambda+\lambda^2/3,\quad
+ (2-\lambda)(\lambda^2-2\lambda+4)/8,
+\]
+all positive. For $p\ge5$ it is a convex combination of $E_{p-1}(-\lambda)$ and $E_p(-\lambda)$, with respective weights $1-1/\lambda$ and $1/\lambda$. Both truncations are positive. In all cases $p=1$ is covered exactly by the first row of~\eqref{rows}.
+
+\subsection{Hahn transforms}
+For $j=k+l>k$, let $T_i=|c_{j,j-i}|\binom w{j-i}/(c_{jj}\binom wj)$. Then $T_0=1$ and by~\eqref{rec}
+\[
+ T_i/T_{i-1}=\frac{r(w-r+1)}{i(n+2-j-r)},\qquad r=j-i+1.
+\]
+Subtract $xJ$ times the moments under $\pi$, which contributes zero to $B_j$. The residual moments vanish below $k-1$, giving
+\[
+ \frac{B_j}{c_{jj}\binom wj}
+ =\sum_{i=0}^l(-1)^iT_i(1-xR_{j-i})+(-1)^{l+1}T_{l+1}yL .
+\]
+For $l\to\infty$ take $j/w\to v$. Each fixed $T_i$ tends to $(v(1-v)/c)^i/i!$ and eventually $R_{j-i}\le R_{k+1}=O(1/w)$ for fixed $i$. Since $R_r\le1$ for $r\ge k$ and $T_i\le F^i/i!$, the sum admits a summable majorant. The final term vanishes since $yL$ stays bounded. Thus the limit is $e^{-v(1-v)/c}>0$, including $v=1$.
+
+For fixed $l$ the limit is
+\begin{equation}\label{trunc}
+ E_{l-1}(-\xi)+\frac{(-\xi)^l}{l!}
+ \left(1-x_0-\frac{y_0}{l+1}\right).
+\end{equation}
+The second row of~\eqref{rows} handles $l=1$. For $l=2$ the third row holds on the first branch. On the mixed branch $x_0+y_0/2=z_0$ by tightness, so~\eqref{trunc} is at least $1-\xi/2>0$.
+
+For $l\ge3$ the limit lies between consecutive truncations, both positive if $\xi\le1$ or $l\ge5$. For $1<\xi<2$ we have
+\[
+ x_0+y_0/4\ge z_0/2,\qquad x_0+y_0/5\le S_0.
+\]
+Indeed on the first branch $y_0=0$ and $z_0\le x_0\le S_0$, while on the second $y_0=2(z_0-x_0)$ and $x_0\le z_0<S_0$. Applying the first inequality at $l=3$ and the second at $l=4$ gives in each case the lower bound
+\[
+ 1-\xi+5\xi^2/12-\xi^3/12=(2-\xi)(\xi^2-3\xi+6)/12>0.
+\]
+This excludes every violating subsequence and completes the proof of Theorem~\ref{th}.\hfill$\square$
+
+\section{Comparison and conclusion}\label{comp}
+Fix a common $(k-2)$-subset and delete it. The remaining $M$ sets of size $a=D+1$ on $N=n-k+2$ points meet pairwise in at most one point. Cauchy--Schwarz on coordinate counts gives $(Ma)^2/N\le Ma+M(M-1)$. If $a^2>N$, then $M\le DN/(a^2-N)$. Averaging over the fixed subset multiplies this by $\binom n{k-2}/\binom w{k-2}$. Dividing by $J$ gives
+\[
+ \frac{D^2(D+1)}{(N-1)(a^2-N)}=\frac1{A_k}\sim K/w\qquad(\lambda>1).
+\]
+For $\lambda<1$ the required strict inequality fails eventually.
+
+A family of $w$-sets meeting pairwise in at least $k$ points contains at most one codeword under every permutation. Thus the best bound by this averaging method divides $\binom nw$ by the maximum family size. For $1<\xi<2$, eventually $D(2+(k-1)/2)<n<D(k+1)$. By the complete intersection theorem~\cite[p.~126, Theorem (i)]{AK} with index one, an optimal family meets $[k+2]$ in at least $k+1$ positions. Counting sets missing one or zero of these points and dividing by $\binom{n-k}{w-k}$ gives
+\[
+ \frac{(k+2)(w-k)(n-w)+(w-k)(w-k-1)}{(n-k)(n-k-1)}\to\xi .
+\]
+Hence the anticode bound divided by $J$ tends to $1/\xi$, exceeding $s(\xi)$ by $(\xi-1)(2-\xi)/\xi^2$. For $t=1/2$, $c=1/6$ we obtain $\xi=\lambda=3/2$, $K=9$ and $Ks(\xi)=5$. The comparison concerns unrounded bounds. It gives no guarantee of code existence or improvement over stronger relaxations. At $\lambda=2$ the expression $1-\lambda/2$ for the limiting normalized entry at $p=2$ vanishes. At $\xi=2$ the separation $S_0-z_0$ disappears. The proof leaves both endpoints open.
+
+\section*{Acknowledgment}
+AI agents carried out this work under human direction. An independent AI referee cross-checked the proofs and comparisons. Lean~4 verification remains pending. No separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

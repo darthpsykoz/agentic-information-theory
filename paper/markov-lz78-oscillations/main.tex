@@ -1,0 +1,823 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Oscillations in LZ78 Redundancy for Markov Sources},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={LZ78, Markov sources, redundancy, renewal theory}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{example}{Example}
+
+\title{Oscillations in LZ78 Redundancy\\for Markov Sources}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with AI assistance and cross-checked by an independent AI referee.
+Lean~4 verification is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/markov-lz78-oscillations.html};
+archives: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{LZ78 Redundancy for Markov Sources}{LZ78 Redundancy for Markov Sources}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+For a positive finite Markov source, does the redundancy of incremental Lempel--Ziv parsing approach a constant after multiplication by the logarithm of the text length? We study the ideal length obtained by coding each pointer and new letter uniformly among all pairs available at that step. We derive an explicit continuous profile for the scaled mean redundancy and characterize its full cluster interval. When directed cycle costs generate a dense subgroup of the real line, the profile is constant. For alphabets of two through five letters the converse holds. In every fixed alphabet size, possible exceptions to the converse form a locally finite set inside the positive stochastic matrices. The difficulty is that the proportions of phrases starting with different letters can oscillate, changing both weights and arguments in the depth asymptotics. We identify these proportions by a contraction. For small lattice span we bound the resulting harmonics on a complex strip. For arbitrary span we relate cancellation to positive-dimensional fibers of analytic balance equations and rule them out through five letters.
+\end{abstract}
+\begin{IEEEkeywords}
+Lempel--Ziv coding, Markov sources, redundancy, renewal theory, digital search trees.
+\end{IEEEkeywords}
+
+\newcommand{\HH}{\mathbb H}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\section{Introduction}
+\IEEEPARstart{A}{fter} each LZ78 phrase the next letter selects a subtree of the dictionary.
+For a Markov source the distribution of that letter depends on the last letter of the phrase.
+This feedback matters even for mean code length. A small periodic variation in the allocation
+of phrases changes the sampling phase of every subtree. Can the variations cancel in the
+total length?
+
+Jacquet and Szpankowski~\cite{JS} introduced the tail symbol for the binary problem.
+Their Theorem~6 and Corollary~7 express a redundancy approximation via inversion of
+a perturbed mean path length, allowing periodic terms. Their binary approximation
+charges $m(\log_2 m+1)$ bits for $m$ phrases. Relative to that expression,
+uniform coding at the actual dictionary sizes saves
+$m/\ln 2+O(\ln(m+1))$ bits by Stirling's formula.
+At $m\sim nh/\ln n$, with $h$ in nats, this shifts the scaled redundancy by
+$h/(\ln 2)^2$. The state dependence also requires care. Theorem~2 of~\cite{JS}
+compares normalized expected tail counts from two starting letters to order $O(1/m)$.
+Section~\ref{sec:profiles} gives a binary source for which their difference has a
+nonvanishing periodic term. Our argument uses their tail recurrence directly and
+retains each starting letter throughout.
+
+\begin{table}[t]
+\caption{Dependence on the number of phrases and on the source}
+\label{tab:compare}\centering\small
+\begin{tabular}{@{}p{.235\linewidth}p{.325\linewidth}p{.36\linewidth}@{}}
+\toprule
+Quantity & Binary analysis~\cite{JS} & Present results\\\midrule
+Length in bits & $m(\log_2 m+1)$ & $\log_2(m!)+m\log_2 s$\\
+Normalized tail counts & $O(1/m)$ state difference asserted in Theorem~2 & Explicit state phases, difference can have positive limsup in modulus\\
+Mean excess per symbol & Corollary~7, order $1/\log n$ with periodic terms allowed & Profile to $o(1/\log n)$ for every finite $s$\\
+Lattice case & No general noncancellation test given & Oscillation for $s\le5$ and all sufficiently small spans on compact sets for each $s$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:compare} separates the coding convention from the question of oscillation.
+We first derive a vector balance equation and a common set of Fourier weights for depth
+and tail counts. Section~\ref{sec:small} controls a finite set of harmonics at their
+individual, exponentially small scales. At large span this approximation loses force.
+Sections~\ref{sec:fib}--\ref{sec:five} instead continue the balance equations in the
+complex sizes of the subtrees. A constant profile would force depth to satisfy a
+local analytic relation with the tail counts. Exponential series near the imaginary
+axis make this impossible if the equations on proper subsets have isolated solutions.
+We prove isolation for every proper subset when the source has at most five states.
+The appendices give the probabilistic estimates,
+coefficient calculation, and two details of the boundary argument.
+
+\section{Preliminaries and Notation}
+Let $P=(p_{ij})$ be a strictly positive stochastic matrix of size $s\ge2$.
+The source is a stationary first-order chain with stationary row $\pi$.
+Write $a_{ij}=-\ln p_{ij}$, $h_i=\sum_jp_{ij}a_{ij}$, $h=\sum_i\pi_i h_i$,
+$\eps=\min p_{ij}$ and $p_*=\max p_{ij}<1$. Take $b$ to be the unique column with
+\[
+ (I-P)b=(1-h_i/h)_i,\qquad \pi b=0,
+\]
+which exists by simplicity of the stationary eigenvalue and zero stationary mean.
+The additive group generated by the costs of directed cycles, including loops,
+is dense (nonlattice) or equals $d\Z$ (lattice). In the latter case set
+$\omega=2\pi/d$ and choose $c_i$ equal modulo $d$ to the cost of a path from
+a fixed root to $i$. Appending a common return path proves well-definedness and
+$a_{ij}\equiv c_j-c_i\bmod d$. Fourier coefficients use $e^{-\ii k\omega x}$ in the period average.
+
+Each completed phrase is the shortest remaining prefix absent from the dictionary,
+which initially contains just the empty word. Discard the final incomplete phrase.
+For $m$ completed phrases in $n$ letters put
+\[
+ L_{78}=\log_2(m!)+m\log_2 s,\qquad
+ \rho_n=n^{-1}\mathbb E L_{78}-h/\ln 2 .
+\]
+An extra $O(\log n)$ bits for termination or the tail would be immaterial.
+
+\section{The Redundancy Profile}\label{sec:profiles}
+For each $i$ prepare a stack of independent infinite Markov strings beginning at $i$,
+independent across stacks. Insert successive strings into that stack's tree by
+storing the first missing nonempty prefix, including the initial letter in its depth.
+The next unused letter of the string is its mark. Let $(F_i,G_i)$ denote expected
+total depth and the row of expected mark counts for a Poisson number of insertions
+of mean $z$. They vanish at zero and obey
+\begin{align}
+ F_i'+F_i&=1+z+\sum_j F_j(p_{ij}z),\nonumber\\
+ G_i'+G_i&=P_{i*}+\sum_j G_j(p_{ij}z).\label{eq:rec}
+\end{align}
+Indeed adding one to the Poisson count puts the first string at the root letter.
+The rest split by second letter into Poisson subtrees. Every string contributes one
+unit above the subtrees. The binary mark equation agrees with~\cite[Eq.~(6)]{JS}.
+Quadratic growth of total depth gives entire Poisson transforms, uniquely determined
+by the Taylor recurrence.
+
+For $z=e^x$ set $u_i(x)=(F_i(z),G_i(z))/z$, and define
+\[
+ (Kf)_i(x)=\sum_j p_{ij}f_j(x-a_{ij}),\quad
+ J_i(x)=(1-\eta)(1,P_{i*})+\eta(x/h+b_i,0),
+\]
+where $\eta=\max(0,\min(x,1))$. With $f=(I-K)(u-J)$ put
+\begin{equation}\label{eq:data}
+ (A_i(x),T_i(x))=(b_i,0)+\frac1h\sum_j\pi_j
+ \begin{cases}
+ \displaystyle\int_{\R} f_j(v)\,dv &\text{nonlattice},\\
+ \displaystyle d\sum_{l\in\Z} f_j(x+c_i-c_j+ld)&\text{lattice}.
+ \end{cases}
+\end{equation}
+Thus one can compute the profile from $P$ alone. Denote the common means of
+$A_i-b_i$ and $T_i$ by $A_*$ and $t$, respectively, using constant values in
+the nonlattice case.
+
+\begin{theorem}\label{th:profile}
+The functions in~\eqref{eq:data} are continuous, constant in the nonlattice case
+and $d$-periodic in the lattice case. There is a unique probability row $q(x)$ satisfying
+\begin{align}
+ q(x)&=\sum_i q_i(x)T_i(x+\ln q_i(x)),\label{eq:q}\\
+ B(x)&=\sum_i q_i(x)\{\ln q_i(x)+hA_i(x+\ln q_i(x))\},\label{eq:B}
+\end{align}
+where the second line defines $B$ and zero-weight terms vanish. Both functions share
+the continuity and periodicity properties above. For $y_n=\ln(nh/\ln n)$,
+\begin{equation}\label{eq:rho}
+ \rho_n\log_2 n=\frac{h}{(\ln2)^2}\{\ln s-1-B(y_n)\}+o(1).
+\end{equation}
+The cluster set is the full interval obtained by letting $B$ range over its image.
+In the nonlattice case $q=t$ and $B=hA_*+\sum_i t_i(\ln t_i+hb_i)$.
+\end{theorem}
+
+\begin{IEEEproof}
+Appendix~\ref{app:renew} proves absolute convergence and
+$u_i(x)=(x/h+A_i(x),T_i(x))+o(1)$ as $x\to\infty$, also for fixed counts
+$k$ at $x=\ln k$ after division by $k$. Each additional expected mark is a
+probability row with entries at least $\eps$, by conditioning on the stored prefix.
+Hence for $v>u\ge0$ the row
+\[
+ vT_i(x+\ln v)-uT_i(x+\ln u)
+\]
+has mass $v-u$ and entries at least $\eps(v-u)$. Use counts
+$\lfloor mv\rfloor,\lfloor mu\rfloor$ divided in the expectation by $m$ along
+$\ln m$ tending to the specified phase modulo $d$. Such subsequences exist by
+vanishing increments. In the constant case any subsequence works.
+Subtracting the common row $\eps(v-u)\one^\top$ leaves norm $(1-s\eps)(v-u)$
+in $\ell^1$. The subtractions cancel on comparing two simplex inputs to~\eqref{eq:q},
+so this is a contraction with factor $1-s\eps$, possibly zero. Its fixed point
+is continuous by uniform contraction and has entries at least $\eps$.
+
+Start with a letter of law $\pi$ and take the next unused string from the stack selected
+by each successive mark. Distinct first letters never compete. The Markov property
+at the stored prefix and independence of unused strings give the law of a single
+parsed text, using the mark once as the next initial letter. Among the first $m$
+phrases let $N_i$ count starts at $i$. The vector $N$ differs from the total marks
+by at most two in $\ell^1$. Appendix~\ref{app:renew} shows that, except with
+probability $O(m^{-6})$, all stack totals through every count $k\le m$ differ
+from their deterministic-count expectations by $o(m)$ simultaneously. The errors
+$o(k)$ in the expansions are uniformly $o(m)$ over this range by separating
+bounded counts. Thus $N/m$ satisfies~\eqref{eq:q} at $\ln m$ within $o(1)$.
+Contraction gives $N/m=q(\ln m)+o(1)$. Summing depths and using $\sum N_i=m$
+exactly in the common logarithmic term gives elapsed length
+\[
+ S_m=\frac m h\{\ln m+B(\ln m)+o(1)\}
+\]
+on that event, with deterministic error bounds.
+
+For fixed $\delta>0$ use the integers nearest $nh/(y_n+B(y_n)\pm\delta)$.
+Both logarithms are $y_n+o(1)$. By uniform continuity their elapsed lengths bracket
+$n$ with the plus sign below $n$, except with probability $O((n/\ln n)^{-6})$.
+The completed count is $\max\{m:S_m\le n\}$. At the test counts the natural-log
+cost per letter is
+\[
+ h\frac{y_n+\ln s-1+o(1)}{y_n+B(y_n)\pm\delta}
+\]
+by Stirling's formula. The cost is increasing, and the scaled exceptional contribution
+is bounded by the failure probability times $O((\ln n)^2)$ since the count is at most
+$n$. Subtract $h$, multiply by $\ln n/(\ln2)^2$, use $\ln n/y_n\to1$ and let
+$\delta\downarrow0$. Finally $y_n$ tends to infinity with vanishing increments,
+proving the cluster assertion.
+\end{IEEEproof}
+
+\subsection{A common set of Fourier weights}
+In the lattice case form the ordered product, increasing left to right,
+\[
+ M_l=(p_{ij}^l),\quad U=\prod_{l=2}^\infty(I-M_l)^{-1},\quad
+ w=\pi U,\qquad (V_F,V_G)=U^{-1}(\one,(P-I)P).
+\]
+Define $\alpha_j=w_j(V_F)_j$, $\beta_j=w_j(V_G)_{j*}/h$. Then
+$\sum\alpha_j=1$, $\sum\beta_j=0$. In general the weights $\alpha_j$ differ
+from $\pi_j$ even for identical rows $\pi$. Indeed $V_F$ is constant in this
+case, while multiplication of a positive row $r$ by each inverse adds
+$(\sum_i r_i)(\pi_j^l)_j/(1-\sum_j\pi_j^l)$, increasing the difference of
+the ratios $r_i/\pi_i-r_j/\pi_j$ whenever $\pi_i>\pi_j$.
+Appendix~\ref{app:coeff} proves that for $k\ne0$
+\begin{equation}\label{eq:four}
+ \widehat{(hA_i,T_i)}(k)=g(k\omega)\sum_j e^{\ii k\omega(c_i-c_j)}(\alpha_j,\beta_j),
+ \quad g(u)=\frac{\Gamma(1-\ii u)}{\ii u(1+\ii u)} .
+\end{equation}
+
+\subsection{A binary starting-state discrepancy}
+Take the unique $v\in(0,1)$ solving $(1-v)(1-v^3)=v^3$ by strict monotonicity,
+and let the diagonal entries be $v,v^3$. The simple cycle products are $v,v^3,v^3$.
+For $v_0=(\sqrt5-1)/2$ we have $(1-v_0)(1-v_0^2)=v_0^3$, so $v>v_0$.
+Then $v^3<1-v<v^2$ by the equation and $v>v_0$. The two phases differ modulo
+$d=-\ln v$. Also $1-v^3>v>1/2$, so the rows differ. The matrix $(P-I)P$
+has rank one and row sums zero. Since $w$ is positive, the two rows $\beta_j$
+are nonzero and opposite. Equation~\eqref{eq:four} now gives a nonzero first
+harmonic for the difference between the first mark coordinates of $T_1,T_2$.
+Consequently the normalized expected counts in~\cite[Th.~2]{JS} do not approach
+each other, by the fixed-count expansion and phase traversal. Here $q$ also varies.
+If constant it would equal $t$ by averaging, and the first harmonic in~\eqref{eq:q}
+would force $\sum_i t_i e^{\ii\omega(c_i+\ln t_i)}=0$, impossible since $t_1\ge v>1/2$.
+
+\section{Small Spans in Every Dimension}\label{sec:small}
+\begin{theorem}\label{th:small}
+On any compact subset of the positive stochastic matrices of size $s$, there are
+$d_0>0$ and a finite integer $K_0$ such that each lattice matrix of span $d<d_0$
+has $|\widehat B(k)|\ge |g(k\omega)|/2$ for some $1\le k\le K_0$.
+Only finitely many lattice matrices in the compact set can have constant $B$.
+\end{theorem}
+\begin{IEEEproof}
+A uniform absolute error on the real axis can hide every harmonic beyond the first.
+We bound the error near the edge of a strip to retain the exponential scale of
+each fixed harmonic. Write $H_i=h(A_i-A_*-b_i)$, $R_i=T_i-t$ and let
+$\ell$ be the column with entries $\ln t_i+hb_i$.
+The product bounds in Appendix~\ref{app:coeff} are uniform on the compact set,
+$b$ is bounded by the normalized linear system and $t_i\ge\eps$.
+The gamma reflection and recurrence identities give
+\[
+ |g(u)|^2=\frac{\pi}{u(1+u^2)\sinh(\pi u)} .
+\]
+On $|\Im x|\le\pi/2-1/\omega$ the centered functions are $O(\omega^{-3/2})$
+and their first derivatives $O(\omega^{-1/2})$ by summing~\eqref{eq:four}
+with residual factor $e^{-|k|}$. On $|\Im x|\le\pi/2-2/\omega$ iterate
+\[
+ q\longmapsto t+\sum_i q_i R_i(x+\log q_i)
+\]
+in a complex ball of radius $C\omega^{-3/2}$ about $t$. For sufficiently large
+fixed $C$ and then large $\omega$, principal logarithms shift imaginary parts by
+less than $1/\omega$. The map preserves the ball and its derivative is
+$O(\omega^{-1/2})$. The limit is holomorphic inside, continuous on the closed strip,
+periodic, and sums to one since $R_i\one=0$. It agrees with $q$ on the real axis.
+Expanding the entropy term of~\eqref{eq:B} at $t$, the common derivative contribution
+cancels by unit mass. Substituting the fixed point gives
+\[
+ B=hA_*+t\ell+\sum_i t_i(H_i+R_i\ell)(x+\ln t_i)+O(\omega^{-2}).
+\]
+The Taylor and weight errors are $O(\omega^{-3})$, and the argument errors are
+$O(\omega^{-3/2}\omega^{-1/2})$.
+Shifting the coefficient integral down to the lower edge makes the error
+$O(\omega^{-2}e^{-k\pi\omega/2+2k})$ for $k>0$. Thus for $1\le k\le K_0$
+\[
+ \frac{\widehat B(k)}{g(k\omega)}
+ =\sum_i t_i e^{\ii k\omega(c_i+\ln t_i)}
+   \sum_j(\alpha_j+\beta_j\ell)e^{-\ii k\omega c_j}
+   +O_{K_0}(\omega^{-1/2}).
+\]
+Both weight sums are one without phases. Take $M$ with $2\pi/M$ times either
+absolute weight sum below $1/8$ uniformly. Partition each of the $2s$ angles
+into $M$ bins. Two among multiples $0,\ldots,M^{2s}$ occupy the same box.
+Their difference gives $k\le K_0=M^{2s}$ with both factors within $1/8$ of one,
+as required.
+
+For $d\ge d_0$ the bounded simple cycle costs admit only finitely many lists of
+integer multiples of $d$. Two realizations of a list have costs agreeing up to
+positive scale $\lambda$ and vertex differences, by comparing paths from a root.
+Hence one is diagonally similar to $(p_{ij}^\lambda)$ of the other. Its spectral
+radius is one, whereas all row sums are strictly above or below one unless
+$\lambda=1$. Simplicity of the positive right eigenvector then forces scalar
+similarity, giving uniqueness.
+\end{IEEEproof}
+
+\section{Arbitrary Span and Analytic Balance Equations}\label{sec:fib}
+\begin{theorem}\label{th:main}
+For $2\le s\le5$, $\rho_n\log_2 n$ converges if and only if the cycle costs
+are nonlattice. In this size range every lattice matrix gives a cluster interval
+of positive length.
+\end{theorem}
+
+We prove this theorem over the next three sections. The unknowns will be the
+sizes of the stacks, freed from their normalization to sum one. On
+$\HH=\{z:\Re z>0\}$ take principal logarithms and set
+\[
+ L_i(z)=z(\log z+hA_i(\log z)),\quad
+ G_i^*(z)=zT_i(\log z),\quad D_i^*(z)=ze_i-G_i^*(z)
+\]
+with $e_i$ the $i$th unit row. These limiting functions differ from the Poisson
+means. Their oscillating series converge continuously even at $|\Im\log z|=\pi/2$
+by the $O(|k|^{-3/2})$ majorant from the gamma modulus. They extend continuously
+to zero with value zero. Put $Q=e^d$. Then $D_i^*(Qz)=QD_i^*(z)$, and
+\begin{equation}\label{eq:rates}
+ (L_i'',(G_i^*)'')(z)=d\sum_{j,n}(\alpha_j,\beta_j)
+       \lambda_{ijn}e^{-\lambda_{ijn}z},\qquad
+ \lambda_{ijn}=e^{c_i-c_j}Q^n,\quad n\in\Z .
+\end{equation}
+Indeed multiply by $z=e^x$ and unfold each geometric progression in the Fourier
+integral. Its coefficient including $d$ is $e^{\ii k\omega(c_i-c_j)}
+\Gamma(1-\ii k\omega)$, agreeing with twice differentiating~\eqref{eq:four},
+including the mean $(1,0)$ from $z\log z$. Normal convergence extends the identity
+to $\HH$. Splitting at $1/\Re z$ bounds second derivatives by $O(1/\Re z)$.
+Horizontal integration bounds first derivatives near finite boundary points by
+$O(1+|\ln\Re z|)$.
+
+\subsection{Two facts about boundary contact}
+We use standard analytic-set results on local parametrization, irreducible
+components, Weierstrass preparation and Remmert's proper mapping theorem
+from~\cite[Ch.~II, Secs.~2, 4, 5, 7, 8]{Dem}. In particular compact analytic
+subsets of affine space are finite. An irreducible analytic curve $C$ relatively
+closed in $\HH^S$ must have a finite boundary point. Otherwise
+$\sum_i\Re\sqrt{z_i}$ has compact sublevel sets there since
+$\Re\sqrt z\ge\sqrt{|z|/2}$. Its minimum forces constancy on local branches,
+hence on $C$, giving a compact curve.
+
+Suppose $C$ satisfies $\sum_{i\in S}D_i(z_i)=v$ for linear images $D_i$ of
+$D_i^*$ under a common map. At a finite boundary point $p$ write $I$ for the
+imaginary coordinates, $J=S\setminus I$. Assume no nearby boundary point has
+fewer imaginary coordinates and $p_J$ is isolated in the complementary fiber
+$\sum_J D_j(z_j)=v-\sum_I D_i(p_i)$.
+Then the projection to $I$ contains a parametrized half-disc
+$z_i=f_i(\zeta)$, $\Re\zeta>0$, extending holomorphically across an imaginary
+diameter, with $f_i$ imaginary and $f_i'>0$ on that diameter.
+Lifts stay in any prescribed neighborhood of $p$ after suitable restriction.
+Appendix~\ref{app:arc} gives the projection argument. No continuation of the lifts is required.
+
+The second fact extracts the coefficients of an analytic relation on such a disc.
+Let $Y(\zeta)=Y_0(\zeta)+\sum_{i\in I}H_i(L_i(f_i(\zeta)),G_i^*(f_i(\zeta)))$,
+where $Y_0$ is holomorphic across the diameter and the $H_i$ are fixed linear
+maps. Write $v_{ij}=H_i(\alpha_j,\beta_j)$ for the vector coefficients
+in~\eqref{eq:rates} after applying these maps.
+If $P_0(\zeta,Y)=0$ with $P_0$ holomorphic near the boundary data, set
+$r_i=f_i'(\zeta_0)>0$ at a diameter point. Differentiate twice at
+$\zeta=\zeta_0+\delta t'$, $t'>0$, $\delta=Q^{-N}$, and multiply by $\delta$.
+The terms involving only first derivatives of $L_i,G_i^*$ vanish in the limit
+by the logarithmic bound, including those multiplied by $f_i''$.
+Shift $n$ to $n+N$ and take simultaneous subsequential limits $\theta_{ijn}$ of
+the unit phases $\exp(-\lambda_{ijn}f_i(\zeta_0)/\delta)$. This gives
+\begin{equation}\label{eq:extract}
+ \sum_{i\in I,j,n} d_Y P_0[v_{ij}]\,r_i^2\lambda_{ijn}
+       \theta_{ijn}e^{-r_i\lambda_{ijn}t'}=0 ,
+\end{equation}
+with differential at the boundary data. A summable majorant for fixed $t'$ is a
+constant times $\lambda_{ijn}e^{-r_i\lambda_{ijn}t'/2}$, and the same subsequence
+works for all $t'>0$. The combined coefficient at each rate is zero. Indeed weight
+the atomic measure by $e^{-\text{rate}}$, push forward by $x=e^{-\text{rate}}$
+and use polynomial density on $[0,1]$.
+
+Except at countably many isolated coincidences, rates agree only if they agree
+throughout the arc. Integration then gives $f_i=u f_l+\ii b'$ with $u>0$,
+$b'\in\R$. This identity extends to $C$ by irreducibility, since the lifts give
+uncountably many zeros and a discrete subset is countable. With $b'=0$, equal
+rates have identical phases in~\eqref{eq:extract}.
+
+\subsection{Why isolated fibers suffice}
+Suppose every fiber of $\sum_{i\in S}D_i^*(z_i)$ on $\HH^S$ is discrete for
+every proper subset $S$. If $B$ were constant, the positive points
+$z_i=e^x q_i(x)$ would satisfy, with $Z=\sum_i z_i$,
+\[
+ \sum_i D_i^*(z_i)=0,\qquad \sum_i L_i(z_i)=Z(\log Z+B).
+\]
+The balance set is smooth of dimension one there. The rows $(G_i^*)'(z_i)$
+are probability rows bounded below by $\eps$ by the increment inequality in
+Theorem~\ref{th:profile}. Hence on zero-sum variations the balance derivative is
+invertible by contraction, and its range has zero sum. The irreducible component
+through one positive point is a curve, carrying the length identity by continuation
+from the positive arc. Every affine relation above has zero intercept by positivity
+at that point.
+
+Choose a boundary point with minimal $|I|$ and use the half-disc. Put
+$R=\sum_I G_i^*(f_i)$ and $D=\sum_I L_i(f_i)$. There is a relation
+$P_0(\zeta,R,D)=0$ monic polynomial in $D$ with holomorphic coefficients across
+the diameter. For $J\ne\varnothing$ regard $z_I,R$ as independent and impose
+\[
+ \sum_J D_j^*(z_j)=R-\sum_I z_i e_i,\qquad
+ D=Z(\log Z+B)-\sum_J L_j(z_j).
+\]
+Here $\Re Z>0$ locally. An isolating closed ball about $p_J$ excludes all solutions
+on its sphere even for nearby parameters by compactness. Projection of this graph
+to $(z_I,R,D)$ is proper locally, so its image is analytic. The vertical fiber
+over the limiting parameters is a singleton. A defining function therefore has
+nonzero restriction as a germ on the vertical line. Apply Weierstrass preparation
+and substitute $f_i$. For empty $J$ use the length identity directly, avoiding
+isolated boundary zeros of $Z$ since $\sum f_i'>0$ there.
+
+Differentiate this polynomial in $D$ before substitution until its value still
+vanishes identically after substitution but the next derivative does not.
+Monicity ensures termination. The resulting derivative $a$ with respect to $D$
+is nonzero on some open boundary interval by Schwarz reflection of zero values.
+Write $b'$ for the derivative column in $R$. In~\eqref{eq:extract} divide each
+group by common phase and rate, and sum over distinct rates in $[1,Q)$.
+Each $(i,j)$ occurs once, giving
+\[
+ 0=\sum_{i\in I}r_i\sum_j(a\alpha_j+\beta_j b')=a\sum_{i\in I}r_i ,
+\]
+a contradiction. It remains to prove discreteness.
+
+\section{Reduction to Two Shifted Pairs}\label{sec:pairs}
+Fix a proper set $S_0$. The rows $e_i-t$ for $i\in S_0$ are independent by
+positivity of $t$ outside $S_0$. Allow $S\subseteq S_0$ and complex-linear
+maps $M$ of the target into finite-dimensional spaces such that
+$a_i'=M(e_i-t)$ remain independent on $S$. Put $D_i=M D_i^*$,
+$b_j'=M\beta_j$. Require $M$ to be the identity at full size $S=S_0$.
+If a fiber
+\begin{equation}\label{eq:project}
+ \sum_{i\in S}D_i(z_i)=v,\qquad z\in\HH^S
+\end{equation}
+is nondiscrete, minimize $|S|$ over these choices and targets. Each positive-dimensional
+irreducible component is a curve with every coordinate nonconstant. Otherwise fixing
+one coordinate leaves positive dimension by the rank theorem at a regular point,
+contradicting minimality. Among such curves maximize the number of pairs satisfying
+$z_i=u z_l$ identically for some real $u>0$. Group indices into classes by
+$z_i=u z_l+\ii b'$ identically for real $u>0,b'$. Call a class shifted if some
+intercept is nonzero. Its members meet the imaginary axis together.
+
+\subsection{A shifted class must occur at every finite boundary point}
+Otherwise choose a point without a shifted contact minimizing $|I|$ among
+such points. Locally only coordinates of $I$ can reach the boundary, so the
+half-disc argument applies by minimality of $|S|$. On the disc let
+$Y=v-\sum_I D_i(f_i)$. It belongs to the local analytic image $X$ of
+$\sum_J D_j$ near $p_J$ by the isolating ball and proper mapping argument
+above, with $X=\{0\}$ for empty $J$. Restrict to one neighborhood of defining
+equations for $X$.
+
+Within each contacting class $A$ write $f_i=u_i f_A$ using a representative,
+and let $N$ be the complex span of the vectors
+\[
+ n_{A,r}=\sum_{\substack{i\in A,j\\ \ln u_i+c_i-c_j\equiv r\bmod d}} u_i b_j'
+\]
+over the finitely many residues. By~\eqref{eq:four} the nonlinear part of
+$\sum_I D_i(f_i)$ lies in $N$. For any holomorphic $P_0$ with $P_0(Y)=0$,
+\eqref{eq:extract} gives $dP_0(Y)[n_{A,r}]=0$ on the diameter. Indeed at generic
+points rates match only within a class, phases agree and division by rate, phase
+and representative derivative gives precisely that sum. Use continuity at exceptional
+points and reflection to obtain the identity inside.
+
+Repeat for directional derivatives of every defining equation along a basis of $N$.
+Taylor expansion now gives $Y(\zeta)+n\in X$ for small $n\in N$, uniformly near
+any fixed interior $\zeta_*$. Cancelling the variation of the nonlinear part puts
+\[
+ Y(\zeta_*)-\sum_I a_i'(f_i(\zeta)-f_i(\zeta_*))
+\]
+in $X$. These points vary by independence, impossible for empty $J$. Otherwise
+quotient the target by the span of the $a_i'$ on $I$. The remaining means are
+independent, but lifts of uncountably many distinct points now lie in one smaller
+fiber. This contradicts minimality.
+
+\subsection{No single class can meet every finite boundary point}
+If a shifted class did so, a representative $z$ would satisfy $\Re z=0$ at
+every finite boundary point. Appendix~\ref{app:scale} shows that dilating the curve
+by $Q^{-L}$ along subsequences yields uncountably many finite limits with $z$
+interior, a common set $E$ of imaginary coordinates and common values $p_E$ there.
+Since $D_i(Qw)=QD_i(w)$ the remaining coordinates satisfy
+\[
+ \sum_{i\notin E}D_i(w_i)=-\sum_{i\in E}D_i(p_i).
+\]
+Minimality forces $E$ empty. All proportionalities persist, and all imaginary
+intercepts disappear under dilation. Intersecting this zero fiber with the resulting
+linear relations leaves an uncountable analytic set, hence a positive-dimensional
+component. It lies on a curve component of the fiber, on which the relations hold
+identically by irreducibility and local finiteness of components. This increases
+the number of proportional pairs, a contradiction.
+
+Thus two shifted classes of at least two indices each are necessary. This proves
+Theorem~\ref{th:main} through four states. For five states necessarily $S=S_0$
+has four indices, $M$ is the identity, and there are two pairs. Each pair must
+occur alone at some boundary point, since otherwise the other occurs everywhere.
+
+\section{The Five-State Case}\label{sec:five}
+Write the two pair sums as $A(z),B_1(w)$, where
+\[
+ A(z)=D_i(z)+D_l(uz+\ii b'),\quad u>0,\quad b'\in\R\setminus\{0\},
+\]
+and analogously for $B_1$. Subscript zero on a pair function will mean deleting
+the shift, giving $A_0,B_{10}$. We have $A(z)+B_1(w)=v$ on the curve.
+Neither image lies in an affine line. Indeed $A(Q^L x)/Q^L\to A_0(x)$
+for $x>0$, so dividing by $x$ and averaging over a log-period recovers
+$a_i'+u a_l'$. This rules out constancy and forces any line direction to contain
+this mean. If one image lies in a line, the other lies in a parallel line by the
+identity theorem, contrary to independence of the means.
+
+\subsection{Extraction at smaller amplitudes}
+At a contact of the first pair alone we can take its representative $z$ as
+half-disc variable by the inverse function theorem. The function $Y(z)=v-A(z)$
+belongs to a local analytic image $X$ of $B_1$ near the interior limiting
+representative. Use a small disc isolating its preimage and proper mapping,
+since the second pair retains its affine relation. Group~\eqref{eq:rates} as
+\begin{align}
+ A''(z)&=-d\sum_{r,n}\lambda C_{r,n}e^{-\lambda z},\quad \lambda=rQ^n,\nonumber\\
+ C_{r,n}&=B_r+u B'_r e^{-\ii b' rQ^n/u}.\label{eq:pair}
+\end{align}
+Here $1\le r<Q$ ranges over finitely many bases. The real vectors $B_r,B'_r$
+sum $\beta_j$ for $c_i-c_j$ and $\ln u+c_l-c_j$, respectively, congruent
+to $\ln r$ modulo $d$. Changing rate by $u$ leaves one factor $u$ after two derivatives.
+
+There cannot be $0<\rho\le1$ with all $C_{r,n}=O(\rho^n)$ and
+$C_{r_*,L}/\rho^L\to V\ne0$ along a subsequence $L\to\infty$ for one base.
+Indeed put $\eta=-\log_Q\rho$ and take an integer $m>1+\eta$.
+At any diameter point $z_0$ differentiate a relation $P_0(Y)=0$ to order $m$
+at $z_0+Q^{-L}t'$, $t'>0$. For $1\le k\le m$,
+\[
+ A^{(k)}=O_{t'}((1+L)Q^{\max(0,k-1-\eta)L})
+\]
+by the first-derivative bound and splitting~\eqref{eq:pair} at $0,L$.
+After division by $Q^{(m-1-\eta)L}$ only the differential on the highest
+derivative survives. In a product of at least two derivatives of total order $m$,
+the exponent is zero if no factor grows exponentially. It is at most $m-2-\eta$
+if only one does, and at most $m-2(1+\eta)$ if two or more do.
+With $n=L+j$ take further simultaneous limits of
+$C_{r,L+j}/\rho^L$ and the phases $e^{-\ii rQ^{L+j}\Im z_0}$.
+The majorant is a constant times
+$(rQ^j)^{m-1}\rho^j e^{-rQ^j t'}$, summable in both directions since
+$m-1>\eta$ and the coefficient bound extends to negative indices.
+Laplace uniqueness as in~\eqref{eq:extract} isolates $(r_*,0)$, giving
+$dP_0(Y(z_0))[V]=0$. The vector $V$ was fixed before $z_0$. Reflection and
+iteration of directional derivatives as in Section~\ref{sec:pairs} give a line
+disc $Y(z)+\tau V\in X$. Uncountably many preimages in the representative disc
+force the image of $B_1$ into that line by the identity theorem, impossible.
+
+Taking $\rho=1$ shows $C_{r,n}\to0$. The lists $(B_r)$ and $(B'_r)$ have the same support and
+$\|B_r\|=u\|B'_r\|$. Their lists differ by translation of residues, so summing
+norms gives $u=1$. Indeed if both lists vanished, $A''$ would vanish identically
+and the image of $A$ would lie in an affine line. Each matched exponential
+tends to a sign by reality of the vectors.
+
+\subsection{Arithmetic forces eventual cancellation}
+Write $p_{ij}=Q^{-k_{ij}}r_j/r_i$ with $r_j=e^{-c_j}$ and integers $k_{ij}$.
+Then $Q$ is algebraic, since $\det(I-(x^{-k_{ij}}))$ vanishes there and tends
+to one at infinity. Every nonconstant determinant term uses a collection of
+cycles with positive total exponent.
+
+For each nonzero match let $\delta=b'r/(\pi u)\ne0$ with $\pi$ the circle
+constant. The nearest integers $m_n$ to $\delta Q^n$ have eventually fixed parity
+and errors $E_n=\delta Q^n-m_n\to0$. Applying the integer minimal polynomial
+of $Q$ as a forward shift to $m_n$ gives integers tending to zero, hence eventually
+zero. The errors then satisfy the same recurrence. Its distinct nonzero roots give
+$E_n=\sum_\mu d_\mu\mu^n$ for large $n$ by Vandermonde inversion. Inverting on
+consecutive errors bounds each $d_\mu\mu^n$ by a constant times their maximum,
+so active roots have modulus below one. If any persist take the largest active
+modulus $\rho$ across the matches. All errors are $O(\rho^n)$ and some are
+not $o(\rho^n)$ by the same inversion. The norms in~\eqref{eq:pair} are comparable
+to $|E_n|$ for nonzero matches by eventual parity. A nonzero subsequential limit
+after normalization contradicts the preceding extraction. Thus all high rates cancel exactly.
+
+Consecutive nonzero integers $m_n=\delta Q^n$ make $Q$ rational, then integral
+since a denominator in lowest terms would have arbitrarily high powers dividing
+one fixed $m_N$. Normalize the simple positive eigenvector $(r_i)$ of the rational
+matrix $(Q^{-k_{ij}})$ to coprime integers. Modulo $Q-1$ the eigenvector equation
+gives $r_i\equiv\sum_j r_j$ after clearing powers of $Q$. Hence $Q-1$ divides
+$4r_i$ for each $i$, so $Q=2,3,5$. All are prime. Translation by $c_l-c_i$
+permutes a nonempty finite residue support and thus has finite order modulo $d$.
+A positive power of the rational ratio $r_i/r_l$ is an integral power of the prime
+$Q$, so the ratio itself is such a power. Therefore $c_i\equiv c_l\bmod d$.
+In fact $Q=2$ is now impossible. Since $B_r=B'_r$ and $u=1$, exact
+cancellation requires odd $m_n$ for all large $n$ at each nonzero match,
+whereas $m_{n+1}=2m_n$ would be even. The same argument at the other
+contact gives equal phases within that pair too.
+
+\subsection{Entire functions on expanding circles}
+Both pair functions now extend to entire functions since their second derivatives
+have bounded rates and normally convergent low-rate tails. Neither unshifted
+image lies in a line. For example a line containing $A_0$ passes through zero by
+continuity and contains the mean direction by averaging. Applying Laplace uniqueness
+to $A_0''$ modulo the line puts all $2B_r$ in it since phases agree and $u=1$.
+Then~\eqref{eq:four} places $A$ in a translate of that line, impossible.
+
+Let $\lambda$ be the largest surviving rate in $B_1''$ with coefficient $b''\ne0$.
+Choose a complex linear functional $\ell$ killing $b''$ with $\ell A_0,\ell B_{10}$
+both nonconstant. Each constancy condition defines a proper subspace of the
+annihilator by the preceding paragraph. Take $0<\mu<\lambda$ above all smaller
+rates. Integrating twice gives, uniformly in real $y$ for $x\ge0$,
+\[
+ B_1(-x+\ii y)=B_1(\ii y)-x B_1'(\ii y)
+ +\lambda^{-2} b''e^{-\ii\lambda y}(e^{\lambda x}-1-\lambda x)
+ +O(x^2e^{\mu x}).
+\]
+The second derivative coefficients are absolutely summable. Also
+$B_1(\ii y)=O(1+|y|)$ by boundary continuity and scaling of $D_i$,
+and $B_1'(\ii y)=O(1+\ln(2+|y|))$ by summing $O(\min(1,\nu|y|))$
+per surviving rate $\nu$ after one integration.
+
+For $T=Q^L$, $|w|=O(T)$ and $B_1(w)=O(T)$ it follows that
+$e^{\lambda x}=O(T)$ for $x=\max(0,-\Re w)$. Absorb the smaller exponential
+and use $x\ln(2+T)\le\epsilon' e^{\lambda x}+O_{\epsilon'}(\ln^2(2+T))$
+for small $\epsilon'>0$. Thus if $w/T\to u$, then $\Re u\ge0$ and
+$\ell B_1(w)/T\to\ell B_{10}(u)$. Indeed on the right this follows directly by
+scaling and continuity, and on the left the leading exponential disappears under
+$\ell$ while $x=O(\ln T)$ makes the other corrections $o(T)$. For interior $u$
+the vector limit holds as well.
+
+Choose $1<r<2$ so $\ell B_{10}$ avoids zero on the closed right semicircle
+of radius $r$. Interior zeros are countable and each boundary trace has a relatively
+closed nowhere dense zero set in the radius interval by reflection. Apply Baire's
+theorem. Compactness and the preceding limit now give $|B_1(w)|\ge cT$ for some
+$c>0$ on the full circle $|w|=rT$ for all large $T$, since a sequence violating
+this would give a zero on that semicircle.
+
+Take $R=Q^N$, $T=KR$ for a sufficiently large fixed power $K$ of $Q$.
+For $z\in\HH$, $|z|<2R$, we have $|v-A(z)|\le C R<cT$ by scaling.
+The analytic set $A(z)+B_1(w)=v$, $|w|<rT$ thus projects properly to this
+half-disc. Entire continuation permits crossing the imaginary $w$-axis.
+The image contains an open set from the original curve for large $R$, so is the
+whole half-disc by proper mapping. For fixed $z\in\HH$, $|z|<1$, lift $Rz$
+and pass to a subsequential limit of $w/R$. The estimates give either
+\[
+ A_0(z)+B_{10}(u)=0\quad(u\in\HH),\qquad\text{or}\qquad
+ \ell A_0(z)=-\ell B_{10}(\ii y)\quad(|y|\le rK).
+\]
+Here the limit uses the scale $R$, also a power of $Q$, with $|w|/R\le rK$.
+The second alternative covers a planar null set of $z$. The boundary trace has modulus
+$O(h'(1+|\ln h'|))$ at distance $h'$ by integrating the first derivative estimate
+along a path displaced $h'$ into the half-plane, including both horizontal legs.
+Covering by intervals of length $h'$ gives image area zero. Off the discrete
+critical set of $\ell A_0$, countably many local inverse charts suffice, and
+each inverse is locally Lipschitz. Thus this null set has null preimage as well.
+The first alternative therefore yields
+uncountably many solutions in $\HH^2$, hence a zero-fiber curve with both shifts
+erased as in Section~\ref{sec:pairs}. This contradicts maximality and completes
+Theorem~\ref{th:main}.
+
+\section{Conclusion}
+The cycle group determines convergence through five states. The profile and its
+cluster interval apply in every finite dimension. For larger alphabets the possible
+exceptions are locally finite, but the argument for two shifted pairs does not
+control a class with three interfering phases. A nondiscrete fiber alone would
+also fall short of exhibiting cancellation in the redundancy.
+
+\appendices
+\section{Renewal and Uniform Stack Estimates}\label{app:renew}
+At count $k$ the next depth exceeds $r\ge1$ only if a previous string agrees
+for $r$ letters, of probability at most $kp_*^{r-1}$. Thus expected increments
+are $O(\ln(k+2))$ for depth and bounded for marks. Poisson differencing gives
+$F_i'=O(\ln(z+2))$, $G_i'=O(1)$. At large $x$, $(I-K)J=(1,0)$, so
+\eqref{eq:rec} gives $f=O((1+x)e^{-x})$. At negative infinity $u-J=O(e^x)$
+by Taylor expansion. Thus $f$ is continuous and exponentially decreasing at both ends.
+
+Iteration gives $u-J=\sum_{k\ge0}K^kf$ since the remaining argument tends to
+negative infinity by the positive minimum cost. For visits to $j$, first hit $j$
+and then renew with independent first-return costs. Their mean is $h/\pi_j$,
+since expected occupations before return form an invariant row with $j$-entry one
+and finite mass by positivity. Their group is the cycle group by decomposing closed
+walks into returns and inserting any cycle in a round trip from $j$. Apply the
+ordinary key renewal theorem~\cite[App.~A, Th.~A.7, author version]{Janson}
+to positive and negative parts of the reward, directly Riemann integrable by
+the exponential envelope. The first-hit cost is $c_j-c_i$ modulo $d$ in the
+lattice case. Absolute reward sums are uniformly bounded by the envelope and
+minimum step, so averaging over this first hit gives exactly the sum or integral
+in~\eqref{eq:data} up to $o(1)$. Periodization converges locally uniformly.
+Coupling the Poisson count of mean $k$ with count $k$ on one stack costs
+$O(\sqrt k\ln(k+2))$ in expected depth and $O(\sqrt k)$ in marks by the increment
+bounds, Poisson variance and the exponentially small tail above $2k$ with quadratic growth.
+
+For deterministic prefixes of each stack, deleting one string leaves a subtree
+missing exactly one node. Inclusion persists on each subsequent common insertion,
+which either adds the same node or fills one present in the larger tree.
+Replacement therefore changes total depth capped per node at $R$ by at most $2R$
+and each coordinate of the sum of transition rows at terminal letters by at most
+two. Actual marks minus these rows are bounded martingale differences by exposing
+each stored prefix before its mark. Choose $R=\lceil C\ln m\rceil$ with
+$sm^2p_*^{R-1}\le m^{-8}$ for large $m$. This bounds any cap event by the
+match estimate, and changes expectations by at most $O(m^2)m^{-8}$.
+The bounded differences inequality and Azuma's inequality at threshold $m^{2/3}$
+give tails $O(\exp(-c m^{1/3}/\ln^2 m))$ for each stack prefix through $m$.
+Union over all stacks, coordinates and counts gives the asserted $O(m^{-6})$
+failure bound before any adaptive choice.
+
+\section{Derivation of the Fourier Weights}\label{app:coeff}
+For $C=(F,G)''$, \eqref{eq:rec} gives
+\[
+ C(0)=(\one,(P-I)P),\quad C_i'+C_i=\sum_j p_{ij}^2 C_j(p_{ij}z).
+\]
+Thus $v_k=(-1)^k C^{(k)}(0)$ satisfies $v_{k+1}=(I-M_{k+2})v_k$.
+Since $\|M_l\|_\infty\le p_*^{l-1}$ in row-sum norm, the inverse products and
+their inverses converge uniformly on compact sets of positive matrices.
+Consequently $v_k=\prod_{l\ge2}(I-M_{l+k})^{-1}(V_F,V_G)$.
+Expand each inverse geometrically. Every finite path of probability product $r$
+contributes $r^k$ times a weight $W_{ir}$ independent of $k$, retaining
+multiplicities and the empty path. Matching Taylor coefficients yields
+\[
+ C_i(z)=\sum_r W_{ir}e^{-rz},\quad
+ \sum_r\|W_{ir}\|r^{-1/2}\le
+ \|(V_F,V_G)\|_\infty\prod_{l\ge2}(1-p_*^{l-3/2})^{-1}<\infty .
+\]
+Indeed the extra factor replaces $M_l$ by $M_{l-1/2}$, and $r\le1$ permits
+termwise Taylor expansion.
+
+In log coordinates $(I-K)(zC)=-zC'$. This reward is $O(z)$ at zero and
+$O(z^{-1/2})$ at infinity by the weighted bound on $rz e^{-rz}$ after summation.
+Apply Appendix~\ref{app:renew}'s renewal argument. Unfolding the periodization
+at frequency $u'=k\omega\ne0$ and integrating each exponential gives the coefficient
+\[
+ \frac{\Gamma(1-\ii u')}{h} e^{\ii u' c_i}
+ \sum_j\pi_j e^{-\ii u' c_j}\sum_r W_{jr}r^{\ii u'} .
+\]
+Absolute integration follows from $\sum_r\|W_{jr}\|<\infty$. A path from $j$
+to $l$ contributes $r^{\ii u'}=e^{\ii u'(c_j-c_l)}$, leaving only the terminal
+phase. The remaining weights summed by terminal state are
+$w_l((V_F)_l,(V_G)_{l*})$. Finally $zC=(\partial_x^2+\partial_x)u$.
+Translate by integer periods and pass to distributional derivatives using locally
+uniform convergence after subtracting $(x/h,0)$, which affects only the zero
+frequency after differentiation. Division by $\ii u'(1+\ii u')$ and scaling
+depth by $h$ give~\eqref{eq:four}.
+
+\section{Projection at a Boundary Contact}\label{app:arc}
+Isolate $p_J$ in a small closed ball inside $\HH^J$. Its sphere remains free of
+solutions for nearby targets. Over a small neighborhood $U$ of $p_I$ project
+the portion of $C$ in that ball to $U\setminus(\ii\R)^I$. This is proper.
+Any loss over a compact subset would give a point on the excluded sphere or a
+nearby boundary point with fewer imaginary coordinates. Fibers are finite by
+compactness. For empty $J$ this is inclusion. Remmert's theorem gives an analytic
+curve there. The Chirka--Alexander continuation theorem in~\cite[Th.~7.5]{Dumas}
+places it locally in an analytic curve through $p_I$ since the removed plane is
+closed, totally real and real analytic in $U$.
+
+Take a normalized local branch accumulating from the image. Off the plane the
+image occupies whole connected pieces of the punctured smooth branch by closedness
+and the identity theorem. The preimage of the plane lies on finitely many arcs
+where one nonconstant coordinate has zero real part, by its local power normal form.
+On each arc the other real parts vanish identically or only at isolated points
+by real analyticity. An occupied piece borders a common arc, since occupancy of a
+whole punctured disc would contradict the minimum principle at the center.
+Straighten a regular part of the arc with occupied side on the right.
+Each real part is positive there and zero on the diameter, so the inward derivative
+is positive by the boundary point lemma. The Cauchy--Riemann equations give the
+stated positive real derivatives. All initial neighborhoods can be chosen arbitrarily small.
+
+\section{Rescaling a Curve with a Common Boundary Coordinate}\label{app:scale}
+Write $w$ for the tuple, with representative $z$. On relatively open portions
+of the curve a bounded-above harmonic expression continuous to finite frontier
+points and nonpositive there is nonpositive throughout. Indeed add
+\[
+ \delta\sum_i\left(\left|\frac{w_i}{1+w_i}\right|^2-1-\Re\sqrt{w_i}\right).
+\]
+This is nonpositive, tends to minus infinity at infinity and prevents an interior
+maximum on every normalized local branch by the strict mean inequality for a
+nonconstant transformed coordinate. Let $\delta\downarrow0$. The same applies
+on every dilation. Use barriers
+\[
+ b_R(w)=2(1-\Re(R/(R+w))),
+\]
+nonnegative on $\overline{\HH}$ and at least one for $|w|\ge R$.
+
+Fix $w^0\in C$. For every large $T=Q^L$ some point has $\Re z=T$ and
+$|w_i|<KT$ for all $i$, with $K$ fixed sufficiently large. Otherwise on
+$\Re z<T$ comparison gives $\Re z/T\le\sum_i b_{KT}(w_i)$, since every finite
+ambient boundary has $\Re z=0$. This fails at $w^0$ because
+$T b_{KT}(w_i^0)\to2\Re w_i^0/K$ and $K$ can make the sum below $\Re z^0$.
+
+Among finite subsequential limits $p$ of $w^{(L)}\in T^{-1}C$ with $p_z\in\HH$
+choose one maximizing the number of imaginary coordinates $E$. Existence follows
+from the preceding bound. Fix a small circle centered at $p_z$ with closed disc
+inside $\HH$. Choose $R$ so $\sum_{i\notin E} b_R(w_i^{(L)})<1/4$ eventually
+on the chosen subsequence. The attainable circle positions for finite limits with
+coordinates $p_E$ fixed and all other moduli at most $R$ form a compact set by
+diagonal extraction. If it had measure zero, surround it by an open set of normalized
+length below $1/4$. Take continuous circle data in $[0,1]$ vanishing near the
+compact set and one outside the open set. Its harmonic extension $u$ exceeds
+$3/4$ at the center. Compare $u(z)$ over the disc on $T^{-1}C$ with
+\[
+ \sum_{i\notin E}b_R(w_i)+\sum_{i\in E}b_{\delta_L}(w_i-p_i),
+ \qquad \delta_L=\sqrt{\max_{i\in E}|w_i^{(L)}-p_i|},
+\]
+omitting the second sum for empty $E$. At the chosen points that sum tends to
+zero, so comparison fails inside and must fail on the circle since no finite
+ambient boundary projects into the closed disc. A failure point has all remaining
+moduli below $R$ and coordinates in $E$ within $\delta_L$ of $p_E$. Taking a
+subsequence gives an attainable limit in the support of the data, a contradiction.
+Thus uncountably many positions occur, and maximality of $E$ makes all other
+coordinates interior.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. An independent AI
+referee checked the arguments. Formal verification in Lean~4 is pending.
+No separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

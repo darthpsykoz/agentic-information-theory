@@ -673,6 +673,9 @@ PAPER_DIR = ROOT / "paper"
 # Primary catalog problem(s) each manuscript is about. Papers not listed here fall back to the
 # problems whose Markdown mentions `paper/<slug>`.
 PAPER_PROBLEMS = {
+    "johnson-lp-transition": ["constant-weight-code-rate"],
+    "affine-deletion-redundancy": ["fixed-t-deletion-code-redundancy"],
+    "markov-lz78-oscillations": ["lempel-ziv-redundancy-markov"],
     "perfect-code-radicals": ["perfect-codes-non-prime-power"],
     "deletion-substitution-loss": ["substitution-deletion-channel"],
     "unrestricted-pairwise-group-testing": ["adaptive-group-testing-linear-regime"],

@@ -1,0 +1,212 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Sharp Redundancy of Binary Affine Deletion Codes},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Deletion codes, affine codes, synchronization errors, redundancy}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{example}{Example}
+
+\title{Sharp Redundancy of Binary Affine Deletion Codes}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with AI research assistance and cross-checked by an independent AI referee. Lean~4 verification is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/affine-deletion-redundancy.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Affine Deletion Codes}{Affine Deletion Codes}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+How much redundancy does a binary affine code need to correct $t$ adversarial deletions from a word of length $n$? We prove that the minimum redundancy is asymptotic to $2\sqrt{(2t-1)n}$ for every fixed positive $t$ and, more generally, whenever $\limsup t^5/n<32/9$. Our converse counts the independent parity checks supported on consecutive intervals. An interval with too few checks admits a projected word that can be aligned with itself using only strictly displaced matches. A dimension argument then produces a collision between distinct codewords if the interval is too long. For the matching construction, we separate payload blocks by markers that can carry information. One affine constraint per marker excludes every nonzero shift of magnitude at most $t$ between a marker and itself. Additional checks on sums of odd numbers of markers force corresponding markers to agree in any two words sharing a deletion output. The converse also gives a strict rate separation between binary affine and unrestricted codes for every sufficiently small positive constant fraction of insertions and deletions.
+\end{abstract}
+\begin{IEEEkeywords}
+Deletion codes, affine codes, synchronization errors, redundancy.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{dding} a fixed binary vector to every codeword preserves Hamming distances but can change which pairs share a subsequence. For example, $00$ and $11$ have no common bit, whereas translating both by $01$ produces $01$ and $10$. The effect of translation persists at large block lengths. Linear codes correcting one deletion have rate at most one half~\cite{AGFC}, yet Cheng, Guruswami, Haeupler, and Li~\cite{CGHL} constructed binary affine codes with rate arbitrarily close to one correcting a positive fraction of insertions and deletions. In Section~10 of their author version they ask whether there is any separation between affine and unrestricted codes for these errors.
+
+We answer this question affirmatively. For small fixed error fractions $\delta$, the rate loss forced by affinity is at least $2\sqrt{2\delta}-O(\delta)$, whereas unrestricted codes can achieve a loss of at most $2H_2(\delta)$, where $H_2$ denotes binary entropy. For a fixed number $t$ of deletions, we determine the leading term of the minimum affine redundancy, including its constant. In particular, two deletions require $(2\sqrt{3}+o(1))\sqrt n$ redundant bits. Table~\ref{tab:rates} distinguishes the regimes.
+\begin{table}[ht]
+\caption{Binary codes of length $n$. The rate loss is redundancy divided by $n$.}
+\label{tab:rates}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Code class & Deletion budget & Rate loss or redundancy\\
+\midrule
+Affine~\cite{CGHL} & Fixed fraction $O(\epsilon^3)$ & Loss $\epsilon$\\
+Affine, this work & Small fixed fraction $\delta$ & Loss $\ge 2\sqrt{2\delta}-6\delta-o(1)$\\
+Unrestricted, greedy & Fixed fraction $\delta<1/2$ & Loss $\le 2H_2(\delta)$\\
+Unrestricted~\cite{Gad} & Fixed $t\ge2$ & $\le (2t-1)\log n+O_t(\log\log n)$ bits\\
+Affine, this work & $\limsup t^5/n<32/9$ & $(2+o(1))\sqrt{(2t-1)n}$ bits\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theorem~1.5 of the author version of~\cite{CGHL} states the efficiently decodable fraction as $O(\epsilon^3)$ for fixed rate gap $\epsilon$. Its construction uses fixed boundaries and inserts zeros inside data blocks to prevent spurious boundaries. This fixed-gap guarantee does not give sharp redundancy for bounded $t$. The unrestricted bound in Table~\ref{tab:rates} is reported in an unrefereed preprint~\cite[Th.~1.1]{Gad}. Its hash is linear in substring counts, which need not be affine in the transmitted bits. Neither comparison is an input to our proofs.
+
+\subsection{Proof strategy}
+For linear codes a displaced alignment can always be imposed on the zero word. An affine translate can exclude that word. Section~\ref{sec:lower} finds an alternative using the binary derivative on an interval. Each run of ones in the derivative allows a shift by two instead of one at a cost of one extra deletion per word. This gives a threshold of $2t-1$ local checks. Summing over disjoint intervals then yields a bound on the length in terms of the redundancy.
+
+Section~\ref{sec:upper} recovers the same factor $2t-1$ by counting payload blocks that can differ. Fixed markers would charge every marker bit to redundancy. Instead we spend one local check per marker and protect short linear summaries of groups of markers. These summaries rule out a common shift even when the two words use different markers. Section~\ref{sec:gap} derives the rate separation.
+
+\section{Preliminaries and Notation}
+All logarithms have base two. A code $C\subseteq\mathbb F_2^n$ corrects $t$ deletions if distinct codewords have no common subsequence of length $n-t$. Equivalently, it corrects any combination of at most $t$ insertions and deletions in total. Indeed, two words giving the same received string would be joined by at most $2t$ such operations. Equal initial and final lengths imply at most $t$ deletions along this path, so at least $n-t$ original symbols survive in order. The converse follows by considering deletions alone.
+
+Write $r_t(n)$ for the minimum of $n-\log|C|$ over all nonempty such codes, and $A_t(n)$ for the minimum over affine codes $C=u+V$, where $V$ is a binary linear subspace. This is precisely the class of images of injective affine encoders, by choosing a basis of $V$. The redundancy of $C$ is $r=\dim V^\perp$. We take $1\le t\le n$ and put $s=2t-1$.
+
+\section{Interval Constraints and the Converse}\label{sec:lower}
+\begin{theorem}\label{th:lower}
+For all $1\le t\le n$,
+\[
+ A_t(n)\ge \left\lceil 2\sqrt{s(n+s+1)}\right\rceil-3s.
+\]
+\end{theorem}
+For an interval $J$ of length $\ell$, let $c$ be the dimension of the checks in $D=V^\perp$ supported inside $J$ and $R$ the dimension of the restriction of $D$ to $J$. These numbers control two different freedoms. The projection $P$ of $C$ onto $J$ has dimension $\ell-c$, since its direction space has annihilator given by extending local checks by zero. The set $W$ of restrictions to $J$ of vectors in $V$ supported there has dimension $\ell-R$, since it annihilates exactly the restricted check space under duality.
+
+\begin{lemma}\label{lem:interval}
+If $C$ corrects $t$ deletions and $c<s$, then $\ell\le c+R$.
+\end{lemma}
+\begin{IEEEproof}
+The empty interval gives $0=0$. Otherwise number the coordinates locally from $1$ to $\ell$. The map $z\mapsto (z_j+z_{j+1})_{1\le j<\ell}$ is onto on the full cube, so the derivative image of $P$ has codimension $c'\le c$. Represent this image by $Hv=b$ with $H$ of full row rank $c'$. The nonempty prefix indicators form a basis of the derivative space. Their images under $H$ span the syndrome space, so some sum of at most $c'$ distinct prefix indicators has syndrome $b$. Use the empty sum for $b=0$. Reading from right to left, each prefix toggles the sum once. Thus some $z\in P$ has derivative with $h\le\lceil c'/2\rceil\le t-1$ runs of ones. This includes the empty derivative when $\ell=1$.
+
+Start with pairs $(j+1,j)$ between two copies of $z$, deleting the first bit on the left and the last on the right. For each run $[a,b']$ of ones in the derivative, delete position $a+1$ on the left and $b'$ on the right. The pairs for that run become $(j+2,j)$ for $a\le j<b'$. They match by alternation, with no pairs remaining in a singleton run. All unchanged pairs match because their derivative entries vanish. Thus we have $\ell-h-1$ ordered matches $(i,j)$, all with $i>j$.
+
+Keep these pairs fixed and impose $x_i=x_j+d_j$ on $(x,d)\in P\times W$. The solution $(z,0)$ ensures consistency. The affine solution space has dimension at least
+\[
+  (\ell-c)+(\ell-R)-(\ell-h-1)=\ell-c-R+h+1.
+\]
+Solutions with $d=0$ have dimension at most $h+1$. Indeed the edges $j\to i$ increase strictly and have indegree and outdegree at most one. They form disjoint paths with $\ell-(\ell-h-1)=h+1$ components including isolated vertices. The word $x$ is constant on each. If $\ell>c+R$, a solution with $d\ne0$ follows. Extend $x$ to a codeword and add the zero extension of $d$ to obtain another. Matching identically outside $J$ gives a common subsequence after $h+1\le t$ deletions on each side. Shortening this subsequence to length $n-t$ gives the contradiction.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{th:lower}]
+Repeatedly take the shortest prefix of the remaining suffix supporting $s$ independent checks. Denote the resulting intervals by $I_1,\ldots,I_p$ and the remainder by $S$. Adding a coordinate increases the supported dimension by at most one, by evaluating there. Hence each $I_j$ supports exactly $s$ independent checks and the $ps$ checks together are independent by disjointness.
+
+Remove the last position of $I_j$. On the remaining interval $c=s-1$ and $R\le r-(p-1)s$ because the checks on the other intervals vanish there. Lemma~\ref{lem:interval} gives $|I_j|\le r-ps+2s$. On $S$ we have $c\le s-1$ and $R\le r-ps$, so $|S|\le r-ps+s-1$. Thus
+\[
+ n+s+1\le(p+1)(r-ps+2s)\le\frac{(r+3s)^2}{4s},
+\]
+using the arithmetic and geometric means of $s(p+1)$ and $r-ps+2s$. This also covers $p=0$ and empty remainders. Rearranging and using integrality proves the bound.
+\end{IEEEproof}
+
+\section{Variable Markers and Matching Redundancy}\label{sec:upper}
+\begin{theorem}\label{th:upper}
+For every sequence $1\le t=t(n)\le n$ with $\limsup_{n\to\infty} t^5/n<32/9$,
+\[
+ A_t(n)\le 2\sqrt{sn}+O(t^2\log n+t\log^2 n).
+\]
+Consequently $A_t(n)\sim 2\sqrt{sn}$ throughout this range.
+\end{theorem}
+
+We separate $m\ge2$ nonempty payload blocks of maximum length $b$ by $m-1$ markers of length $L$. The layout is common to all codewords. Our aim is to charge one bit per marker and about $sb$ bits to the payloads. The first cost requires allowing many marker values. The second requires showing that at most $s$ payloads can differ in a confusable pair. We first describe the checks that reconcile these goals.
+
+\subsection{Detecting shifts with one affine constraint}
+Index each marker $u$ from zero. For a polynomial $f$ of degree less than $L$ write $[f,u]$ for the binary dot product of its padded coefficient vector with $u$. Set
+\[
+ p(Z)=\prod_{t/2<j\le t}(1+Z^j),\qquad
+ L=1+\deg p=1+\sum_{t/2<j\le t} j=\tfrac38t^2+O(t).
+\]
+Require $[p,u]=1$ for every marker. This also holds for the coordinatewise sum of any odd number of markers. For each $1\le d\le t$, the largest multiple $j$ of $d$ at most $t$ exceeds $t/2$, since otherwise $2j$ would be larger and still eligible. Hence $1+Z^d$ divides $1+Z^j$ over $\mathbb F_2$. Write $p=(1+Z^d)q_d$.
+
+Define the $2t$-bit linear summary
+\[
+ F(u)=\big([q_d,u],[Z^d q_d,u]\big)_{d=1}^t .
+\]
+Each pair of bits sums to one for a valid marker. If $u_i=v_{i+d}$ for $0\le i<L-d$, then $[q_d,u]=[Z^d q_d,v]$ since $\deg q_d=L-1-d$. Thus two valid markers with equal summaries cannot match on their overlap at shift $d$ or $-d$. In particular no valid marker has period $d$. For $t=2$, the condition simply requires opposite endpoints of a three-bit marker. Equal summaries give the same shift obstruction for odd sums of markers, which will let us check whole groups at once.
+
+\subsection{Checks across groups}
+For a list of $v\le m$ binary vectors of widths at most $w$, pad each with zeros to $q=\max(w,\lceil\log m\rceil)$ bits. Identify the resulting vectors $z_i$ with elements of $\mathbb F_{2^q}$ by a binary basis. For distinct field elements $\alpha_i$ use the syndrome
+\[
+ \left(\sum_{i=1}^v\alpha_i^j z_i\right)_{0\le j<D},
+\]
+with zeroth powers one. This costs at most $Dq$ binary linear checks. Two lists of the prescribed widths with equal syndromes and at most $D$ differing entries are identical. For $e>0$ differences the first $e$ equations give a Vandermonde system with nonzero determinant on those indices. This works even for $D>v$.
+
+Start with singleton marker groups. Merge consecutive triples, carrying any one or two leftover groups individually to the next level. Stop once at most two groups remain. The number of groups falls from $v\ge3$ to $\lfloor v/3\rfloor+(v\bmod 3)\le 2v/3$, so there are $O(\log m)$ levels. Each group consists of an odd number of consecutive markers and has at most three children.
+
+At every level impose a common syndrome with $D=6t$, $w=2t$ on the list of summaries $F(U)$ of group sums $U$. Impose one more syndrome with $D=2t$, $w=L$ on the original markers. Take all syndrome values from the assignment having only the initial bit of each marker set, valid since $p(0)=1$. Finally impose the zero syndrome with $D=s$, $w=b$ on the payload list. All constraints are affine and consistent, as witnessed by the chosen markers and zero payloads.
+
+\subsection{Why the markers must agree}
+Suppose two codewords $x,y$ share a subsequence of length $n-t$. Follow a path from $(0,0)$ to $(n,n)$ recording consumed positions. Diagonal steps match equal bits and the other steps consume a deleted bit in one word. There are $t$ deletions per word, so the displacement between the two coordinates has magnitude at most $t$.
+
+Call a group clean if its span in $x$, from the beginning of its first marker through the end of its last, is matched consecutively at constant offset in $y$. At each level at most $2t$ groups fail this condition. Charge each failure to a deletion in its span in $x$ if one exists. Otherwise every position of the span is matched, so a failure requires a deletion in $y$ between two such matches. Both kinds of charge are distinct across groups because the spans are disjoint and the matches are ordered.
+
+For a clean group with equal summaries in $x$ and $y$, the offset must be zero. Indeed, at nonzero offset the matched bits of every marker overlap the corresponding marker in $y$ at that same shift. Summing these overlap identities gives the shifted overlap for the two group sums. Both satisfy the marker constraint by oddness, contradicting equality of the summaries. Thus all markers in this group agree at equal coordinates.
+
+At the highest level all summaries agree by the syndrome property since there are at most two groups. If all summaries agree at one level, only the children of unclean groups can differ at the next level down. There are at most $6t$ such children, so the syndrome there forces all summaries to agree. Continuing to singletons gives exact marker agreement with at most $2t$ possible exceptions at unclean singletons. The final syndrome on the original markers removes these exceptions.
+
+\subsection{Counting differing payloads}
+For each of the $h$ differing payloads choose a coordinate $i$ where $x_i\ne y_i$. If $x_i$ is matched, the vertex just after that match has nonzero displacement. If $x_i$ is deleted, at least one endpoint of that deletion step has nonzero displacement. In either case mark such a vertex as a cut. Its first coordinate is $i-1$ or $i$.
+
+The cuts occur in order. Between successive cuts the path consumes at least one complete marker in $x$, even when the selected bits lie at payload boundaries. Without a deletion step in this segment, that marker would match at a constant nonzero offset, impossible since the two copies agree and the marker has no such period. For $h>0$, the segments before the first cut and after the last cut also need at least one deletion step each, since the endpoint displacements are zero. The segments have disjoint steps, giving $h+1\le 2t$. Thus in all cases $h\le s$, and the payload syndrome forces equality of the entire words.
+
+\subsection{Choosing the layout}
+\begin{IEEEproof}[Proof of Theorem~\ref{th:upper}]
+Take $m=\lfloor\sqrt{sn}\rfloor$. Since $t=O(n^{1/5})$,
+\[
+ \frac{mL}{n}\le \frac{3\sqrt2}{8}\sqrt{\frac{t^5}{n}}
+              +O\left(\sqrt{\frac{t^3}{n}}\right).
+\]
+The strict limsup assumption ensures $mL\le(1-\eta)n$ eventually for some $\eta>0$. Divide the remaining $n-(m-1)L$ positions as evenly as possible among the payloads. Their mean length is at least $\eta n/m=\Omega(n^{2/5})$, so all are eventually nonempty and
+\[
+ \lceil\log m\rceil\le b\le n/m-L+L/m+1 .
+\]
+The group checks cost $O(t(t+\log m)\log m)$ bits. Using full markers at every level could cost order $t^3\log m$, which is too large near $t=n^{1/5}$. Using them just once costs $2tL$ up to logarithmic terms, while the shorter payloads save $sL$ in their syndrome. Since $2t-s=1$, the total redundancy satisfies
+\begin{align*}
+ r&\le m-1+sb+2t\max(L,\lceil\log m\rceil)+O(t(t+\log m)\log m)\\
+  &\le m+sn/m+L+sL/m+s+O(t(t+\log m)\log m)\\
+  &\le 2\sqrt{sn}+O(t^2\log n+t\log^2 n).
+\end{align*}
+Here $s\le m$ eventually and $m+sn/m-2\sqrt{sn}=(m-\sqrt{sn})^2/m$. Relative to $\sqrt{sn}$ the error is $O(\sqrt{t^3/n}\log n+\sqrt{t/n}\log^2 n)=o(1)$. Theorem~\ref{th:lower} supplies the matching lower bound.
+\end{IEEEproof}
+
+\section{Separation at Positive Error Fractions}\label{sec:gap}
+\begin{theorem}\label{th:gap}
+For $0<\delta<1/2$ and $t=\lfloor\delta n\rfloor$,
+\begin{align*}
+ \liminf_{n\to\infty} A_t(n)/n &\ge 2\sqrt{2\delta(1+2\delta)}-6\delta,\\
+ \limsup_{n\to\infty} r_t(n)/n &\le 2H_2(\delta),
+\end{align*}
+where $H_2(p)=-p\log p-(1-p)\log(1-p)$. For every sufficiently small fixed $\delta>0$, the best asymptotic affine rate is strictly below an achievable unrestricted rate.
+\end{theorem}
+\begin{IEEEproof}
+The first bound follows from Theorem~\ref{th:lower} since $s/n\to2\delta$. For the second, each word has at most $\binom nt$ outputs. Each output is contained in exactly $\sum_{i=0}^t\binom ni$ words of length $n$. Indeed, scan a uniform binary word, greedily matching the next required bit and using arbitrary fixed targets after completion. Each trial succeeds with conditional probability $1/2$ given the past, hence the successes are independent fair bits. Containment is equivalent to at most $t$ failures, giving the count.
+
+For all sufficiently large $n$ we have $p=t/n\in(0,1/2)$. Each binary pattern with at most $t$ ones has probability at least $p^t(1-p)^{n-t}=2^{-nH_2(p)}$ under independent Bernoulli-$p$ trials. Thus both counts are at most $2^{nH_2(p)}$. Greedily retaining a word and removing all words sharing an output with it, including itself, retains at least $2^{n-2nH_2(p)}$ words. Continuity gives the bound. Finally $H_2(\delta)=O(\delta\log(1/\delta))=o(\sqrt\delta)$ as $\delta\downarrow0$, proving strict separation.
+\end{IEEEproof}
+
+\section{Conclusion}
+The same factor $2t-1$ governs the local check threshold in the converse and the number of differing payloads in the construction. The condition on $t^5/n$ ensures room for the markers. Whether the asymptotic formula persists beyond this range remains open. The separation leaves undetermined both the optimal affine rate at constant error fractions and the leading logarithmic redundancy coefficient for unrestricted two-deletion codes.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. An independent AI referee cross-checked the proofs and comparisons. Lean~4 verification is pending. No separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
