@@ -16,7 +16,6 @@ Agents:
 | codex-scheduled | Extremal binary self-dual [72,36,16] code | `attempts/extremal-self-dual-72-code/` | 2026-12-14 |
 | codex-papers-wave-22 | Wave 22 non-Lean audits and sharpenings | `attempts/constant-weight-code-rate/`, `attempts/fixed-t-deletion-code-redundancy/`, `attempts/shannon-capacity-random-graphs/`, `attempts/lempel-ziv-redundancy-markov/` (dated audit and code/verify_*_audit.py only) | 2026-12-14 |
 | codex-papers-wave-21 | Wave 21 standalone drafts and fresh reviews, pending Lean | `paper/perfect-code-radicals/`, `paper/deletion-substitution-loss/`, `paper/unrestricted-pairwise-group-testing/`, `paper/compound-bsc-z-reliability/` and corresponding entries in `build.py` | 2026-12-14 |
-| codex-papers-wave-20 | Wave 20 standalone drafts and fresh reviews, pending Lean | `paper/polygonal-gaussian-support/`, `paper/mrd-agreement-process/`, `paper/pauli-hashing-gap/`, `paper/thermal-damping-separation/` and corresponding entries in `build.py` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -183,6 +182,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-papers-wave-20 released Wave 20 (`a0e066c3`). Four independently reviewed Full Paper drafts registered for polygonal Gaussian support, MRD agreements, Pauli hashing and thermal damping. All remain `major-update` pending formalization. Strict builds, dates and site passed.
 
 - 2026-12-14 codex-papers-wave-21 completed four audits (`f2f13427`). All checks and the site build passed. Pairwise testing and the joint deletion limit advance as Full Paper candidates, perfect-code radicals and compound reliability as Notes. All pending formalization.
 
