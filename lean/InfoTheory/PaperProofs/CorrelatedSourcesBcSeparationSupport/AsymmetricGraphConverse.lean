@@ -91,6 +91,7 @@ private theorem approximateGrayWyner_closed (h : LPEntropies) (L η H : ℝ) :
 /-- The printed Gray–Wyner side of the asymmetric graph converse. The
 auxiliary's genuine uniform-edge marginal yields the common-demand bound. -/
 theorem asymmetric_graph_source_approximation {U V : Type*} [Fintype U] [Fintype V]
+    [DecidableEq U] [DecidableEq V]
     (G : Finset (U × V)) (hG : G.Nonempty) (h : LPEntropies) (L η : ℝ)
     (hB : ∀ μ : ProbDist (U × V), (∀ z, 0 < μ.pmf z → z ∈ G) →
       ∃ ω : Fin 4 → ℝ, lpSimplex ω ∧ L * lpDemand1 h ω - 1 ≤ shannonEntropy μ.fst ∧
