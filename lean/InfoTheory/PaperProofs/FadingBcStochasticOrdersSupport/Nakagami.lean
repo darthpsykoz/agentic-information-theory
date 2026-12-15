@@ -9,17 +9,17 @@ open scoped ENNReal Topology
 
 namespace InfoTheory.PaperProofs.FadingBcStochasticOrders
 
-private noncomputable def gammaNormalizer (a r : ℝ) : ℝ := r ^ a / Real.Gamma a
+noncomputable def gammaNormalizer (a r : ℝ) : ℝ := r ^ a / Real.Gamma a
 
-private theorem gammaNormalizer_pos {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
+theorem gammaNormalizer_pos {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
     0 < gammaNormalizer a r :=
   div_pos (Real.rpow_pos_of_pos hr _) (Real.Gamma_pos_of_pos ha)
 
-private noncomputable def gammaRatio (a₁ a₂ r₁ r₂ s : ℝ) : ℝ :=
+noncomputable def gammaRatio (a₁ a₂ r₁ r₂ s : ℝ) : ℝ :=
   (gammaNormalizer a₁ r₁ / gammaNormalizer a₂ r₂) *
     (s ^ (a₁ - a₂) * Real.exp ((r₂ - r₁) * s))
 
-private theorem gammaPDFReal_ratio {a₁ a₂ r₁ r₂ s : ℝ}
+theorem gammaPDFReal_ratio {a₁ a₂ r₁ r₂ s : ℝ}
     (ha₂ : 0 < a₂) (hr₂ : 0 < r₂) (hs : 0 < s) :
     gammaPDFReal a₁ r₁ s = gammaRatio a₁ a₂ r₁ r₂ s * gammaPDFReal a₂ r₂ s := by
   have hpow : s ^ (a₁ - a₂) * s ^ (a₂ - 1) = s ^ (a₁ - 1) := by
@@ -62,7 +62,7 @@ private theorem gammaRatio_mono {a₁ a₂ r₁ r₂ : ℝ}
   · exact div_nonneg (gammaNormalizer_pos (ha₂.trans ha) hr₁).le
       (gammaNormalizer_pos ha₂ (hr₁.trans_le hr)).le
 
-private theorem gammaMeasure_below_zero {a r : ℝ} : gammaMeasure a r (Set.Iic 0) = 0 := by
+theorem gammaMeasure_below_zero {a r : ℝ} : gammaMeasure a r (Set.Iic 0) = 0 := by
   rw [gammaMeasure, withDensity_apply _ measurableSet_Iic,
     ← setLIntegral_congr Iio_ae_eq_Iic]
   exact lintegral_gammaPDF_of_nonpos le_rfl
@@ -203,5 +203,12 @@ theorem gammaGainMean {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
     exact ENNReal.ofReal_lt_top
   · rw [integral_eq_lintegral_of_nonneg_ae hnonneg measurable_id.aestronglyMeasurable,
       hmoment, ENNReal.toReal_ofReal (by positivity)]
+
+run_cmd do
+  for result in #[``gammaNormalizer_pos, ``gammaPDFReal_ratio, ``gammaMeasure_below_zero, ``nakagami_survival_iff, ``gammaGainMean] do
+    let axioms ← Lean.collectAxioms result
+    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless extra.isEmpty do
+      throwError "{result} depends on disallowed axioms: {extra}"
 
 end InfoTheory.PaperProofs.FadingBcStochasticOrders

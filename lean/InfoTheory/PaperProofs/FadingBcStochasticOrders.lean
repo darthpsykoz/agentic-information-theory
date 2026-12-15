@@ -1,3 +1,5 @@
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.NakagamiTruncation
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.DensityCrossing
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.Truncations
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.Nakagami
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.GaussianDegradation
@@ -269,8 +271,66 @@ theorem fading_capacity_moreCapable_prerequisites (hImmse : GuoShamaiVerduVector
   exact ⟨hμ₂, hmean, fun ν _ hν =>
     fading_moreCapable_of_truncation_order hImmse μ₁ μ₂ hμ₁ hμ₂ horder ν hν⟩
 
+section NakagamiChannels
+open ProbabilityTheory
+
+variable {a₁ a₂ m₁ m₂ : ℝ} {μ₁ μ₂ : Measure ℂ}
+  [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
+  (ha₂ : 0 < a₂) (ha : a₂ < a₁) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
+  (h₁ : μ₁.map (fun x => ‖x‖^2) = gammaMeasure a₁ (a₁/m₁))
+  (h₂ : μ₂.map (fun x => ‖x‖^2) = gammaMeasure a₂ (a₂/m₂))
+
+include ha₂ ha hm₁ hm₂ h₁ h₂
+
+/-- Theorem 4(1)(i), for the coherent receivers with arbitrary phases. -/
+theorem nakagami_channel_degradation :
+    (FadingDegraded μ₁ μ₂ ↔ FadingLessNoisy μ₁ μ₂) ∧
+    (FadingLessNoisy μ₁ μ₂ ↔ (a₁/a₂)*m₂ ≤ m₁) := by
+  obtain ⟨hd,hl,hs⟩ := fading_lessNoisy_collapse μ₁ μ₂
+  refine ⟨hd,(hl.trans hs).trans ?_⟩
+  unfold FadingGainSurvivalOrder
+  rw [h₁,h₂]
+  exact nakagami_survival_iff ha₂ ha hm₁ hm₂
+
+/-- Theorem 4(1)(iii). The two necessary conditions use flash probes alone. -/
+theorem nakagami_channel_incomparable (hm : m₁ < m₂) :
+    ¬ FadingMoreCapable μ₁ μ₂ ∧ ¬ FadingMoreCapable μ₂ μ₁ := by
+  constructor
+  · intro h
+    have ht : FadingGainTruncationOrder μ₁ μ₂ :=
+      truncation_order_of_fading_moreCapable μ₁ μ₂ 1 zero_lt_one
+        (fun ν _ hν _ => h ν hν)
+    unfold FadingGainTruncationOrder at ht
+    rw [h₁,h₂] at ht
+    exact hm.not_ge ((nakagami_truncation_iff ha₂ ha hm₁ hm₂).mp ht)
+  · intro h
+    obtain ⟨t,ht,hw⟩ := gamma_reverse_witness ha₂ ha
+      (div_pos (ha₂.trans ha) hm₁) (div_pos ha₂ hm₂)
+    have hh := truncation_order_of_fading_moreCapable μ₂ μ₁ 1 zero_lt_one
+      (fun ν _ hν _ => h ν hν) t ht
+    rw [h₁,h₂] at hh
+    exact hw.not_ge hh
+
+/-- The channel-order band of Theorem 4(1)(ii). Only the sufficient
+more-capable direction invokes the cited I–MMSE identity. -/
+theorem nakagami_channel_strict (hImmse : GuoShamaiVerduVectorIMMSE2005) :
+    (FadingMoreCapable μ₁ μ₂ ∧ ¬ FadingDegraded μ₁ μ₂ ∧ ¬ FadingLessNoisy μ₁ μ₂) ↔
+    m₂ ≤ m₁ ∧ m₁ < (a₁/a₂)*m₂ := by
+  obtain ⟨hd,hl⟩ := nakagami_channel_degradation ha₂ ha hm₁ hm₂ h₁ h₂
+  obtain ⟨hp,ht⟩ := fading_moreCapable_characterization hImmse μ₁ μ₂
+    (by rw [h₁]; exact (nakagami_mean (ha₂.trans ha) hm₁).1)
+    (by rw [h₂]; exact (nakagami_mean ha₂ hm₂).1)
+  have hg : FadingGainTruncationOrder μ₁ μ₂ ↔ m₂ ≤ m₁ := by
+    unfold FadingGainTruncationOrder
+    rw [h₁,h₂]
+    exact nakagami_truncation_iff ha₂ ha hm₁ hm₂
+  rw [hp,ht,hg,hd,hl,not_le,and_self]
+
+end NakagamiChannels
+
 run_cmd do
-  for result in #[``survival_order_of_nestedFlashRamps, ``highSnrCapacityOffset, ``nakagami_survival_iff, ``gammaGainMean,
+  for result in #[``nakagami_channel_degradation, ``nakagami_channel_incomparable,
+      ``nakagami_channel_strict, ``survival_order_of_nestedFlashRamps, ``highSnrCapacityOffset, ``nakagami_survival_iff, ``gammaGainMean,
       ``integral_min_eq_integral_survival, ``integral_min_tendsto_mean, ``mean_order_of_truncation_order,
       ``gainQuantile, ``ordered_gain_quantile_coupling, ``ordered_gain_conditional_kernel,
       ``ordered_complex_gain_kernel, ``circularNoise, ``degradeObservation,
@@ -319,7 +379,10 @@ run_cmd do
       ``fadingHybrid_block_moreCapable,
       ``fadingBroadcastBlockLaw_rectangle, ``FadingBroadcastCode.enforcePower_word_bound,
       ``FadingBroadcastCode.enforcePower_averageError_le, ``fading_strict_rate_split,
-      ``fadingWordEnergy_iid_outage_tendsto, ``exists_fading_power_constrained_code] do
+      ``fadingWordEnergy_iid_outage_tendsto, ``exists_fading_power_constrained_code,
+      ``truncation_chord, ``crossing_line, ``residual_integral, ``density_crossing_order, ``density_deficit_at_zero,
+      ``gamma_density_measurable, ``gamma_density_finite, ``gamma_density_real, ``gamma_ratio_convex,
+      ``gamma_truncation_of_mean_le, ``gamma_reverse_witness, ``gamma_nonnegative, ``nakagami_mean, ``nakagami_truncation_iff] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
