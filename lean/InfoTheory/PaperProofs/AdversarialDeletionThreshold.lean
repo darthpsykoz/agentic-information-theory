@@ -1,3 +1,5 @@
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiClock
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiSchedule
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.OperationalRate
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.NestedPairing
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairTraversal
@@ -605,7 +607,14 @@ run_cmd do
       ``binaryFixedList_operationalConsequence, ``binaryList_operationalZeroRate,
       ``multiDirect_collision_card, ``multiDirect_product_mean, ``multiDirect_weighted_power,
       ``multiDirect_mean_lt_of_injective, ``multiDirect_truncatedTotal_bound, ``multiDirect_cell_witness,
-      ``multiDirect_signature_bound, ``multiDirect_phase_capacity, ``multiDirect_zeroScale_capacity] do
+      ``multiDirect_signature_bound, ``multiDirect_phase_capacity, ``multiDirect_zeroScale_capacity,
+      ``Rotation.scan_control, ``Rotation.scan_net, ``Rotation.scan_spread,
+      ``Rotation.leader_min, ``Rotation.schedule_spread, ``Rotation.block_net,
+      ``Rotation.schedule_totals, ``Rotation.schedule_bounds,
+      ``Rotation.schedule_reservation,
+      ``Rotation.schedule_geometry, ``Rotation.event_reservation, ``Rotation.event_order,
+      ``Rotation.le_stop_iff, ``Rotation.schedule_valid, ``Rotation.clock_word,
+      ``Rotation.virtual_clock] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
