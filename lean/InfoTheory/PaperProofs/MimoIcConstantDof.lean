@@ -1,3 +1,6 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockScaledEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeHullFlag
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianNoiseUniformScale
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeCompleteHull
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianNoiseBlockSplit
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeVertexList
@@ -597,7 +600,10 @@ run_cmd do
       ``gaussian_small_scale_psd,
       ``envelope_grid_breakpoint_attainable, ``envelope_ordered_grid_vertices,
       ``gaussian_noise_split_all_blocks, ``gaussian_noise_split_joint,
-      ``envelope_complete_hull_vertices] do
+      ``envelope_complete_hull_vertices,
+      ``gaussian_uniform_half_residual,
+      ``envelope_layers_and_hull_flag,
+      ``canonicalDensityEntropy_map_equiv] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
