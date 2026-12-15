@@ -4,7 +4,7 @@
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{mathtools}
 \usepackage{bm}
-\usepackage{booktabs}
+\usepackage{booktabs,array,tabularx}
 \usepackage{cite}
 \usepackage{graphicx}
 \usepackage{xcolor}
@@ -39,164 +39,103 @@ Source: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6
 \thispagestyle{plain}
 
 \begin{abstract}
-A binary channel independently deletes each input bit with probability $0<d<1$ and flips each
-surviving bit with probability $p$. The receiver observes the surviving word in order,
-including its length. How much information capacity does it lose when the alignment
-is unknown? Write $\rho=1-2p$. As $\rho\downarrow0$ with $d/\rho^3\to\infty$, the loss
-relative to a receiver given the deletion pattern is asymptotic to
-$\kappa d^{1/5}\rho^{12/5}$ nats per expected survivor. One constant applies to fixed deletion
-probabilities, arbitrarily small survival probabilities and vanishing deletion probabilities
-in this regime. We give a convergent variational formula with explicit error bounds and
-prove $0.24<\kappa<0.811$. The formula accounts for two effects of persistent input signs.
-Long runs make displacement harder to detect given the input, but leave correlations in
-the noisy output. A Gaussian observation of a Brownian bridge measures the first effect.
-The second contributes the divergence of a Gaussian mixture whose shifts encode local
-sign correlations. Sliding counts of positive signs give a converse without a bound on
-the number of input transitions. Randomly shifted sequences of finite words attain the
-two costs jointly in the limit. When the deletion probability tends to one first, the
-fractional loss relative to synchronized capacity is asymptotic to $2\kappa\rho^{2/5}$
-as the crossover probability tends to one half.
+Consider a binary deletion--substitution channel that independently deletes each input bit with probability $0<d<1$ and independently flips each surviving bit with probability $0<p<1/2$, revealing the noisy surviving word and its length to the receiver without the deletion pattern. Write $q=1-d$, $\rho=1-2p$, $F_q(p)=C(d,p)/q$ for the information capacity per expected survivor, and $c=1-h_2(p)$ for the synchronized benchmark when the deletion mask is known. We determine the exact leading synchronization penalty in the high-substitution regime: along every sequence with $\rho\downarrow0$ and $d/\rho^3\to\infty$, the loss $(c-F_q(p))\ln 2$ per expected survivor is asymptotic to $\kappa d^{1/5}\rho^{12/5}$ nats, with a single universal constant $\kappa$ governing fixed deletion probabilities, arbitrarily small survival probabilities, and vanishing deletion rates throughout this regime. We characterize $\kappa$ by a convergent sequence of finite-grid variational problems with explicit approximation bounds and prove $0.24<2526575/10513552\le\kappa\le 1/3+3/(2\pi)<0.811$. The variational objective couples two competing effects of persistent input signs through a random profile of local sign laws: a Brownian-bridge Gaussian alignment cost averaged conditionally on the profile, and a Gaussian-mixture output divergence evaluated after mixing. Sliding-window sign counts yield an unrestricted converse without bounding input transitions, while randomly shifted finite-word constructions achieve both costs jointly. Taking $q\downarrow0$ first yields the high-deletion limit $L(p)=\lim_{q\downarrow0}F_q(p)$ satisfying $L(p)/c=1-(2\kappa+o(1))\rho^{2/5}$ as $p\uparrow1/2$ alongside strict interior loss $0<L(p)<c$. The exact value of $\kappa$ and the bounded-displacement transition $d=\Theta(\rho^3)$ remain open.
 \end{abstract}
 \begin{IEEEkeywords}
 Deletion channel, substitution errors, capacity, synchronization, Gaussian bridge.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{D}{eleting} a bit from the middle of a long run of zeros leaves no clue
-about its position within the run. Deleting a bit from an alternating word changes
-the phase of the entire suffix. Even after many substitution errors, two proposed
-alignments of the alternating word may disagree at sufficiently many positions
-to distinguish them. From the standpoint of communication, the ability to tell
-alignments apart given the input has a cost. Part of what the receiver learns from
-the noisy word then concerns the random deletion pattern. Extending the runs
-reduces this cost, at the expense of making neighboring output bits more predictable.
-We ask how an encoder should balance these effects as the substitution probability
-approaches one half.
+\IEEEPARstart{D}{eleting} a bit from the middle of a long run of zeros leaves no clue about its position within the run, whereas deleting a bit from an alternating word shifts the phase of the entire suffix. Even after heavy substitution noise, two candidate alignments of an alternating word can disagree at enough surviving sites to tell them apart. From the standpoint of communication, distinguishing alignments given the input carries a penalty: part of what the receiver learns from the noisy word then concerns the random deletion pattern rather than the transmitted message. Lengthening the runs suppresses this alignment penalty, but at the expense of leaving persistent local sign correlations in the noisy output that reduce its entropy below that of fair bits.
 
-A bit survives independently with probability $q=1-d$. Conditional on survival it
-is flipped with probability $p$, independently across bits. Let $C(d,p)$ denote
-information capacity in bits per input bit, defined by the limiting normalized
-maximum of block mutual information. We measure the rate per expected survivor
-and write
+This tension lies at the heart of synchronization channels. Since Dobrushin established the coding theorem for memoryless deletion channels, determining the capacity of the binary deletion channel---and of its cascade with independent bit-flip noise---has remained a central open problem in Shannon theory. Even without substitution errors, no single-letter capacity formula is known, and decades of work by Diggavi and Grossglauser, Mitzenmacher, Kalai, Mitzenmacher, and Sudan, Kanoria and Montanari, Rahmati and Duman, and Cheraghchi have yielded upper and lower bounds, small-deletion expansions, and high-deletion estimates without resolving the general capacity. Adding independent substitution noise creates a genuinely non-additive coupling between synchronization uncertainty and channel noise: neither pure-deletion coding strategies nor memoryless binary symmetric channel (BSC) intuition predicts how an optimal encoder should trade run persistence against output uniformity as the substitution crossover approaches one half.
+
+Formally, each input bit survives independently with probability $q=1-d$ ($0<d<1$), and conditional on survival is flipped independently with probability $0<p<1/2$. Let $C(d,p)$ denote the information capacity in bits per input bit, defined by the limiting normalized maximum of block mutual information. Measuring rate per expected survivor, set
 \[
  F_q(p)=C(1-q,p)/q,\qquad c=1-h_2(p),\qquad \rho=1-2p,
 \]
-where $h_2$ is binary entropy in bits. A receiver supplied with the deletion
-pattern can attain $c$ with independent fair bits. As $\rho\downarrow0$ this
-benchmark is itself small, with $c\ln2=\rho^2/2+O(\rho^4)$. It is therefore
-important to distinguish the fraction of synchronized capacity retained from
-the absolute difference between the two rates.
+where $h_2$ is binary entropy in bits. A receiver supplied with the deletion pattern achieves $c$ bits per expected survivor using independent fair input bits. Because $c\ln 2=\rho^2/2+O(\rho^4)$ vanishes quadratically as $\rho\downarrow0$, one must distinguish the fraction $F_q(p)/c$ of synchronized capacity retained from the absolute deficit $c-F_q(p)$.
 
-\subsection{What can be learned from the two component channels?}
-
-An elementary comparison uses the entropy of the deletion pattern. Under
-independent fair input the information gained by revealing that pattern is
-at most $nh_2(d)$ bits in a block of $n$ sites. Consequently
-$c-F_q(p)\le h_2(d)/q$. For vanishing $d$ this already gives $F_q(p)/c\to1$
-if $h_2(d)=o(\rho^2)$. The bound charges for specifying every deletion, including
-ones whose locations would be indistinguishable even given both words. For
-fixed $d$ that charge stays positive as the entire synchronized rate vanishes.
-
-One can also start from the deletion channel alone. Rahmati and Duman
-record the bound $F_q(p)\ge C(d,0)/q-h_2(p)$ by subtracting the entropy of
-the survivor flips~\cite[Eq.~(23), author version]{RD13}. This comparison
-allows the encoder to optimize for deletions but gives no credit for
-uncertainty about the flips given both the input and the noisy output. Their
-fragmentation bound~\cite[Sec.~III-C, Eq.~(13)]{RD} compares two deletion
-probabilities at the \emph{same} conditional crossover. It shows that
-$F_q(p)$ is nondecreasing in $q$, so
-$L(p)=\lim_{q\downarrow0}F_q(p)$ exists. A positive bound on $L(p)$ would
-then apply at every survival probability.
-
-The recent preprint of Aghajan and Duman~\cite[Cor.~8]{AD} gives such a
-comparison by channel composition for sufficiently small $p$.
-The expression in their (13), displayed in Table~\ref{tab:prior} after
-normalization, tends to $-0.4043$ as $p\uparrow1/2$. Their (14) uses
-parameters for selected deletion probabilities. We use these expressions
-only for comparison. A different indication of how much synchronization can
-cost comes from Huang, Niesen, and Gupta~\cite{HNG}. For i.i.d.\ copy counts
-of known mean $\mu$ and known finite variance followed by independent additive
-Gaussian noise of variance $\sigma^2$, their capacity per unit energy is
-$\mu/(2\sigma^2\ln 2)$ bits. Their signaling scheme can spread energy over
-long intervals and separate them by silent periods. Their discrete
-achievability bound likewise uses a zero-cost symbol. Here every input
-position costs one, including all positions devoted to repetition.
-
-\begin{table}[t]
-\caption{Capacity per survivor in bits. Here $p\star a=p+a-2pa$.}\label{tab:prior}
-\centering\small
-\begin{tabular}{@{}p{.31\linewidth}p{.64\linewidth}@{}}
-\toprule
-Setting & Bound or asymptotic formula\\
-\midrule
-Fragmentation~\cite{RD}, $0<r<q$ & $F_r(p)\le F_q(p)\le c$\\
-Composition~\cite{AD}, all $q$ & $F_q(p)\ge h_2(p\star0.1177)-h_2(p)-0.4043$ (preprint)\\
-This work, $\rho\downarrow0$, $d/\rho^3\to\infty$ & $F_q(p)=c-(\kappa+o(1))d^{1/5}\rho^{12/5}/\ln 2$\\
-This work, $q\downarrow0$ first & $L(p)/c=1-(2\kappa+o(1))\rho^{2/5}$ as $\rho\downarrow0$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{The first loss term and its scales}
-
-Theorem~\ref{th:joint} shows that along every sequence with $\rho\downarrow0$
-and $d/\rho^3\to\infty$,
+In this paper, we determine the exact leading synchronization loss throughout the joint high-substitution, diverging-displacement regime. Theorem~\ref{th:joint} proves that along every sequence with $\rho\downarrow0$ and $d/\rho^3\to\infty$,
 \[
  (c-F_q(p))\ln 2=(\kappa+o(1))d^{1/5}\rho^{12/5},
- \qquad 0.24<\kappa<0.811.
+ \qquad 0.24<\frac{2526575}{10513552}\le\kappa\le\frac13+\frac{3}{2\pi}<0.811,
 \]
-The loss is of smaller order than $c$ even when $q$ tends to zero arbitrarily
-fast. Corollary~\ref{cor:L} gives the corresponding expansion after taking the
-high-deletion limit first. At the opposite extreme, when $d\to0$ within the
-stated regime, the mask entropy estimate misses the scale of this correction
-by a diverging factor. Even $d$ divided by $d^{1/5}\rho^{12/5}$ equals
-$(d/\rho^3)^{4/5}$.
+with a single universal constant $\kappa$ characterized by a convergent sequence of finite-grid variational problems with explicit approximation budgets~\eqref{eq:budget}. Notably, the penalty $d^{1/5}\rho^{12/5}$ is of smaller order than $c\ln 2\sim\rho^2/2$ throughout the entire regime---even when the survival probability $q$ tends to zero arbitrarily fast. Taking the high-deletion limit $L(p)=\lim_{q\downarrow0}F_q(p)$ first, Corollary~\ref{cor:L} yields the fractional expansion $L(p)/c=1-(2\kappa+o(1))\rho^{2/5}$ as $p\uparrow1/2$ together with the strict interior bounds $0<L(p)<c$ for every $0<p<1/2$, proving that $L(p)/c$ is neither constant nor strictly decreasing.
 
-To see the origin of the exponent, measure a time interval by its expected
-number of survivors. Imagine that signs persist for duration $m$ in a block
-of duration $M$. About $Mm$ pairs can be strongly correlated. Each pair
-correlation is multiplied by $\rho^2$ under independent flips, suggesting a
-divergence from fair output of order $\rho^4 Mm$. Meanwhile the typical
-displacement within the block is of order $\sqrt{dM}$. Each of order $M/m$
-changes of sign can expose that many positions to disagreement between
-alignments. Distinguishing opposite signs costs order $\rho^2$ per position.
-Setting both estimated block costs to one gives
-\[
- \rho^4 Mm=1,\qquad \rho^2(M/m)\sqrt{dM}=1,\qquad
- 1/M=d^{1/5}\rho^{12/5}.
-\]
-The displacement on this scale is $(d/\rho^3)^{2/5}$. Its divergence makes a
-continuous approximation possible even as deletions become rare.
+\subsection{Prior Art, Technical Barriers, and Quantitative Positioning}
 
-\subsection{Optimizing over input laws}
+To position our results quantitatively against component-channel estimates and prior synchronization bounds (summarized in Table~\ref{tab:prior}), we address four benchmark questions:
 
-The scale calculation leaves two issues. The encoder may randomize among
-patterns with different correlations. It may also insert many closely spaced
-changes whose effects on a displaced word overlap. Section~\ref{sec:model}
-separates the exact loss into output divergence from fair signs at the
-observed length and information about the sampling given the input and length.
-Section~\ref{sec:main} describes both terms using one random profile of local
-sign laws. The output divergence must be evaluated \emph{after} mixing the
-correlations, since the receiver never sees the profile. The alignment term
-conditions on the input, so its information is evaluated for each profile
-and then averaged. In fact, replacing the divergence of the mixture by the
-average divergence would overstate the cost by exactly the information
-that the output conveys about the profile. Section~\ref{sec:ach} recovers this
-information from statistics of pairs of noisy signs.
+\begin{enumerate}
+  \item \emph{Strongest existing bounds and component-channel comparisons:}
+  An elementary upper bound on synchronization loss uses the entropy of the deletion pattern: under independent fair inputs, revealing the deletion mask adds at most $n h_2(d)$ bits over $n$ input sites, giving $c-F_q(p)\le h_2(d)/q$. While this already yields $F_q(p)/c\to1$ when $h_2(d)=o(\rho^2)$, it charges for specifying every deletion---even those indistinguishable given both words---so the bound remains strictly positive for fixed $d$ as $c\to0$, and even when $d\to0$ inside $d/\rho^3\to\infty$ it misses the true correction by a diverging factor, since $d/(d^{1/5}\rho^{12/5})=(d/\rho^3)^{4/5}\to\infty$.
 
-Section~\ref{sec:tools} develops the Gaussian comparisons. Conditioning on the
-total count fixes both ends of the displacement process, producing a Brownian
-bridge. Quadratic output statistics detect local correlations as shifts in
-Gaussian noise. Section~\ref{sec:ach} realizes those shifts with randomly
-oriented words and a random phase, controlling the cost of uncertain boundaries
-when blocks are concatenated. For the converse, Section~\ref{sec:conv} counts
-positive signs in sliding windows. A displacement changes this count through
-the signs entering and leaving the window, even if the interior contains many
-transitions. This yields a lower bound on the distinguishability of alignments
-in terms of the same local laws that determine the output statistics.
-Section~\ref{sec:bounds} bounds the common coefficient by testing mixtures
-against a triangular weight in the lag variable and by analyzing a repeated-sign
-input with auxiliary observations of the low frequencies of the bridge.
+  Starting instead from the pure deletion channel, Rahmati and Duman~\cite[Eq.~(23), author version]{RD13} record the lower bound $F_q(p)\ge C(d,0)/q-h_2(p)$ by subtracting the entropy of the survivor flips. This permits deletion-adapted inputs but gives no credit for conditional uncertainty about the flips given both input and noisy output, becoming vacuous well before $p\uparrow1/2$. Their channel fragmentation inequality~\cite[Sec.~III-C, Eq.~(13)]{RD} compares two deletion probabilities at the \emph{same} conditional crossover $p$, proving $F_r(p)\le F_q(p)\le c$ for $0<r<q<1$ and hence establishing that the high-deletion limit $L(p)=\lim_{q\downarrow0}F_q(p)$ exists without characterizing its high-noise behavior.
+
+  More recently, Aghajan and Duman~\cite[Cor.~8]{AD} obtained lower bounds via channel composition. Their universal expression (Eq.~(13) of~\cite{AD}, normalized in Table~\ref{tab:prior}) applies to all $q$ and is informative at small $p$, but tends to $-0.4043$ as $p\uparrow1/2$; their Eq.~(14) provides rate-specific formulas at selected deletion probabilities. We include these preprint bounds only for comparison. A contrasting benchmark comes from Huang, Niesen, and Gupta~\cite{HNG}: for i.i.d.\ copy counts of known mean $\mu$ and finite variance followed by additive Gaussian noise of variance $\sigma^2$, the capacity per unit energy equals $\mu/(2\sigma^2\ln 2)$ bits, suffering zero asymptotic synchronization loss. Their signaling scheme spreads energy over long intervals separated by silent periods, and their discrete achievability bound likewise assumes a zero-cost symbol. In the binary deletion--substitution channel, by contrast, every transmitted position costs one channel use, including every bit spent on repetition.
+
+  \item \emph{Specific technical barriers---coupled scales, asymmetric profile mixing, and unrestricted inputs:}
+  A heuristic balance identifies the natural scales of the problem when time is measured in expected survivors. Suppose input signs persist over duration $m$ inside a block of duration $M$. Roughly $Mm$ pairs of surviving bits are strongly correlated; independent flips scale each pair correlation by $\rho^2$, suggesting an output divergence from fair bits of order $\rho^4 Mm$. Meanwhile, typical cumulative displacement across the block is $w=\sqrt{dM}$, and each of roughly $M/m$ sign changes can expose $O(w)$ surviving positions to disagreement between alignments at distinguishability cost $O(\rho^2)$ per position. Equating both block costs to order one gives
+  \[
+   \rho^4 Mm=1,\qquad \rho^2(M/m)\sqrt{dM}=1,\qquad
+   1/M=d^{1/5}\rho^{12/5},\qquad w=(d/\rho^3)^{2/5}.
+  \]
+  The condition $d/\rho^3\to\infty$ is thus precisely the threshold at which displacement $w$ diverges, enabling a continuum approximation even when $d\to0$.
+
+  Turning this scale calculation into a matching theorem encounters three substantial obstructions. First, an encoder may randomize over input patterns with distinct local correlation profiles. Because the receiver does not observe the profile, the output divergence must be evaluated \emph{after} mixing; because the alignment penalty conditions on the input, its information is evaluated \emph{given} the profile and then averaged. Replacing the divergence of the mixture by the averaged divergence overstates the cost by precisely the mutual information $I(P;Y,K)$ conveyed about the profile. Second, an unrestricted capacity-achieving input need not consist of clean runs: it can pack dense clusters of closely spaced sign changes whose displaced disagreements overlap, defeating naive transition-count converses. Third, achievability must concatenate blocks without revealing exact per-block survivor counts (which would leak alignment across blocks), and the count-fluctuation limit must hold uniformly across fixed $d$, arbitrarily small $q$, and vanishing $d$ with $d/\rho^3\to\infty$.
+
+  \item \emph{New conceptual and analytical ingredients:}
+  Five linked components resolve these barriers. First, Section~\ref{sec:model} embeds ordinary discrete codes into an exact continuous-time sampling representation on $[0,F)$ ($F=nq$) and decomposes the block loss~\eqref{eq:split} cleanly into output divergence from fair bits at the observed length plus conditional alignment information $I(D_*;Y\mid X,K)$.
+
+  Second, Section~\ref{sec:main} captures both terms on a fine grid $[0,T)\times[0,B)$ via a single variational problem $V_T$~\eqref{eq:V} over laws $\nu$ of prefix--suffix consistent local sign profiles $P$: a Gaussian-mixture output divergence $\D(\nu)$ evaluated after mixing, plus an averaged Gaussian alignment information $\E_\nu\A(P)$ of a Brownian bridge observed through the $L^1$-displacement metric~\eqref{eq:metric}.
+
+  Third, Section~\ref{sec:tools} supplies the Gaussian comparison machinery: a conditional hypergeometric local limit yielding an averaged coupling to a Brownian bridge independent of the survivor count $K$ (Lemma~\ref{lem:bridge}), a squared-distance Gaussian information comparison and coordinatewise binary-to-Gaussian channel replacement derived from the finite-input Gaussian information derivative of Guo, Shamai, and Verd\'u~\cite{GSV} (Lemma~\ref{lem:compare}), and uniform conditional Gaussian convergence of quadratic pair statistics (Lemma~\ref{lem:tests}).
+
+  Fourth, Section~\ref{sec:ach} constructs matching codes for any finite profile prior by tiling cells with randomly oriented, uniformly phased words restarted on chunks of duration $D_0m$. Quadratic pair statistics recover the profile-mixing gain $I(P;Y,K)$ in~\eqref{eq:sub} alongside a short-word density expansion (Appendix~\ref{app:exp}), leaving exactly $\D(\nu)$. In the concatenated alignment cost, revealing cumulative block-end counts rounded to multiples of $h=\lfloor\eta w\rfloor$ incurs only a uniform per-block entropy charge~\eqref{eq:entropy}, while coupling each block to an independent auxiliary bridge conditional on all exact block counts yields the upper budget~\eqref{eq:upper}.
+
+  Fifth, Section~\ref{sec:conv} establishes the converse for completely unrestricted inputs. Using a triple-block offset coupling, Lemma~\ref{lem:compact} proves small-translation regularity~\eqref{eq:agree}--\eqref{eq:mod} for any near-optimal prior. Counting positive signs in sliding windows of width $\ell=sm$ then detects displacement through signs entering and leaving each window~\eqref{eq:prefix}, extracting the integrated alignment metric~\eqref{eq:dist} directly from Hamming distance even when the interior contains arbitrarily many transitions. Passing to finite sampling lists sharing a single empirical profile and matching tapered quadratic tests yields the lower budget~\eqref{eq:lower}. Finally, Section~\ref{sec:bounds} bounds $\kappa$ from above using a deterministic repeated-sign profile with auxiliary low-frequency observations of the bridge eigenmodes, and from below for arbitrary mixtures by combining a nonnegative triangular lag projection~\eqref{eq:tri} with shifted bridge-interval Gaussian affinity bounds and exact scalar estimates (Appendix~\ref{app:scalar}).
+
+  \item \emph{Sharpness, scope boundaries, and remaining gaps:}
+  Theorem~\ref{th:joint} is asymptotically exact in both exponent and constant across the entire diverging-displacement regime $d/\rho^3\to\infty$, with explicit finite-$T$ error budgets~\eqref{eq:budget} and a strictly positive, explicit enclosure $0.24<\kappa<0.811$. At the same time, a factor exceeding three remains between the upper and lower bounds on $\kappa$, the grid dimensions in $V_T$ grow too rapidly for direct numerical minimization, and our analysis does not cover the bounded-displacement crossover $d=\Theta(\rho^3)$ (where $w=O(1)$) or global monotonicity of $L(p)/c$ over $p\in(0,1/2)$.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Comparison of Capacity Bounds and High-Noise Synchronization Loss per Expected Survivor (in Bits, with $p\star a=p+a-2pa$)}\label{tab:prior}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+Method / Source & Parameter Regime & Capacity per Survivor $F_q(p)$ or Synchronization Loss \\
+\midrule
+Mask-entropy benchmark (elementary) & All $0<d<1$, $0<p<1/2$ & $c-F_q(p)\le h_2(d)/q$; yields $F_q(p)/c\to1$ only for $h_2(d)=o(\rho^2)$, overshoots true loss by $\ge(d/\rho^3)^{4/5}$ as $d\to0$ with $d/\rho^3\to\infty$ \\
+Flip-entropy subtraction~\cite[Eq.~(23), author version]{RD13} & All $0<d<1$, $0<p<1/2$ & $F_q(p)\ge C(d,0)/q-h_2(p)$; neglects conditional flip uncertainty, negative near $p=1/2$ \\
+Channel fragmentation~\cite[Eq.~(13)]{RD} & $0<r<q<1$, fixed $p$ & $F_r(p)\le F_q(p)\le c$; establishes existence of $L(p)=\lim_{q\downarrow0}F_q(p)$ \\
+Channel composition~\cite[Cor.~8]{AD} & All $0<q<1$, $0<p<1/2$ & $F_q(p)\ge h_2(p\star0.1177)-h_2(p)-0.4043$ (preprint; tends to $-0.4043$ as $p\uparrow1/2$) \\
+Energy-constrained sync.~\cite{HNG} & Copy counts + AWGN (or zero-cost symbol) & Zero asymptotic sync.\ loss per unit energy via silent intervals (unavailable when every bit costs one use) \\
+\midrule
+\textbf{Joint high-noise limit, Theorem~\ref{th:joint}} & \textbf{$\rho\downarrow0$, $d/\rho^3\to\infty$ (fixed $d$, $q\downarrow0$, or $d\downarrow0$)} & \textbf{$F_q(p)=c-(\kappa+o(1))d^{1/5}\rho^{12/5}/\ln 2$ with explicit budget~\eqref{eq:budget} and $0.24<2526575/10513552\le\kappa\le1/3+3/(2\pi)<0.811$} \\
+\textbf{High-deletion endpoint, Corollary~\ref{cor:L}} & \textbf{$q\downarrow0$ first, then $p\uparrow1/2$ (and interior $p$)} & \textbf{$L(p)/c=1-(2\kappa+o(1))\rho^{2/5}$; strict interior loss $0<L(p)<c$; ratio neither constant nor strictly decreasing} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Main Contributions}
+
+Our main results are:
+\begin{itemize}
+  \item \emph{Exact two-parameter scaling and universal variational constant (Theorem~\ref{th:joint}):}
+  Along every sequence with $\rho\downarrow0$ and $d/\rho^3\to\infty$, the normalized synchronization loss $\loss=((c-F_q(p))\ln 2)/(d^{1/5}\rho^{12/5})$ converges to a sequence-independent constant $\kappa$, governed by the finite-grid variational problems $V_T$~\eqref{eq:V} with explicit convergence bounds~\eqref{eq:budget} and analytic enclosure $0.24<2526575/10513552\le\kappa\le1/3+3/(2\pi)<0.811$~\eqref{eq:bounds}.
+  \item \emph{High-deletion endpoint expansion and strict interior loss (Corollary~\ref{cor:L}):}
+  Taking $q\downarrow0$ first yields $(c-L(p))\ln 2=(\kappa+o(1))\rho^{12/5}$ and $L(p)/c=1-(2\kappa+o(1))\rho^{2/5}$ as $p\uparrow1/2$, together with $0<L(p)<c$ for every $0<p<1/2$, ruling out both constancy and strict decrease of $L(p)/c$.
+  \item \emph{Gaussian comparisons and sliding-window converse (Sections~\ref{sec:tools} and~\ref{sec:conv}):}
+  An averaged Brownian-bridge coupling (Lemma~\ref{lem:bridge}), squared-distance Gaussian comparison and binary replacement (Lemma~\ref{lem:compare}), uniform conditional quadratic-statistic Gaussianity (Lemma~\ref{lem:tests}), small-translation regularity (Lemma~\ref{lem:compact}), and sliding-window sign counts yield the matching converse~\eqref{eq:lower} for arbitrary input laws without bounding transitions.
+  \item \emph{Profile-mixing achievability and explicit coefficient bounds (Sections~\ref{sec:ach} and~\ref{sec:bounds}):}
+  Chunk-restarted, randomly shifted finite-word codes attain $\D(\nu)+\E_\nu\A(P)$ jointly via quadratic profile recovery and coarsely rounded cumulative block counts~\eqref{eq:upper}, while low-frequency bridge observations and a mixture-valid triangular/affinity split establish~\eqref{eq:bounds}.
+\end{itemize}
+
+\subsection{Organization}
+Section~\ref{sec:model} defines the channel, reviews fragmentation monotonicity, and establishes the exact sampling representation and loss decomposition~\eqref{eq:split}. Section~\ref{sec:main} introduces the finite-grid profile variational problem $V_T$ and states Theorem~\ref{th:joint} and Corollary~\ref{cor:L}. Section~\ref{sec:tools} develops the conditional Brownian-bridge coupling (Lemma~\ref{lem:bridge}), Gaussian distance comparison and channel replacement (Lemma~\ref{lem:compare}), and quadratic correlation tests (Lemma~\ref{lem:tests}). Section~\ref{sec:ach} constructs the matching profile-mixing codes and proves the upper bound~\eqref{eq:upper}. Section~\ref{sec:conv} establishes small-translation regularity (Lemma~\ref{lem:compact}) and the unrestricted sliding-window converse~\eqref{eq:lower}. Section~\ref{sec:bounds} proves the upper and lower bounds on $\kappa$ in~\eqref{eq:bounds}. Section~VIII synthesizes the structural picture and states open problems. Appendices~\ref{app:exp} and~\ref{app:scalar} supply the short symmetric-word divergence expansion and the scalar integral bounds used in Sections~\ref{sec:ach} and~\ref{sec:bounds}.
 
 \section{Channel and Loss Decomposition}\label{sec:model}
 The input is a word of signs. Each site survives independently with probability $q$, and independent flips of probability $p$ act on the survivors in order. All channel randomness is independent of the input. Throughout, $0<d<1$ and $0<p<1/2$. We use nats for $I,H,D$ and natural logarithms unless indicated. Thus for $A_n(q)=\max I(X^n;Y)$, suppressing $p$,
@@ -636,30 +575,23 @@ Appendix~\ref{app:scalar} gives $\int_0^1\psi>5/12$ and $a>207/250$. Use $-\ln(1
 \]
 This completes the proof of Theorem~\ref{th:joint}.
 
-\section{Conclusion}
-The fraction of synchronized capacity retained tends to one throughout the
-regime $\rho\downarrow0$, $d/\rho^3\to\infty$. The first deficit measures
-a tradeoff between two properties of the same input. A word that changes
-little under a small translation tends to retain local correlations after
-substitution. A word that changes substantially makes the random alignment
-easier to distinguish given the input. The sliding-window argument connects
-these properties without requiring a model for the successive run lengths.
-It also explains why the relevant displacement is measured in surviving
-positions even at very high deletion rates.
+\section{Conclusion and Open Problems}
+Across the entire diverging-displacement, high-substitution regime $\rho\downarrow0$ with $d/\rho^3\to\infty$, the binary deletion--substitution channel retains an asymptotically full fraction of synchronized capacity per expected survivor, and its leading synchronization penalty obeys the universal scaling $(c-F_q(p))\ln 2=(\kappa+o(1))d^{1/5}\rho^{12/5}$ (Theorem~\ref{th:joint}). Measuring time in expected survivors collapses fixed deletion rates, arbitrarily small survival probabilities, and vanishing deletion rates onto one continuum limit governed by a single constant $\kappa\in(0.24,0.811)$. Structurally, $\kappa$ captures the exact equilibrium between two oppositely conditioned costs of the same random profile of local sign laws: an output Gaussian-mixture divergence $\D(\nu)$ evaluated \emph{after} mixing over profiles, and a Brownian-bridge Gaussian alignment cost $\E_\nu\A(P)$ averaged \emph{conditionally} on the profile. By extracting alignment distinguishability from signs entering and leaving sliding windows, the converse connects both costs directly without restricting input transition counts or assuming a run-length model, while chunk-restarted, randomly shifted word constructions recover profile-mixing gains and match both costs jointly. Taking $q\downarrow0$ first transfers the exact exponent and constant to the high-deletion limit $L(p)/c=1-(2\kappa+o(1))\rho^{2/5}$ alongside strict interior loss $0<L(p)<c$ (Corollary~\ref{cor:L}).
 
-Several questions remain. At $d$ comparable to $\rho^3$, the displacement
-over a block of duration $M$ stays bounded. Rounding cumulative counts on a
-scale small relative to that displacement can no longer absorb a one-site
-error. What discrete experiment replaces the bridge in this transition,
-and how does its loss connect to the large-displacement coefficient?
+Four concrete open problems remain beyond the scope of the present theorems:
+\begin{enumerate}
+  \item \emph{Exact evaluation of $\kappa$ and the necessity of profile mixing:}
+  Theorem~\ref{th:joint} encloses $\kappa$ between $2526575/10513552>0.24$ and $1/3+3/(2\pi)<0.811$, while the grid parameters in~\eqref{eq:V} grow too rapidly with $T$ for direct numerical optimization. Does randomizing over local sign profiles strictly improve upon the best deterministic profile in the $T\to\infty$ limit---that is, can the profile-information savings $I(P;N+R_P)$ inside $\D(\nu)=\frac12\E\|R_P\|^2-I(P;N+R_P)$ strictly overcome the linear averaging of $\E_\nu\A(P)$? Settling whether deterministic (or stationary) profiles attain $\kappa$ would simplify the variational characterization and enable tight numerical or analytical evaluation of $\kappa$.
 
-Even within the regime of the theorem, the bounds on $\kappa$ leave a
-substantial interval. Does randomizing the local sign laws improve on the
-best deterministic profile in the limit? The divergence can decrease under
-mixing, while the conditional alignment cost averages linearly. Controlling
-this possible gain could simplify the variational formula. Finally, strict
-loss at each interior crossover and convergence of $L(p)/c$ to one leave
-open whether that fraction is nondecreasing over the entire crossover range.
+  \item \emph{The bounded-displacement crossover $d=\Theta(\rho^3)$:}
+  Throughout Theorem~\ref{th:joint}, the typical block displacement $w=(d/\rho^3)^{2/5}$ diverges, enabling both the conditional Brownian-bridge limit (Lemma~\ref{lem:bridge}) and the cumulative count rounding $h=\lfloor\eta w\rfloor$ in Section~\ref{sec:ach} that absorbs single-site errors. When $d=\Theta(\rho^3)$, $w$ remains bounded and discrete single-site displacements stay visible on the optimal block scale. What discrete alignment experiment replaces the Brownian bridge along $d/\rho^3\to\gamma\in(0,\infty)$, and does its normalized loss interpolate continuously between $\kappa d^{1/5}\rho^{12/5}$ as $\gamma\to\infty$ and the rare-deletion regime $d\ll\rho^3$ as $\gamma\to0$?
+
+  \item \emph{Global monotonicity and low-noise limit of $L(p)/c$:}
+  Corollary~\ref{cor:L} proves that $0<L(p)<c$ for every interior crossover $0<p<1/2$ and that $L(p)/c\to1$ as $p\uparrow1/2$, ruling out both constancy and strict decrease. Is the retained fraction $L(p)/c$ nondecreasing (or strictly increasing) across the entire interval $p\in(0,1/2)$? In addition, determining the behavior of $L(p)$ as $p\downarrow0$ links directly to the open problem of evaluating the high-deletion capacity per survivor of the noiseless binary deletion channel.
+
+  \item \emph{Simple stationary signaling laws and finite-blocklength performance:}
+  The upper bound $\kappa\le 1/3+3/(2\pi)$ in Section~\ref{sec:bounds} is attained by a simple deterministic repeated-sign input with run duration $2m$, whereas the general achievability construction in Section~\ref{sec:ach} relies on concatenated chunks of randomly oriented words matching an arbitrary finite profile prior. How close can elementary stationary inputs---such as two-state symmetric Markov chains or fixed-length repetition codes with optimized run duration---come to the optimal constant $\kappa$, and what finite-blocklength rates and decoding complexities are achievable at moderate crossover probabilities?
+\end{enumerate}
 
 \appendices
 \section{Divergence for a Short Symmetric Word}\label{app:exp}
