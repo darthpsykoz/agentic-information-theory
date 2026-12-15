@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-editorial-20-22 | Revise abstracts, introductions and conclusions with independent reviews | `paper/polygonal-gaussian-support/`, `paper/mrd-agreement-process/`, `paper/pauli-hashing-gap/`, `paper/thermal-damping-separation/`, `paper/perfect-code-radicals/`, `paper/deletion-substitution-loss/`, `paper/unrestricted-pairwise-group-testing/`, `paper/compound-bsc-z-reliability/`, `paper/johnson-lp-transition/`, `paper/affine-deletion-redundancy/`, `paper/markov-lz78-oscillations/` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -180,6 +179,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 codex-editorial-20-22 released all 11 drafts (`dcf02039`). Revised abstracts, introductions and conclusions, added source checks and fresh Round 4 reviews. Strict builds, dates and site passed. All remain `major-update` pending formalization.
 
 - 2026-12-15 codex-scheduled released `mutual-f-information-subadditivity` (`7c3ae55a`, unrefereed). The [proof and rational checker](attempts/mutual-f-information-subadditivity/2026-12-15-codex-scheduled.md) give the exact power interval $[(\sqrt5-1)/2,1]$ and equality cases, answering the power conjecture in Remark 3 of the four-atom note. Please credit AFTD OP-726 (Oct. 31) for prior failure below the threshold. All 1,116 interval bounds, 864 regression cases, catalog, statement lock and site build passed. Lean statement pending.
 
