@@ -1,3 +1,12 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EffectiveProjection
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DirectTransfer
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PairedSignals
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ProductDimension
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReceiveFrame
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ProjectedRates
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ProjectionRate
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ProjectedTin
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.CompactSignals
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TreatingInterference
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.InformationScoreAC
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.InformationScore
@@ -278,7 +287,17 @@ run_cmd do
       ``eventually_rate_test,
       ``exists_information_score_of_not_ac,
       ``exists_information_score_of_ac,
-      ``tin_achievable_of_scores, ``treating_interference_as_noise] do
+      ``tin_achievable_of_scores, ``treating_interference_as_noise,
+      ``compact_signal_image, ``scaled_power_control, ``compact_projection_rate,
+      ``jointMutualInformation_map_le, ``projectedTin_law, ``projectedTin_information_le,
+      ``projectionRate_of_dimensions,
+      ``projected_dimension_rate,
+      ``realFrame_orthonormal,
+      ``exact_dimension_pair,
+      ``continuous_pairSignals, ``pairSignals_distance, ``mimoRestrictedProjection_pairSignals,
+      ``ae_linear_surjection, ``effectiveDirect_surjective, ``ae_effectiveDirect,
+      ``continuous_synthesize, ``splitChannel_direct, ``splitChannel_cross,
+      ``projectedDirect_synthesize, ``projectedCrossLaw_split] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
