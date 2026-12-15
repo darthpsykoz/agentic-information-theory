@@ -203,10 +203,116 @@ theorem exactDimension_large_power_set {n : ℕ} {μ : Measure (Fin n → ℝ)}
       have h : (0 : ℝ) ≤ k := by positivity
       linarith only [h]) hx hr⟩
 
+/-- Lower local dimension of a Borel law, with the Euclidean balls used in
+its quantization estimates. -/
+noncomputable def lowerLocalDimension {n : ℕ} (μ : Measure (Fin n → ℝ)) (x : Fin n → ℝ) : ℝ :=
+  liminf (fun r : ℝ => Real.log ((μ (dimensionBall x r)).toReal) / Real.log r) (𝓝[>] 0)
+
+private theorem localDimension_pointwise_upperPower {n : ℕ} {μ : Measure (Fin n → ℝ)}
+    [IsProbabilityMeasure μ] {q γ : ℝ} (hq : 0 < q) (hqγ : q < γ)
+    (hγ : ∀ᵐ x ∂μ, γ ≤ lowerLocalDimension μ x) :
+    ∀ᵐ x ∂μ, ∃ R > 0, ∀ r ∈ Ioo 0 R, (μ (dimensionBall x r)).toReal ≤ r^q := by
+  filter_upwards [hγ,μ.support_mem_ae] with x hx hs
+  let f := fun r : ℝ => Real.log ((μ (dimensionBall x r)).toReal) / Real.log r
+  have hb : (𝓝[>] (0 : ℝ)).IsBoundedUnder (· ≥ ·) f := by
+    refine ⟨0,eventually_map.mpr ?_⟩
+    have hsmall : ∀ᶠ r : ℝ in 𝓝[>] 0, r < 1 :=
+      mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds zero_lt_one)
+    filter_upwards [hsmall,self_mem_nhdsWithin (s := Ioi (0 : ℝ)) (a := 0)] with r hr hr₀
+    have hmass : (μ (dimensionBall x r)).toReal ≤ 1 :=
+      (ENNReal.toReal_mono ENNReal.one_ne_top prob_le_one).trans_eq ENNReal.toReal_one
+    exact div_nonneg_of_nonpos (Real.log_nonpos ENNReal.toReal_nonneg hmass) (Real.log_nonpos hr₀.le hr.le)
+  have hev := eventually_lt_of_lt_liminf (hqγ.trans_le hx) hb
+  obtain ⟨δ,hδ,hd⟩ := Metric.mem_nhdsWithin_iff.mp hev
+  refine ⟨min δ 1,lt_min hδ zero_lt_one,?_⟩
+  intro r hr
+  have hrδ := hr.2.trans_le (min_le_left _ _)
+  have hr₁ := hr.2.trans_le (min_le_right _ _)
+  have hR : r ∈ Metric.ball (0 : ℝ) δ := by
+    simpa [Metric.mem_ball,Real.dist_eq,abs_of_pos hr.1] using hrδ
+  have hh := hd ⟨hR,hr.1⟩
+  have hP := pointMassBall_pos μ hs hr.1
+  have hl := (lt_div_iff_of_neg (Real.log_neg hr.1 hr₁)).mp hh
+  have hlog := Real.log_rpow hr.1 q
+  change Real.log ((μ (dimensionBall x r)).toReal) < q * Real.log r at hl
+  exact ((Real.log_lt_log_iff hP (Real.rpow_pos_of_pos hr.1 _)).mp (hl.trans_eq hlog.symm)).le
+
+private theorem localPowerSet_measurable {n : ℕ} (μ : Measure (Fin n → ℝ)) [IsFiniteMeasure μ]
+    (q R : ℝ) : MeasurableSet {x | ∀ r : ℚ, (r : ℝ) ∈ Ioo 0 R →
+      (μ (dimensionBall x r)).toReal ≤ (r : ℝ)^q} := by
+  classical
+  rw [show {x | ∀ r : ℚ, (r : ℝ) ∈ Ioo 0 R → (μ (dimensionBall x r)).toReal ≤ (r : ℝ)^q} =
+    ⋂ r : ℚ, if (r : ℝ) ∈ Ioo 0 R then
+      {x | (μ (dimensionBall x r)).toReal ≤ (r : ℝ)^q} else univ by
+    ext x
+    simp only [mem_setOf_eq,mem_iInter]
+    exact forall_congr' (fun r => by by_cases hr : (r : ℝ) ∈ Ioo 0 R <;> simp [hr])]
+  apply MeasurableSet.iInter
+  intro r
+  by_cases hr : (r : ℝ) ∈ Ioo 0 R
+  · rw [ite_eq_left hr]
+    exact measurableSet_le (dimensionBall_mass_measurable μ (r : ℝ)).ennreal_toReal measurable_const
+  · rw [ite_eq_right hr]
+    exact MeasurableSet.univ
+
+private theorem localPowerSet_of_rat {n : ℕ} {μ : Measure (Fin n → ℝ)} [IsProbabilityMeasure μ]
+    {q R : ℝ} (hq : 0 < q) {x : Fin n → ℝ}
+    (hx : ∀ s : ℚ, (s : ℝ) ∈ Ioo 0 R → (μ (dimensionBall x s)).toReal ≤ (s : ℝ)^q)
+    {r : ℝ} (hr : r ∈ Ioo 0 R) : (μ (dimensionBall x r)).toReal ≤ r^q := by
+  by_contra! h
+  let P := (μ (dimensionBall x r)).toReal
+  let u := P^(1/q)
+  have hP : 0 ≤ P := ENNReal.toReal_nonneg
+  have hu : u^q = P := by rw [← Real.rpow_mul hP,div_mul_cancel₀ _ hq.ne',Real.rpow_one]
+  have hru : r < u := by
+    by_contra! hru
+    have hh := Real.rpow_le_rpow (Real.rpow_nonneg hP _) hru hq.le
+    rw [hu] at hh
+    exact (not_le_of_gt h) hh
+  obtain ⟨s,hs,hs'⟩ := exists_rat_btwn (lt_min hru hr.2)
+  have hs₀ := hr.1.trans hs
+  have hmass : P ≤ (μ (dimensionBall x (s : ℝ))).toReal :=
+    ENNReal.toReal_mono (measure_ne_top μ _) (measure_mono (fun _ h => h.trans_le hs.le))
+  have hp := (hmass.trans (hx s ⟨hs₀,hs'.trans_le (min_le_right _ _)⟩)).trans_lt
+    (Real.rpow_lt_rpow hs₀.le (hs'.trans_le (min_le_left _ _)) hq)
+  rw [hu] at hp
+  exact (lt_irrefl P) hp
+
+/-- The lower local dimension bound yields a uniform small-ball estimate
+on a measurable set of arbitrarily large measure. -/
+theorem lowerLocalDimension_large_upper_power_set {n : ℕ} {μ : Measure (Fin n → ℝ)}
+    [IsProbabilityMeasure μ] {q γ η : ℝ} (hq : 0 < q) (hqγ : q < γ) (hη : 0 < η)
+    (hγ : ∀ᵐ x ∂μ, γ ≤ lowerLocalDimension μ x) :
+    ∃ (A : Set (Fin n → ℝ)) (R : ℝ), MeasurableSet A ∧ 0 < R ∧ 1-η < (μ A).toReal ∧
+      ∀ x ∈ A, ∀ r ∈ Ioo 0 R, (μ (dimensionBall x r)).toReal ≤ r^q := by
+  let R := fun k : ℕ => (1 : ℝ)/(k+1)
+  let A := fun k : ℕ => {x | ∀ r : ℚ, (r : ℝ) ∈ Ioo 0 (R k) →
+    (μ (dimensionBall x r)).toReal ≤ (r : ℝ)^q}
+  have hR (k : ℕ) : 0 < R k := by dsimp [R]; positivity
+  have hA (k : ℕ) : MeasurableSet (A k) := localPowerSet_measurable μ q (R k)
+  have hmono : Monotone A := by
+    intro a b hab x hx r hr
+    apply hx r
+    exact ⟨hr.1,hr.2.trans_le (one_div_le_one_div_of_le (by positivity)
+      (add_le_add_left (show (a : ℝ) ≤ b by exact_mod_cast hab) 1))⟩
+  have hT : Tendsto R atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  have hAE : ∀ᵐ x ∂μ, x ∈ ⋃ k, A k := by
+    filter_upwards [localDimension_pointwise_upperPower hq hqγ hγ] with x hx
+    obtain ⟨r,hr,hx⟩ := hx
+    obtain ⟨k,hk⟩ := (hT.eventually_lt_const hr).exists
+    exact mem_iUnion.mpr ⟨k,fun s hs => hx s ⟨hs.1,hs.2.trans hk⟩⟩
+  have hm : μ (⋃ k, A k) = 1 := (mem_ae_iff_prob_eq_one (MeasurableSet.iUnion hA)).mp hAE
+  have hmass := tendsto_measure_iUnion_atTop (μ := μ) hmono
+  rw [hm] at hmass
+  have hr := (ENNReal.continuousAt_toReal (by norm_num : (1 : ℝ≥0∞) ≠ ∞)).tendsto.comp hmass
+  rw [ENNReal.toReal_one] at hr
+  obtain ⟨k,hk⟩ := (hr.eventually_const_lt (show 1-η < 1 by linarith)).exists
+  exact ⟨A k,R k,hA k,hR k,hk,fun _ hx _ hr => localPowerSet_of_rat hq hx hr⟩
+
 open Lean in
 run_cmd do
   for decl in #[``exactDimension_nonneg, ``exactDimension_pointwise_power,
-      ``exactDimension_large_power_set] do
+      ``exactDimension_large_power_set, ``lowerLocalDimension_large_upper_power_set] do
     let extra := (← Lean.collectAxioms decl).filter
       (· ∉ [``propext, ``Classical.choice, ``Quot.sound])
     unless extra.isEmpty do

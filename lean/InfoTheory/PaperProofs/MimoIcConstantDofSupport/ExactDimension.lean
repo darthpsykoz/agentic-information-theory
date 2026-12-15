@@ -9,7 +9,8 @@ namespace InfoTheory.PaperProofs.MimoIcConstantDof
 open Set Finset Filter MeasureTheory
 open scoped Topology ENNReal
 
-private theorem latticeEntropy_bounded_support_cells {n : ℕ}
+/-- A bounded real-coordinate law occupies finitely many floor cells. -/
+theorem latticeEntropy_bounded_support_cells {n : ℕ}
     (μ : Measure (Fin n → ℝ)) {R scale : ℝ}
     (hR : 0 ≤ R) (hscale : 1 ≤ scale) (hbound : ∀ᵐ x ∂μ, ∀ i, |x i| ≤ R) :
     ∃ cells : Finset (Fin n → ℤ), cells.Nonempty ∧ (∀ᵐ x ∂μ, latticeFloor scale x ∈ cells) ∧
