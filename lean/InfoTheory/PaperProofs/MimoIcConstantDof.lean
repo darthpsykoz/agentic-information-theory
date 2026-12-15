@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedInputInformation
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedInputReference
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedFlatBounds
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoIndependentShift
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothedLayerEntropy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.IndependentShiftBlock
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothedLayerPast
@@ -713,7 +717,11 @@ run_cmd do
       ``mimo_uniform_direct_cross_half,
       ``conditionalSmoothedLayerJoint_probability, ``conditionalLayerLatentPast_probability, ``conditionalSmoothedLayerJoint_past_factor,
       ``blockIndependentShift_flatten, ``blockIndependentShift_information_entropy,
-      ``conditionalLayerLatentPast_coordinate_sq, ``conditionalSmoothedLayer_entropy_lower] do
+      ``conditionalLayerLatentPast_coordinate_sq, ``conditionalSmoothedLayer_entropy_lower,
+      ``mimoMessage_interference_independent, ``mimoMessageObservation_real_eq_independentShift,
+      ``smoothedBlock_flat_moments, ``smoothedBlock_flat_conditionalKL, ``smoothedBlock_flat_marginal_bounds,
+      ``smoothed_input_reference_eq_layer_sum,
+      ``conditionalSmoothedLayerJoint_snd, ``conditionalSmoothedLayer_information_le] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
