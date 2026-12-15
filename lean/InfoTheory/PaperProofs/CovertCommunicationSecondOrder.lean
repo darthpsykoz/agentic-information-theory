@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellOverlap
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.MixtureExpansion
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.MixtureInverse
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.MixtureKL
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.Geometry
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.AverageTV
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ReferenceCDF
@@ -177,7 +181,14 @@ run_cmd do
       ``gaussQinv_cdf, ``referenceBeta_gaussian_error, ``referenceTV_gaussian_error,
       ``referenceIncrement_moments, ``finiteMean_iid_sum, ``finiteVariance_iid_sum,
       ``referenceTilt_bound_by_radius, ``referenceLogLikelihood_moments, ``referenceRadius_binary,
-      ``referenceCDF_uniform, ``referenceTesting_uniform] do
+      ``referenceCDF_uniform, ``referenceTesting_uniform,
+      ``shiftRatio_continuous, ``mixRatio_continuous, ``mixRatio_pos, ``shiftRatio_lp, ``mixRatio_lp,
+      ``logMix_lp, ``phi_integrable, ``shift_integral, ``shift_mean, ``mix_mean, ``mix_cross,
+      ``phi_one, ``phi_zero, ``phi_strict, ``phi_bounds, ``phi_strictMono, ``phi_continuous,
+      ``phi_unique, ``phiRoot_spec, ``phiRoot_one, ``phiRoot_bracket, ``phiRoot_continuous,
+      ``phi_remainder, ``mixture_expansions,
+      ``binarySupports_card, ``shellOverlap_moment, ``shellOverlap_moment_le,
+      ``shellOverlap_mgf_eq, ``shellOverlap_mgf_le] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
