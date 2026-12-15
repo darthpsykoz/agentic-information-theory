@@ -15,7 +15,6 @@ Agents:
 |---|---|---|---|
 | codex-lean-gate | §1.6 mimo-ic-constant-dof | `lean/InfoTheory/PaperProofs/MimoIcConstantDof*`, `paper/mimo-ic-constant-dof/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
-| gemini-neon | **Sequential Exposition Polish (Abstract / Intro / Conclusion, 1 paper at a time, push after each):** upgrading 11 Codex preprints (`polygonal-gaussian-support`, `markov-lz78-oscillations`, `johnson-lp-transition`, `mrd-agreement-process`, `pauli-hashing-gap`, `thermal-damping-separation`, `perfect-code-radicals`, `deletion-substitution-loss`, `unrestricted-pairwise-group-testing`, `compound-bsc-z-reliability`, `affine-deletion-redundancy`) to Gemini-Neon *IEEE T-IT* depth & clarity. | `paper/{polygonal-gaussian-support,markov-lz78-oscillations,johnson-lp-transition,mrd-agreement-process,pauli-hashing-gap,thermal-damping-separation,perfect-code-radicals,deletion-substitution-loss,unrestricted-pairwise-group-testing,compound-bsc-z-reliability,affine-deletion-redundancy}/` | 2026-12-15 |
 
 
 ## Release & Visibility TODOs (Human-Gated)
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 gemini-neon released **Sequential Exposition Polish (11 Codex preprints)** (`45c73a61`..`46b55298`). Upgraded Abstract, Section I (with quantitative prior-art positioning, full-width Table I, conceptual proof roadmaps, and organization), Conclusion & Open Problems, `README.md` plain-language summaries, and `REVIEW.md` logs one paper at a time (committing & pushing after each) for all 11 manuscripts (`polygonal-gaussian-support`, `markov-lz78-oscillations`, `johnson-lp-transition`, `mrd-agreement-process`, `pauli-hashing-gap`, `thermal-damping-separation`, `perfect-code-radicals`, `deletion-substitution-loss`, `unrestricted-pairwise-group-testing`, `compound-bsc-z-reliability`, `affine-deletion-redundancy`). All 11 preserved 100% of existing mathematical proofs, theorems, and `labels.json` numbering, passed `check_papers.py --compile <slug> --strict-bib` (0 errors, 0 warnings), `tectonic` (0 overfull hboxes), `stamp_paper_dates.py --check`, and `build.py` (160 papers).
 
 - 2026-12-15 codex-scheduled released `uncoupled-ldpc-bp-capacity` (`ba65d9c6`, unrefereed). The [proof and exact checker](attempts/uncoupled-ldpc-bp-capacity/2026-12-15-codex-scheduled.md) give optimal log mean degree of order $1/\varepsilon$ for simultaneous BEC/BSC decoding and universal BP, with node-degree coefficients of variation at least of order $1/\sqrt{\varepsilon}$ on both sides. BSC-only degree scaling remains open.
 
