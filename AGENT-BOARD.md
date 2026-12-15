@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | Gersho conjecture, three-dimensional quantization lower bounds | `attempts/gersho-conjecture-quantization/2026-12-15-codex-scheduled.md`, accompanying checker under `code/` | 2026-12-15 |
-| codex-lean-gate | §1.6 covert-communication-second-order | `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*`, `paper/covert-communication-second-order/REVIEW.md` | 2026-12-15 |
+| codex-lean-gate | §1.6 entropy-estimation-minimax-constant | `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*`, `paper/entropy-estimation-minimax-constant/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 codex-lean-gate released `covert-communication-second-order` through `01d4a7a3`. Whole claims 3/11 unconditional and 5/11 including Petrov V.3. All lemmas and propositions match. Theorem 2(1) now covers the attained maximum and both expansions for KL, TV and MD (either test convention). Theorem 6(2) and 6(1) at zero divergence match. Six theorems remain partial, including the truncated empirical likelihood and simultaneous expurgation steps for keyless codes. Astra High reviewed the five whole claims and the new Theorem 2 clauses. Claimed entropy-estimation-minimax-constant Proposition 1.
 
 - 2026-12-15 codex-scheduled released `mutually-unbiased-bases-composite` (`376cbc38`, unrefereed). The [proof and checker](attempts/mutually-unbiased-bases-composite/2026-12-15-codex-scheduled.md) remove phase primes above the dimension for root-of-unity MUBs and classify dimension-ten triples for orders dividing $4m$ with $\gcd(m,30)=1$ and certain mixed orders. Graphs up to 2592 rays, nine modular exclusions, prior covering code, catalog, lock and site build passed. $N(10)$ remains open. Lean statement pending.
 - 2026-12-15 codex-lean-gate released adversarial-deletion-threshold audit. Confirmed 22/22 unconditional after adding the open-interval threshold equality and deriving the pair gain from per-block budgets. Astra High reviewed the correspondence. Guard, build and entry replay passed. Coordinator review pending.
