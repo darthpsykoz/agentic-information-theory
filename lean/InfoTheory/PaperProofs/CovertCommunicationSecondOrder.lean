@@ -1,3 +1,8 @@
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.SparseComparison
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.SeriesTail
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.InjectionGap
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.InjectionMean
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.SubsetExpansion
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.BinaryApproximation
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellSeries
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellMoments
@@ -210,7 +215,12 @@ run_cmd do
       ``binaryShell_secondMoment, ``binaryShell_crossMoment,
       ``binaryReference_secondMoment, ``binaryShell_l2_identity,
       ``shellSeries_eq, ``shellInclusion_gap, ``shellSeries_le,
-      ``binary_shell_l2, ``binary_shell_kl_sharp] do
+      ``binary_shell_l2, ``binary_shell_kl_sharp,
+      ``shell_density_expansion, ``product_density_expansion, ``shell_orthogonal_bounds,
+      ``perm_restriction_mean, ``perm_tensor_mean, ``iid_tensor_mean,
+      ``injection_average_bound, ``injection_gap,
+      ``multishell_norm_sum, ``multishell_sum,
+      ``sparse_comparison, ``sparse_kl_comparison, ``sparse_constant_composition] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

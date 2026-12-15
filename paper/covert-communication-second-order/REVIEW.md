@@ -15,7 +15,7 @@ tags: [covert-communication, square-root-law, second-order-asymptotics, third-or
 
 ## Editorial Verdict
 
-- **Status:** **In review/revision** (`major-update`). Mathematical, expository, standalone, compilation, and primary-source checks all pass after Round 2. The **sole remaining blocking item** for promotion to `t-it-ready` is **Lean 4 formal verification** of the numbered results per §1.6 Lean Gate (two of eleven whole numbered results match unconditionally and one matches conditionally on the cited Berry–Esseen theorem).
+- **Status:** **In review/revision** (`major-update`). Mathematical, expository, standalone, compilation, and primary-source checks all pass after Round 2. The **sole remaining blocking item** for promotion to `t-it-ready` is **Lean 4 formal verification** of the numbered results per §1.6 Lean Gate (three of eleven whole numbered results match unconditionally and one matches conditionally on the cited Berry–Esseen theorem).
 - **Preprint category:** **Full-Paper Preprint.** Contribution depth unambiguously warrants a Full Paper rather than a Note: the manuscript resolves multiple foundational open problems in finite-blocklength covert communication (the Tahmasbi--Bloch missed-detection dispersion conjecture, general finite-input DMC dispersion across KL/TV/MD, exact binary third-order $\frac{1}{4}\1_{V>0}\log n + O(1)$ asymptotics, the complete equal-divergence key-length and keyless phase diagram including $n^{1/4}\log n$ super-dispersion and critical $\sqrt{n/\log n}$ TV-floor scaling, and exact binary average-error first-order KL capacity) via a unified suite of reusable analytical engines.
 - **4-Axis *IEEE T-IT* Referee Scores (Round 2 — Fresh-Context Adversarial Audit):**
   - **Correctness & Rigor:** `3/5` *(analytical rigor `5/5` after Round 2 line-by-line audit and 7 minor precision/citation fixes; capped at `3/5` strictly under §1.6 because the Lean 4 verification ledger remains incomplete — cannot reach `5/5` until all numbered results pass Lean 4 verification).*
@@ -44,7 +44,7 @@ The Lean average-error model uses the paper’s uniform message and shared key, 
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Lemma~\ref{lem:sparse-l2} (Sparse constant-composition $L^2$, TV, and KL comparison) | `finiteTV_le_half_l2_density` proves the exact implication from weighted $L^2$ error to TV for the true likelihood ratios. `binaryShell_ratio_uniform` proves the deterministic ratio bound, including weight zero. The finite KL comparisons below are verified. `binary_shell_l2` and `binary_shell_kl_sharp` verify the binary comparison. The general multi-input composition rates remain open. | `WEAKER` |
+| Lemma~\ref{lem:sparse-l2} (Sparse constant-composition $L^2$, TV, and KL comparison) | `finiteTV_le_half_l2_density` proves the exact implication from weighted $L^2$ error to TV for the true likelihood ratios. `binaryShell_ratio_uniform` proves the deterministic ratio bound, including weight zero. The finite KL comparisons below are verified. `binary_shell_l2` and `binary_shell_kl_sharp` verify the binary comparison. `sparse_constant_composition` proves the full multi-input bounds in (1) and (2), uniformly in the multiset of rows. | `MATCH` |
 | Lemma~\ref{lem:sparse-l2}(1), finite TV versus weighted $L^2$ comparison | `finiteTV_le_half_l2_density` | `MATCH` |
 | Lemma 1(2), finite continuity inequality with both printed constants | `mul_log_continuity_bound`, `kl_l2_continuity` | `MATCH` |
 | Lemma 1(3), finite KL and chi-square bounds from ratio domination | `kl_le_shellChiSq`, `shellChiSq_le_norm` | `MATCH` |
@@ -89,6 +89,8 @@ The entry and `ShellRatio`, `ShellExpurgation` and `WeightShortfall` passed the 
 The entry and `ScoreIntervals`, `ShellMoments`, `ShellSeries` and `InverseMoment` passed the targeted build, standard-axiom guards and kernel replays. `reference_inverseMoment` and `shellChiSq_threshold` provide a finite inverse-moment route to the sharper comparison. The only cited premise here is the existing Petrov bound for `ScoreIntervals`.
 
 The entry and `BinaryApproximation` passed the targeted build, standard-axiom guards and individual kernel replays. Lemma 1(3) now matches unconditionally. The sharper binary estimate uses bounded negative moments of the sparse reference likelihood in place of a Hoeffding cutoff.
+
+`InjectionMean`, `InjectionGap`, `SeriesTail`, `SubsetExpansion`, `SparseComparison` and the entry passed the targeted build, standard-axiom guards and individual kernel replays. Lemma 1 uses one list entry per symbol occurrence. Uniformly permuting this list describes the constant-composition output, and the product law uses the actual average row. `shell_orthogonal_bounds` gives the centered subset decomposition, `injection_gap` controls sampling collisions, and `multishell_sum` sums the squared errors. `sparse_comparison` and `sparse_kl_comparison` include explicit constants based on a uniform bound on the finite channel scores. `sparse_constant_composition` chooses this bound independently of the weight and blocklength. No cited-theorem hypotheses are used.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
