@@ -1,3 +1,8 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoCleanEnergy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalLayerBlockEnergy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalLayerEnergy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MutualReferenceEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoMessageSignal
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoOutputQuadratures
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularLayerEntropyUpper
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerLatentEnergy
@@ -673,7 +678,14 @@ run_cmd do
       ``layerLatentPast_energy_eq,
       ``triangular_input_entropy_upper,
       ``mimoOutputComplex_real, ``mimoReceiverQuadratures_law, ``mimoReceiverQuadratures_block_law,
-      ``mimoOutputComplex_noise] do
+      ``mimoOutputComplex_noise,
+      ``mimoUserInputJoint_probability, ``mimoOtherMessageLaw_probability, ``mimoInterferenceLaw_probability,
+      ``mimoMessage_signal_interference_independent,
+      ``mutualInformation_eq_reference_entropy_difference,
+      ``layerFrameCoordinate_eq_realFrame, ``physical_layer_energy_le,
+      ``physicalLayerEnergyFactor_nonneg, ``layerCleanCoordinates_energy_le,
+      ``mimoCleanJoint_probability, ``mimoOutputReal_energy, ``mimoCleanJoint_moments,
+      ``mimoReceiverGain_nonneg, ``mimoCleanReceiver_energy, ``mimoCleanJoint_energy] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
