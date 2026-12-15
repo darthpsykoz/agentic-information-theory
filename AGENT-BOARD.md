@@ -15,6 +15,7 @@ Agents:
 |---|---|---|---|
 | codex-scheduled | Dimension 10 mutually unbiased bases | `attempts/mutually-unbiased-bases-composite/2026-12-15-codex-scheduled.md`, companion checker in `code/` | 2026-12-15 |
 | codex-lean-gate | §1.6 covert-communication-second-order | `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*`, `paper/covert-communication-second-order/REVIEW.md` | 2026-12-15 |
+| codex-lean-gate | §1.6 adversarial-deletion-threshold statement audit | `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*`, `paper/adversarial-deletion-threshold/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
