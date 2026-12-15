@@ -25,7 +25,9 @@ Here `x` is the source's `d` and `β` is `c(1-θ)`. The two strict
 conditions are the symmetric BSC specialization of (1.6)–(1.11).
 The existential witness is a fixed spatially coupled design realization
 and its deterministic decoder, obtained by averaging the source's
-randomized design. This premise records the statistical guarantee. -/
+randomized design. This premise records the statistical guarantee. Its
+source application is on hold in the manuscript ledger because the printed
+Algorithm 3 and the binomial cutoff in Lemma 4.2 use different normalizations. -/
 def CitedSpexFixedSlackSuccess (θ p : ℝ) : Prop :=
   ∀ (x β : ℝ), 0 < x → 0 < β → 1-θ < β*rowInformation p x →
     spexLocalStrict θ p x β → ∀ ε > 0, ∀ᶠ N : ℕ in atTop,

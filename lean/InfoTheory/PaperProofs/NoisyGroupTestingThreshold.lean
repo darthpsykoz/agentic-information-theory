@@ -22,6 +22,7 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.PaddingSparsity
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.SpexRecovery
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.PhaseRegimes
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.PhaseBoundaries
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.NoiselessPhase
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
@@ -638,6 +639,69 @@ theorem strongConverse_randomized_subprobability {θ p ε : ℝ} (hθ : θ ∈ S
     MeasureTheory.integral_mono MeasureTheory.Integrable.of_finite MeasureTheory.Integrable.of_finite
       (fun pool => originalDecoderSuccess_mono ⟨hp.1.le,hp.2.le.trans (by norm_num)⟩ pool (hK pool).1)
   exact hmono.trans (hn T μ completed hT (fun pool => (hK pool).2.1) (fun pool => (hK pool).2.2))
+
+/-- The threshold tends to the exact noiseless expression. -/
+theorem groupTesting_threshold_tendsto_noiseless {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1) :
+    Tendsto (threshold θ) (𝓝[>] (0 : ℝ))
+      (𝓝 (min (Real.log 2/(1-θ)) ((Real.log 2)^2/θ))) :=
+  threshold_tendsto_noiseless_formula hθ
+
+/-- Both critical sparsity exponents tend to the same printed noiseless
+transition. -/
+theorem groupTesting_criticalExponents_tendsto_noiseless :
+    Tendsto (criticalExponentExtension (@informationCriticalExponent)) (𝓝[>] 0)
+        (𝓝 (Real.log 2/(1+Real.log 2))) ∧
+      Tendsto (criticalExponentExtension (@deletionCriticalExponent)) (𝓝[>] 0)
+        (𝓝 (Real.log 2/(1+Real.log 2))) := by
+  let l := Real.log 2
+  have hl : l ∈ Set.Icc (Real.log 2) 1 :=
+    ⟨le_rfl,(Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)).trans (by norm_num)⟩
+  have hp₀ : ∀ᶠ p : ℝ in 𝓝[>] 0, 0 < p := self_mem_nhdsWithin
+  have hp₁ : ∀ᶠ p : ℝ in 𝓝[>] 0, p < 1/2 :=
+    mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by norm_num))
+  apply criticalExponents_tendsto_of_margins
+  · intro θ
+    have ⟨hI,hD⟩ := noiseless_balance_margins_along θ.2 (x := fun _ => l)
+      tendsto_const_nhds (Eventually.of_forall (fun _ => hl))
+    exact hD.sub hI
+  · intro θ
+    let x := fun p : ℝ =>
+      if hp : p ∈ Set.Ioo (0 : ℝ) (1/2) then (deletionOptimizer hp θ : ℝ) else l
+    have hOpt : ∀ᶠ p : ℝ in 𝓝[>] 0,
+        x p ∈ Set.Icc (Real.log 2) 1 ∧
+          IsMaxOn (rowDeletion θ p) (Set.Icc (Real.log 2) 1) (x p) := by
+      filter_upwards [hp₀,hp₁] with p hp₀ hp₁
+      have hp : p ∈ Set.Ioo (0 : ℝ) (1/2) := ⟨hp₀,hp₁⟩
+      rw [show x p = deletionOptimizer hp θ by simp only [x,dif_pos hp]]
+      exact ⟨(deletionOptimizer hp θ).2,(deletionOptimizer_spec hp θ).2.1⟩
+    have hx := deletion_maximizer_tendsto_log_two θ.2 x hOpt
+    have ⟨hI,hF⟩ := noiseless_balance_margins_along θ.2 hx (hOpt.mono (fun _ h => h.1))
+    have hm : Tendsto (fun p => phaseMargin p θ (x p)) (𝓝[>] 0) (𝓝 (noiselessPhaseMargin θ)) :=
+      hF.sub hI
+    apply hm.congr'
+    filter_upwards [hp₀,hp₁] with p hp₀ hp₁
+    have hp : p ∈ Set.Ioo (0 : ℝ) (1/2) := ⟨hp₀,hp₁⟩
+    simp only [x,dif_pos hp]
+
+/-- The information, balanced and deletion phase values apply to the
+actual operational capacity conditional on the published SPEX guarantee. -/
+theorem groupTesting_operational_phase_values {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) (1/2))
+    (θ : Set.Ioo (0 : ℝ) 1) (cited : CitedSpexFixedSlackSuccess θ p) :
+    (θ ≤ informationCriticalExponent hp →
+      groupTestingCapacity θ p = 1-binaryEntropy p/Real.log 2) ∧
+    (informationCriticalExponent hp < θ → θ < deletionCriticalExponent hp →
+      groupTestingCapacity θ p < 1-binaryEntropy p/Real.log 2) ∧
+    (deletionCriticalExponent hp ≤ θ →
+      groupTestingCapacity θ p = (1-(θ : ℝ))*rowDeletion θ p (deletionOptimizer hp θ)/Real.log 2 ∧
+        groupTestingCapacity θ p < 1-binaryEntropy p/Real.log 2) := by
+  rw [groupTesting_capacity θ.2 hp cited]
+  refine ⟨fun h => (groupTesting_phase_information hp θ h).1,?_,?_⟩
+  · intro h₀ h₁
+    obtain ⟨_,_,_,_,_,h,_⟩ := groupTesting_phase_balanced hp θ h₀ h₁
+    exact h
+  · intro h
+    obtain ⟨_,he,hlt,_⟩ := groupTesting_phase_deletion hp θ h
+    exact ⟨by rw [he],hlt⟩
 
 open Lean Elab Command in
 run_cmd do
