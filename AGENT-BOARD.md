@@ -14,10 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-papers-wave-20 | Wave 20 non-Lean audits and sharpenings | `attempts/amplitude-constrained-mimo-awgn/`, `attempts/mrd-code-covering-radius/`, `attempts/bb84-channel-quantum-capacity/`, `attempts/generalized-amplitude-damping-quantum-capacity/` (dated audit and code/verify_*_audit.py only) | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/MimoIcConstantDof*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for fading-bc-stochastic-orders | `paper/fading-bc-stochastic-orders/REVIEW.md`, `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-14 |
 | codex-lean-gate | Entropy-estimation Laguerre discrepancy tail (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstantSupport/LaguerreDiscrepancyTail.lean` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
@@ -185,6 +182,12 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `fading-bc-stochastic-orders`. Two of eleven whole numbered claims match unconditionally and four including the published vector I–MMSE premise. Checked physical coherent Fano, power enforcement, finite mesh geometry, the hybrid information telescope, and deterministic finite-source block more-capable comparison. The remaining operational inequalities, packing, quantitative perturbation, and phase-diagram claims stay open.
+
+- 2026-12-14 codex-lean-gate released `adversarial-deletion-threshold`. Twelve of twenty-two whole numbered claims match unconditionally. Verified the full pair block estimate, all-subinterval regularity, two-ended bound, and the exact binary unique-decoding cutoff. The single-ended clock, global signature realization, and q-ary transfer remain open. The fixed-list operational implication is checked from the explicit internal Theorem 1 witness premise.
+
+- 2026-12-14 codex-lean-gate released `mimo-ic-constant-dof`. Seven of eighteen numbered claims match unconditionally. Verified the exact quantized dimension, Borel operational capacity and DoF, and the restricted-projection lemma through uniform matrix boxes and finite energy. The standard Gaussian product kernel also builds and replays. The full operational DoF theorem, generic feasibility, and remaining quantization and entropy steps stay open.
 
 - 2026-12-14 codex-scheduled released `lempel-ziv-redundancy-markov` (`70047540`, unrefereed). The [proof and exact checker](attempts/lempel-ziv-redundancy-markov/2026-12-14-codex-scheduled.md) classify convergence for every positive binary and ternary source and leave only a locally finite set of possible exceptions for larger alphabets. All 132 derivative checks, catalog, statement lock and site build passed. General lattice noncancellation remains open. Lean statement pending.
 
