@@ -32,6 +32,7 @@ import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.RegularityFull
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SubintervalDeficit
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignatureCount
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignaturePigeonhole
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairMain
 
 /-! Scalar checks for the single-ended and two-ended adversarial deletion converses. -/
 
@@ -501,7 +502,21 @@ run_cmd do
       ``pairSignatureCode_card_le, ``pairSignatureDepthSlots_le, ``pairSignatureCode_eventually_le,
       ``pairSignatureCount_eventually, ``pairSignatureDepthSlots_mono,
       ``encodePairSignature_injOn, ``pairSignatureRecordsCount_eventually,
-      ``exists_pairSignatureClass_eventually] do
+      ``exists_pairSignatureClass_eventually,
+      ``pairOrientWord_length, ``pairOrientWord_involutive, ``pairOrientWord_sublist,
+      ``pairCountBits, ``pairOrientWord_majority, ``pairParseUnits_expand,
+      ``pairParseUnits_counts, ``pairPaddedGap_count, ``pairPadExtent_bounds,
+      ``pairWord_gapBlocks_flatten, ``pairPaddedGap_slice, ``pairWordBlock_localEstimate,
+      ``pairThresholdRationals_card, ``pairThresholdRationals_pos, ``pairThresholdReals_one,
+      ``pairThresholdReals_eventual, ``pairThresholdReals_mem_iff, ``pairWordMajorityCount_bounds,
+      ``pairWord_paddedGapCount_le, ``pairWord_exists_regular_depth, ``pairWordFullBlock_length,
+      ``pairWordBlockGaps_length, ``pairWordBlockGaps_expand, ``pairSignatureWordDigit_eq,
+      ``pairThresholdFrac, ``pairWordFullBlockCount_le, ``pairActualSignature_depthSlots,
+      ``pairActualBlockRecord_common, ``pairWordLeadingZeros_le, ``pairWordFullBlock_sum_le,
+      ``pairWordRemainder_sum_le, ``pairWordPaddedLogLength_le, ``pairActualSignature_common_header,
+      ``pairActualSignature_common_block, ``pairWordBadWidth_le, ``pairWordBlockGaps_flatten,
+      ``pairDistinct_of_actual_signatureClass, ``adversarial_deletion_twoEnded_witness, ``adversarial_deletion_twoEnded_pair,
+      ``adversarial_deletion_pairCommonSubsequence, ``adversarial_deletion_binary_unique_threshold] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
