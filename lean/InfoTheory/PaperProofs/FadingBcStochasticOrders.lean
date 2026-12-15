@@ -8,6 +8,8 @@ import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashLimits
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.CoherentInformation
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.NestedFlash
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.MoreCapable
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.OperationalPower
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.OperationalFano
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
@@ -246,6 +248,25 @@ theorem fading_moreCapable_characterization (hImmse : GuoShamaiVerduVectorIMMSE2
     exact fading_moreCapable_of_truncation_order hImmse μ₁ μ₂ hμ₁ hμ₂ h ν hν
   exact ⟨⟨hMP, hTM ∘ hPT⟩, ⟨hPT, hMP ∘ hTM⟩⟩
 
+/-- Theorem 3 needs only a finite first moment for receiver 1.
+The gain order gives the second finite moment, the mean comparison, and
+the more-capable comparison for every finite-power input law. -/
+theorem fading_capacity_moreCapable_prerequisites (hImmse : GuoShamaiVerduVectorIMMSE2005)
+    (μ₁ μ₂ : Measure ℂ) [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
+    (hμ₁ : Integrable id (μ₁.map (fun h => ‖h‖^2))) (horder : FadingGainTruncationOrder μ₁ μ₂) :
+    Integrable id (μ₂.map (fun h => ‖h‖^2)) ∧
+      (∫ s, s ∂μ₂.map (fun h => ‖h‖^2)) ≤ (∫ s, s ∂μ₁.map (fun h => ‖h‖^2)) ∧
+      FadingMoreCapable μ₁ μ₂ := by
+  let S (μ : Measure ℂ) := μ.map (fun h => ‖h‖^2)
+  have hm : Measurable (fun h : ℂ => ‖h‖^2) := by fun_prop
+  have hnn (μ : Measure ℂ) : ∀ᵐ s ∂S μ, 0 ≤ s :=
+    (ae_map_iff hm.aemeasurable measurableSet_Ici).mpr
+      (Eventually.of_forall fun _ => sq_nonneg _)
+  obtain ⟨hμ₂, hmean⟩ := integrable_and_mean_of_truncation_order (S μ₁) (S μ₂)
+    (hnn μ₁) (hnn μ₂) hμ₁ horder
+  exact ⟨hμ₂, hmean, fun ν _ hν =>
+    fading_moreCapable_of_truncation_order hImmse μ₁ μ₂ hμ₁ hμ₂ horder ν hν⟩
+
 run_cmd do
   for result in #[``survival_order_of_nestedFlashRamps, ``highSnrCapacityOffset, ``nakagami_survival_iff, ``gammaGainMean,
       ``integral_min_eq_integral_survival, ``integral_min_tendsto_mean, ``mean_order_of_truncation_order,
@@ -283,7 +304,11 @@ run_cmd do
       ``realVectorGainMMSE_le_optimalLinearRisk, ``complexGainMMSE_le_optimalLinearRisk,
       ``complexGainInformation_regular_of_IMMSE, ``fadingInputInformation_eq_integral_of_IMMSE,
       ``fading_moreCapable_of_truncation_order, ``fading_moreCapableAtPower_iff_truncationOrder,
-      ``fading_moreCapable_characterization] do
+      ``fading_moreCapable_characterization, ``integrable_and_mean_of_truncation_order,
+      ``fading_capacity_moreCapable_prerequisites, ``continuous_uniformMessage_fano,
+      ``fadingBroadcastBlockLaw_rectangle, ``FadingBroadcastCode.enforcePower_word_bound,
+      ``FadingBroadcastCode.enforcePower_averageError_le, ``fading_strict_rate_split,
+      ``fadingWordEnergy_iid_outage_tendsto, ``exists_fading_power_constrained_code] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
