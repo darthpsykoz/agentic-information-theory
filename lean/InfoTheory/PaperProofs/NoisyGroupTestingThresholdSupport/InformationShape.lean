@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import Mathlib.Tactic
 
 /-! Calculus for the paper's single-row information function. -/
@@ -207,10 +208,158 @@ theorem rowInformation_concave {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2)) :
   intro x hx
   exact rowInformation_deriv2_neg hp (interior_subset hx)
 
+theorem binaryEntropy_eq_binEntropy (u : ℝ) : binaryEntropy u = Real.binEntropy u := by
+  simp only [binaryEntropy,Real.binEntropy,Real.log_inv]
+  ring
+
+theorem rowInformation_at_balanced (p : ℝ) :
+    rowInformation p (Real.log 2) = Real.log 2-binaryEntropy p := by
+  have h := observationInput_half p
+  change observationInput p (Real.log 2) = 1/2 at h
+  change binaryEntropy (observationInput p (Real.log 2)) - binaryEntropy p = _
+  rw [h,binaryEntropy_eq_binEntropy (1/2)]
+  simpa [one_div] using congrArg (fun z : ℝ => z-binaryEntropy p) Real.binEntropy_two_inv
+
+/-- The information objective is strictly decreasing throughout the clip
+interval to the right of its balanced pool size. -/
+theorem rowInformation_strictAnti {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2)) :
+    StrictAntiOn (rowInformation p) (Ici (Real.log 2)) := by
+  intro x hx y hy hxy
+  have hhalf (z : ℝ) (hz : Real.log 2 ≤ z) : observationInput p z ∈ Icc 0 (2⁻¹ : ℝ) :=
+    ⟨(observationInput_mem hp ((Real.log_pos (by norm_num)).le.trans hz)).1.le,
+      by rw [← one_div,← observationInput_half p]; exact observationInput_antitone hp hz⟩
+  have hpos : 0 < 1-2*p := by linarith [hp.2]
+  have hlt : observationInput p y < observationInput p x := by
+    unfold observationInput
+    exact add_lt_add_right (mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (neg_lt_neg hxy)) hpos) p
+  change binaryEntropy (observationInput p y)-binaryEntropy p <
+    binaryEntropy (observationInput p x)-binaryEntropy p
+  simp_rw [binaryEntropy_eq_binEntropy]
+  exact sub_lt_sub_right (Real.binEntropy_strictMonoOn (hhalf y hy) (hhalf x hx) hlt) _
+
+theorem rowInformation_positive {p x : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2))
+    (hx : Real.log 2 ≤ x) : 0 < rowInformation p x := by
+  have hu := observationInput_mem hp ((Real.log_pos (by norm_num)).le.trans hx)
+  have hpu : p < observationInput p x := by
+    unfold observationInput
+    linarith only [mul_pos (show 0 < 1-2*p by linarith [hp.2]) (Real.exp_pos (-x))]
+  have hux : observationInput p x ≤ (2 : ℝ)⁻¹ := by
+    rw [← one_div,← observationInput_half p]
+    exact observationInput_antitone hp hx
+  change 0 < binaryEntropy (observationInput p x)-binaryEntropy p
+  simp_rw [binaryEntropy_eq_binEntropy]
+  exact sub_pos.mpr (Real.binEntropy_strictMonoOn
+    ⟨hp.1.le,by simpa [one_div] using hp.2.le⟩ ⟨hu.1.le,hux⟩ hpu)
+
+private noncomputable def oddsDifference (u : ℝ) : ℝ :=
+  Real.log (1+u)-Real.log (1-u)
+
+private theorem oddsDifference_hasDerivAt {u : ℝ} (hu : u ∈ Ico (0 : ℝ) 1) :
+    HasDerivAt oddsDifference (2/(1-u^2)) u := by
+  have hp : 0 < 1+u := by linarith [hu.1]
+  have hm : 0 < 1-u := sub_pos.mpr hu.2
+  have h₁ := (Real.hasDerivAt_log hp.ne').comp u ((hasDerivAt_id u).const_add (1 : ℝ))
+  have h₂ := (Real.hasDerivAt_log hm.ne').comp u ((hasDerivAt_id u).const_sub (1 : ℝ))
+  convert h₁.sub h₂ using 1
+  · rfl
+  · simp only [one_mul, mul_neg, mul_one, sub_neg_eq_add]
+    field_simp [hp.ne',hm.ne',show 1-u^2 ≠ 0 by nlinarith [mul_pos hp hm]]
+    ring
+
+private noncomputable def oddsGap (u : ℝ) : ℝ := u/(1-u^2)-oddsDifference u/2
+
+private theorem oddsGap_pos {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) : 0 < oddsGap u := by
+  have hD (t : ℝ) (ht : t ∈ Ico (0 : ℝ) 1) :
+      HasDerivAt oddsGap (2*t^2/(1-t^2)^2) t := by
+    have ht' : 1-t^2 ≠ 0 := by nlinarith [mul_pos (by linarith [ht.1] : 0 < 1+t) (sub_pos.mpr ht.2)]
+    have hd := ((hasDerivAt_id t).div (((hasDerivAt_id t).pow 2).const_sub (1 : ℝ)) ht').sub
+      ((oddsDifference_hasDerivAt ht).div_const 2)
+    convert hd using 1
+    · rfl
+    · norm_num [Pi.pow_apply, id_eq]
+      field_simp
+      <;> ring
+  have hmono : StrictMonoOn oddsGap (Ico (0 : ℝ) 1) := by
+    apply strictMonoOn_of_deriv_pos (convex_Ico _ _)
+      (fun x hx => (hD x hx).continuousAt.continuousWithinAt)
+    intro x hx
+    rw [interior_Ico] at hx
+    rw [(hD x ⟨hx.1.le,hx.2⟩).deriv]
+    have hden : 0 < 1-x^2 := by nlinarith [mul_pos (by linarith [hx.1] : 0 < 1+x) (sub_pos.mpr hx.2)]
+    exact div_pos (mul_pos (by norm_num) (sq_pos_of_pos hx.1)) (sq_pos_of_pos hden)
+  have hz : oddsGap 0 = 0 := by simp [oddsGap,oddsDifference]
+  rw [← hz]
+  exact hmono ⟨le_rfl,zero_lt_one⟩ ⟨hu.1.le,hu.2⟩ hu.1
+
+private noncomputable def initialSparsityGap (u : ℝ) : ℝ :=
+  u*oddsDifference u/4 - (Real.log 2-binaryEntropy ((1-u)/2))
+
+private theorem initialSparsityGap_pos {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
+    0 < initialSparsityGap u := by
+  have hd (t : ℝ) (ht : t ∈ Ico (0 : ℝ) 1) :
+      HasDerivAt initialSparsityGap (oddsGap t/2) t := by
+    have hq : (1-t)/2 ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [ht.2],by linarith [ht.1]⟩
+    have hL : Real.log (1-(1-t)/2)-Real.log ((1-t)/2) = oddsDifference t := by
+      rw [show 1-(1-t)/2 = (1+t)/2 by ring,
+        Real.log_div (by linarith [ht.1] : (1+t : ℝ) ≠ 0) (by norm_num),
+        Real.log_div (by linarith [ht.2] : (1-t : ℝ) ≠ 0) (by norm_num)]
+      unfold oddsDifference
+      ring
+    have hE := (binaryEntropy_hasDerivAt hq).comp t (((hasDerivAt_id t).const_sub (1 : ℝ)).div_const 2)
+    rw [hL] at hE
+    have h := (((hasDerivAt_id t).mul (oddsDifference_hasDerivAt ht)).div_const 4).sub
+      (hE.const_sub (Real.log 2))
+    convert h using 1
+    · rfl
+    · simp only [oddsGap, id_eq, one_mul]
+      have hden : (1-t^2) ≠ 0 := by
+        nlinarith [mul_pos (by linarith [ht.1] : 0 < 1+t) (sub_pos.mpr ht.2)]
+      field_simp
+      <;> ring
+  have hmono : StrictMonoOn initialSparsityGap (Ico (0 : ℝ) 1) := by
+    refine strictMonoOn_of_deriv_pos (convex_Ico _ _)
+      (fun x hx => (hd x hx).continuousAt.continuousWithinAt) ?_
+    intro x hx
+    rw [interior_Ico] at hx
+    rw [(hd x ⟨hx.1.le,hx.2⟩).deriv]
+    exact div_pos (oddsGap_pos hx) (by norm_num)
+  have hz : initialSparsityGap 0 = 0 := by
+    simp [initialSparsityGap,binaryEntropy_eq_binEntropy,one_div]
+  rw [← hz]
+  exact hmono ⟨le_rfl,zero_lt_one⟩ ⟨hu.1.le,hu.2⟩ hu.1
+
+/-- At balanced pools, the deletion slope at zero tilt strictly exceeds
+the information objective at zero sparsity. -/
+theorem rowInformation_lt_initial_deletion_slope {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2)) :
+    rowInformation p (Real.log 2) <
+      (Real.log 2/2)*(1-2*p)*Real.log ((1-p)/p) := by
+  let u := 1-2*p
+  have hu : u ∈ Ioo (0 : ℝ) 1 := ⟨by dsimp [u]; linarith [hp.2],by dsimp [u]; linarith [hp.1]⟩
+  have h := initialSparsityGap_pos hu
+  have hup : (1-u)/2 = p := by dsimp [u]; ring
+  have hl : oddsDifference u = Real.log ((1-p)/p) := by
+    have hpu : 0 < 1-p := by linarith [hp.2]
+    unfold oddsDifference
+    rw [show 1+u = 2*(1-p) by dsimp [u]; ring,show 1-u = 2*p by dsimp [u]; ring,
+      Real.log_mul (by norm_num) hpu.ne',Real.log_mul (by norm_num) hp.1.ne',
+      Real.log_div hpu.ne' hp.1.ne']
+    ring
+  have hlog : 0 < Real.log ((1-p)/p) :=
+    Real.log_pos ((one_lt_div hp.1).mpr (by linarith [hp.2]))
+  have hlog₂ : (1/2 : ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
+  have hh := mul_lt_mul_of_pos_right hlog₂ (mul_pos hu.1 hlog)
+  rw [rowInformation_at_balanced]
+  unfold initialSparsityGap at h
+  rw [hup,hl] at h
+  change Real.log 2-binaryEntropy p < (Real.log 2/2)*u*Real.log ((1-p)/p)
+  nlinarith only [h,hh]
+
 open Lean in
 run_cmd do
   for decl in #[``binaryEntropy, ``rowInformation, ``clip, ``rowInformation_hasDerivAt,
       ``rowInformation_contDiffAt, ``rowInformation_le_clip, ``rowInformation_deriv2,
+      ``rowInformation_at_balanced, ``rowInformation_strictAnti, ``rowInformation_positive,
+      ``rowInformation_lt_initial_deletion_slope,
       ``rowInformation_deriv2_neg, ``rowInformation_concave] do
     let axioms ← Lean.collectAxioms decl
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax

@@ -195,6 +195,48 @@ private theorem tiltStationarity_strictAnti {θ p q : ℝ} (hθ : 0 < θ) (hθ�
   rw [(hder s).deriv]
   exact mul_neg_of_pos_of_neg (by positivity) (logMomentCurvature_neg hp hp₁ hq hq₁)
 
+/-- At a fixed empty-pool probability, the stationary tilt strictly
+increases with the sparsity exponent. -/
+theorem tiltStationarity_roots_strictMono {θ₁ θ₂ p q s₁ s₂ : ℝ}
+    (h₁ : θ₁ ∈ Ioo (0 : ℝ) 1) (h₂ : θ₂ ∈ Ioo (0 : ℝ) 1) (hθ : θ₁ < θ₂)
+    (hp : p ∈ Ioo (0 : ℝ) (1/2)) (hq : q ∈ Ioo (0 : ℝ) 1)
+    (hs₁ : s₁ ∈ Ioo (0 : ℝ) (1/2)) (hs₂ : s₂ ∈ Ioo (0 : ℝ) (1/2))
+    (hr₁ : tiltStationarity θ₁ p q s₁ = 0) (hr₂ : tiltStationarity θ₂ p q s₂ = 0) :
+    s₁ < s₂ := by
+  have hp' : p < 1 := by linarith [hp.2]
+  have hStep := logLikelihoodStep_pos hp.1 hp.2
+  have hdown : downMass p s₁ < downMass p (1/2) :=
+    mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_right hs₁.2 hStep)) hp.1
+  have hup : upMass p (1/2) ≤ upMass p s₁ :=
+    mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
+      (mul_le_mul_of_nonneg_right (neg_le_neg hs₁.2.le) hStep.le)) (sub_nonneg.mpr hp'.le)
+  have hdu : downMass p s₁ < upMass p s₁ :=
+    hdown.trans_le ((halfMass_eq hp.1 hp').symm.le.trans hup)
+  have hz : 0 < logMomentSlope p q s₁ :=
+    div_pos (mul_pos (mul_pos hq.1 hStep) (sub_pos.mpr hdu))
+      (tiltNormalizer_pos hp.1 hp' hq.1 hq.2)
+  have hb : 0 < θ₁+s₁*(1-θ₁) := add_pos_of_pos_of_nonneg h₁.1
+    (mul_nonneg hs₁.1.le (sub_nonneg.mpr h₁.2.le))
+  have hg : 0 < logMoment p s₁ q := by
+    have hEq : (θ₁+s₁*(1-θ₁))*logMomentSlope p q s₁ =
+        (1-θ₁)*logMoment p s₁ q := sub_eq_zero.mp hr₁
+    apply pos_of_mul_pos_right _ (sub_nonneg.mpr h₁.2.le)
+    rw [← hEq]
+    exact mul_pos hb hz
+  have he : tiltStationarity θ₂ p q s₁ = tiltStationarity θ₁ p q s₁ +
+      (θ₂-θ₁)*((1-s₁)*logMomentSlope p q s₁+logMoment p s₁ q) := by
+    unfold tiltStationarity
+    ring
+  have hpos : 0 < tiltStationarity θ₂ p q s₁ := by
+    rw [he,hr₁,zero_add]
+    exact mul_pos (sub_pos.mpr hθ)
+      (add_pos_of_nonneg_of_pos (mul_nonneg (by linarith [hs₁.2]) hz.le) hg)
+  have ha := tiltStationarity_strictAnti h₂.1 h₂.2 hp.1 hp.2 hq.1 hq.2
+  by_contra! h
+  have hle := ha.antitoneOn ⟨hs₂.1.le,hs₂.2.le⟩ ⟨hs₁.1.le,hs₁.2.le⟩ h
+  rw [hr₂] at hle
+  exact (not_le_of_gt hpos) hle
+
 /-- The normalized objective has a unique strictly interior maximizer for every
 nondegenerate empty-pool probability. The stationarity equation holds there. -/
 theorem normalizedLogMoment_unique_maximizer {θ p q : ℝ} (hθ : 0 < θ) (hθ₁ : θ < 1)
@@ -343,5 +385,14 @@ theorem rowDeletion_unique_smooth_tilt {θ p : ℝ} (hθ : 0 < θ) (hθ₁ : θ 
       by_cases he : t = S x
       · rw [he]
       · exact (hlo t ht he).le
+
+open Lean in
+run_cmd do
+  for decl in #[``tiltStationarity_roots_strictMono, ``normalizedLogMoment_unique_maximizer,
+      ``rowDeletion_unique_smooth_tilt] do
+    let extra := (← Lean.collectAxioms decl).filter
+      (· ∉ [``propext, ``Classical.choice, ``Quot.sound])
+    unless extra.isEmpty do
+      throwError "{decl} depends on disallowed axioms: {extra}"
 
 end InfoTheory.PaperProofs.NoisyGroupTestingThreshold

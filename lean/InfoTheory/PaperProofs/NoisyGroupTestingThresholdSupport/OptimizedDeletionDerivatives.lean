@@ -1,4 +1,5 @@
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.DeletionCurvatureBound
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.DeletionClipping
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
 /-! Differentiation along the exact maximizing tilt. -/
@@ -298,9 +299,184 @@ theorem rowDeletion_concave {θ p : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1)
   exact ⟨h,hneg,strictConcaveOn_of_deriv2_neg (convex_Icc _ _) h.continuousOn
     (fun x hx => hneg x (interior_subset hx))⟩
 
+private theorem optimizedSlope_eq_ratio {θ p x : ℝ} {S : ℝ → ℝ}
+    (hp : p ∈ Ioo (0 : ℝ) (1/2)) (hS : IsDeletionTilt θ p S) (hx : 0 < x) :
+    optimizedSlope θ p S x =
+      (alongR p S x/alongB θ S x)*(deletionRatio (alongV p S x)-x) := by
+  have hv := alongV_mem hp hx (hS x hx).1
+  unfold optimizedSlope deletionRatio alongG alongR
+  field_simp [hv.1.ne', (sub_pos.mpr hv.2).ne']
+  <;> ring
+
+private theorem deletionRatio_half : deletionRatio (1/2) = Real.log 2 := by
+  unfold deletionRatio
+  rw [show (1 : ℝ)-1/2 = 2⁻¹ by norm_num,Real.log_inv]
+  ring
+
+private theorem deletionRatio_lt_one {v : ℝ} (hv : v ∈ Ioo (0 : ℝ) 1) :
+    deletionRatio v < 1 := by
+  have hn : 0 < 1-v := sub_pos.mpr hv.2
+  have hne : (1-v)⁻¹ ≠ 1 := by
+    intro h
+    have h' := inv_eq_one.mp h
+    linarith [hv.1]
+  have hl := Real.log_lt_sub_one_of_pos (inv_pos.mpr hn) hne
+  rw [Real.log_inv] at hl
+  apply (div_lt_iff₀ hv.1).mpr
+  have hm := mul_lt_mul_of_pos_left hl hn
+  have he : (1-v)*((1-v)⁻¹-1) = v := by field_simp; ring
+  rw [he] at hm
+  linarith only [hm]
+
+private theorem exactSlope_eq {θ p x : ℝ} {S : ℝ → ℝ}
+    (hθ : θ ∈ Ioo (0 : ℝ) 1) (hp : p ∈ Ioo (0 : ℝ) (1/2))
+    (hS : IsDeletionTilt θ p S) (hSd : ContDiffOn ℝ 1 S (Ioi 0)) (hx : 0 < x) :
+    deriv (rowDeletion θ p) x =
+      (alongR p S x/alongB θ S x)*(deletionRatio (alongV p S x)-x) := by
+  have hd := (hSd.differentiableOn (by norm_num) x hx).differentiableAt (Ioi_mem_nhds hx)
+  exact (optimized_hasDerivAt hθ hp hS hx hd.hasDerivAt).deriv.trans (optimizedSlope_eq_ratio hp hS hx)
+
+private theorem ratioPrefactor_pos {θ p x : ℝ} {S : ℝ → ℝ}
+    (hθ : θ ∈ Ioo (0 : ℝ) 1) (hp : p ∈ Ioo (0 : ℝ) (1/2))
+    (hS : IsDeletionTilt θ p S) (hx : 0 < x) : 0 < alongR p S x/alongB θ S x := by
+  have hv := alongV_mem hp hx (hS x hx).1
+  exact div_pos (div_pos hv.1 (sub_pos.mpr hv.2)) (alongB_pos hθ (hS x hx).1)
+
+set_option maxHeartbeats 500000 in
+private theorem deletionSlope_strictAnti_and_endpoints {θ p : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1)
+    (hp : p ∈ Ioo (0 : ℝ) (1/2)) :
+    let dF := deriv (rowDeletion θ p)
+    ContinuousOn dF (Icc (Real.log 2) 1) ∧
+    StrictAntiOn dF (Icc (Real.log 2) 1) ∧ 0 < dF (Real.log 2) ∧ dF 1 < 0 := by
+  intro dF
+  obtain ⟨S,hSd,hFull⟩ := rowDeletion_unique_smooth_tilt hθ.1 hθ.2 hp.1 hp.2
+  have hS : IsDeletionTilt θ p S := fun x hx => ⟨(hFull x hx).1,(hFull x hx).2.1,(hFull x hx).2.2.1⟩
+  have hl : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hc := ((optimized_contDiffOn hθ hp hS hSd).deriv_of_isOpen isOpen_Ioi
+    (m := 1) (by norm_num)).continuousOn.mono
+      (show Icc (Real.log 2) 1 ⊆ Ioi (0 : ℝ) from fun _ hx => hl.trans_le hx.1)
+  have ha : StrictAntiOn dF (Icc (Real.log 2) 1) :=
+    strictAntiOn_of_deriv_neg (convex_Icc _ _) hc
+      (fun x hx => optimized_deriv2_neg hθ hp hS hSd (interior_subset hx))
+  have hlV := alongV_mem hp hl (hS _ hl).1
+  have huV := alongV_mem hp zero_lt_one (hS 1 zero_lt_one).1
+  have hhalf : alongV p S (Real.log 2) < 1/2 := by
+    unfold alongV
+    rw [Real.exp_neg,Real.exp_log (by norm_num)]
+    have hh := (tiltGain_mem_Ioo hp (hS _ hl).1).2
+    linarith only [show tiltGain p (S (Real.log 2)) * (2 : ℝ)⁻¹ = tiltGain p (S (Real.log 2))/2 by ring,hh]
+  refine ⟨hc,ha,?_,?_⟩
+  · rw [show dF (Real.log 2) = _ from exactSlope_eq hθ hp hS hSd hl]
+    apply mul_pos (ratioPrefactor_pos hθ hp hS hl)
+    have ht := deletionRatio_strictAnti hlV (show (1/2 : ℝ) ∈ Ioo (0 : ℝ) 1 by norm_num) hhalf
+    rw [deletionRatio_half] at ht
+    exact sub_pos.mpr ht
+  · rw [show dF 1 = _ from exactSlope_eq hθ hp hS hSd zero_lt_one]
+    exact mul_neg_of_pos_of_neg (ratioPrefactor_pos hθ hp hS zero_lt_one)
+      (sub_neg.mpr (deletionRatio_lt_one huV))
+
+/-- The deletion objective strictly rises to its stationary maximum
+and strictly falls after it on the clipping interval. -/
+theorem rowDeletion_strictMono_strictAnti {θ p x : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1)
+    (hp : p ∈ Ioo (0 : ℝ) (1/2)) (hx : x ∈ Icc (Real.log 2) 1)
+    (hz : deriv (rowDeletion θ p) x = 0) :
+    StrictMonoOn (rowDeletion θ p) (Icc (Real.log 2) x) ∧
+      StrictAntiOn (rowDeletion θ p) (Icc x 1) := by
+  let F := rowDeletion θ p
+  let l := Real.log 2
+  obtain ⟨_,ha,_,_⟩ := deletionSlope_strictAnti_and_endpoints hθ hp
+  obtain ⟨hF,_,_⟩ := rowDeletion_concave hθ hp
+  have hmono : StrictMonoOn F (Icc l x) := by
+    apply strictMonoOn_of_deriv_pos (convex_Icc _ _) (hF.continuousOn.mono (fun _ hy => ⟨hy.1,hy.2.trans hx.2⟩))
+    intro y hy
+    rw [interior_Icc] at hy
+    have hh := ha (show y ∈ Icc l 1 from ⟨hy.1.le,hy.2.le.trans hx.2⟩) hx hy.2
+    simpa only [hz] using hh
+  have hanti : StrictAntiOn F (Icc x 1) := by
+    apply strictAntiOn_of_deriv_neg (convex_Icc _ _) (hF.continuousOn.mono (fun _ hy => ⟨hx.1.trans hy.1,hy.2⟩))
+    intro y hy
+    rw [interior_Icc] at hy
+    have hh := ha hx (show y ∈ Icc l 1 from ⟨hx.1.trans hy.1.le,hy.2.le⟩) hy.1
+    simpa only [hz] using hh
+  exact ⟨hmono,hanti⟩
+
+/-- The deletion optimum is unique and lies strictly inside the clipping
+interval. The derivative vanishes at that point. -/
+theorem rowDeletion_interior_maximizer {θ p : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1)
+    (hp : p ∈ Ioo (0 : ℝ) (1/2)) :
+    ∃! x, x ∈ Ioo (Real.log 2) 1 ∧ IsMaxOn (rowDeletion θ p) (Icc (Real.log 2) 1) x ∧
+      deriv (rowDeletion θ p) x = 0 := by
+  let F := rowDeletion θ p
+  let l := Real.log 2
+  have hl : l ≤ 1 := (Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)).trans (by norm_num)
+  obtain ⟨hc,ha,hleft,hright⟩ := deletionSlope_strictAnti_and_endpoints hθ hp
+  obtain ⟨x,hx,hz⟩ := intermediate_value_Icc' hl hc
+    (show 0 ∈ Icc (deriv F 1) (deriv F l) from ⟨hright.le,hleft.le⟩)
+  have hx' : x ∈ Ioo l 1 := by
+    constructor
+    · apply lt_of_le_of_ne hx.1
+      intro he
+      apply hleft.ne'
+      change deriv F l = 0
+      rw [he]
+      exact hz
+    · apply lt_of_le_of_ne hx.2
+      intro he
+      apply hright.ne
+      change deriv F 1 = 0
+      rw [← he]
+      exact hz
+  obtain ⟨hF,_,hconc⟩ := rowDeletion_concave hθ hp
+  obtain ⟨hmono,hanti⟩ := rowDeletion_strictMono_strictAnti hθ hp hx hz
+  have hmax : IsMaxOn F (Icc l 1) x := by
+    intro y hy
+    rcases le_total y x with hyx | hxy
+    · exact hmono.monotoneOn ⟨hy.1,hyx⟩ ⟨hx.1,le_rfl⟩ hyx
+    · exact hanti.antitoneOn ⟨le_rfl,hx.2⟩ ⟨hxy,hy.2⟩ hxy
+  refine ⟨x,⟨hx',hmax,hz⟩,?_⟩
+  intro y hy
+  exact hconc.eq_of_isMaxOn hy.2.1 hmax ⟨hy.1.1.le,hy.1.2.le⟩ hx
+
+set_option maxHeartbeats 600000 in
+/-- The actual interior deletion maximizing location moves strictly
+left as the sparsity exponent increases. -/
+theorem rowDeletion_maximizers_strictAnti {θ₁ θ₂ p x₁ x₂ : ℝ}
+    (h₁ : θ₁ ∈ Ioo (0 : ℝ) 1) (h₂ : θ₂ ∈ Ioo (0 : ℝ) 1) (hθ : θ₁ < θ₂)
+    (hp : p ∈ Ioo (0 : ℝ) (1/2)) (hx₁ : x₁ ∈ Icc (Real.log 2) 1)
+    (hx₂ : x₂ ∈ Icc (Real.log 2) 1) (hz₁ : deriv (rowDeletion θ₁ p) x₁ = 0)
+    (hz₂ : deriv (rowDeletion θ₂ p) x₂ = 0) :
+    x₂ < x₁ := by
+  obtain ⟨S₁,hD₁,hS₁'⟩ := rowDeletion_unique_smooth_tilt h₁.1 h₁.2 hp.1 hp.2
+  obtain ⟨S₂,hD₂,hS₂'⟩ := rowDeletion_unique_smooth_tilt h₂.1 h₂.2 hp.1 hp.2
+  have hS₁ : IsDeletionTilt θ₁ p S₁ := fun x hx => ⟨(hS₁' x hx).1,(hS₁' x hx).2.1,(hS₁' x hx).2.2.1⟩
+  have hS₂ : IsDeletionTilt θ₂ p S₂ := fun x hx => ⟨(hS₂' x hx).1,(hS₂' x hx).2.1,(hS₂' x hx).2.2.1⟩
+  have hx : 0 < x₁ := (Real.log_pos (by norm_num)).trans_le hx₁.1
+  have hq : Real.exp (-x₁) ∈ Ioo (0 : ℝ) 1 :=
+    ⟨Real.exp_pos _,Real.exp_lt_one_iff.mpr (neg_neg_of_pos hx)⟩
+  obtain ⟨hs₁,hr₁,_⟩ := hS₁ x₁ hx
+  obtain ⟨hs₂,hr₂,_⟩ := hS₂ x₁ hx
+  have hTilt := tiltStationarity_roots_strictMono h₁ h₂ hθ hp hq hs₁ hs₂ hr₁ hr₂
+  have hGain := tiltGain_strictMono hp ⟨hs₁.1.le,hs₁.2.le⟩ ⟨hs₂.1.le,hs₂.2.le⟩ hTilt
+  have hVlt : alongV p S₁ x₁ < alongV p S₂ x₁ := mul_lt_mul_of_pos_right hGain hq.1
+  have hρ := deletionRatio_strictAnti (alongV_mem hp hx hs₁) (alongV_mem hp hx hs₂) hVlt
+  rw [exactSlope_eq h₁ hp hS₁ hD₁ hx] at hz₁
+  have hrx : deletionRatio (alongV p S₁ x₁) = x₁ := sub_eq_zero.mp
+    ((mul_eq_zero.mp hz₁).resolve_left (ratioPrefactor_pos h₁ hp hS₁ hx).ne')
+  have hder₂ : deriv (rowDeletion θ₂ p) x₁ < 0 := by
+    rw [exactSlope_eq h₂ hp hS₂ hD₂ hx]
+    rw [hrx] at hρ
+    exact mul_neg_of_pos_of_neg (ratioPrefactor_pos h₂ hp hS₂ hx) (sub_neg.mpr hρ)
+  obtain ⟨_,ha,_,_⟩ := deletionSlope_strictAnti_and_endpoints h₂ hp
+  by_contra! h
+  have hh := ha.antitoneOn hx₁ hx₂ h
+  rw [hz₂] at hh
+  exact (not_le_of_gt hder₂) hh
+
 open Lean in
 run_cmd do
-  for decl in #[``optimized_hasDerivAt, ``optimized_contDiffOn, ``optimized_deriv2_neg, ``rowDeletion_concave] do
+  for decl in #[``optimized_hasDerivAt, ``optimized_contDiffOn, ``optimized_deriv2_neg, ``rowDeletion_concave,
+      ``rowDeletion_interior_maximizer, ``rowDeletion_maximizers_strictAnti,
+      ``rowDeletion_strictMono_strictAnti] do
     let axioms ← Lean.collectAxioms decl
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

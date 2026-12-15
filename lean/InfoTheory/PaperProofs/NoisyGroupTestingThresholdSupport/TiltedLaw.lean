@@ -192,7 +192,7 @@ theorem tiltGain_slope_pos {p s : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2)) (hs : s 
       (mul_le_mul_of_nonneg_right (neg_le_neg hs.2.le) hl.le)) (by linarith [hp.2])
   exact hlt.trans_le hle
 
-private theorem tiltGain_strictMono {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2)) :
+theorem tiltGain_strictMono {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2)) :
     StrictMonoOn (tiltGain p) (Icc 0 (1/2)) := by
   refine strictMonoOn_of_deriv_pos (convex_Icc _ _)
     (fun x _ => (tiltGain_hasDeriv p x).continuousAt.continuousWithinAt) ?_
@@ -393,7 +393,7 @@ run_cmd do
       ``deletionTiltLaw_real_singleton, ``deletionTiltLaw_all_active, ``deletionTiltLaw_independent,
       ``deletionTiltLaw_mean, ``deletionTiltLaw_mean_nonneg, ``deletionTiltLaw_untilt,
       ``deletionTiltLaw_variance_bound, ``deletionTiltLaw_variance_budget,
-      ``tiltGain_hasDeriv, ``tiltGain_slope_pos, ``tiltGain_half_pos, ``tiltGain_mem_Ico,
+      ``tiltGain_hasDeriv, ``tiltGain_slope_pos, ``tiltGain_strictMono, ``tiltGain_half_pos, ``tiltGain_mem_Ico,
       ``tiltGain_mem_Ioo, ``deletionTiltLaw_exists_driftMatch,
       ``deletionTiltBudget_bounds] do
     let axioms ← Lean.collectAxioms decl

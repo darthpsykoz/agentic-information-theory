@@ -20,6 +20,7 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.SupportCountRate
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.DummyPadding
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.PaddingSparsity
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.SpexRecovery
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.PhaseRegimes
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy

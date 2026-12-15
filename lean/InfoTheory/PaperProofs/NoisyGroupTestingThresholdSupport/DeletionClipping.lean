@@ -54,7 +54,7 @@ private theorem comparisonPhi_nonneg {z : ℝ} (hz : z ∈ Icc (1/2 : ℝ) 1) :
   rw [h₀,h₁,hh] at h
   simpa only [smul_zero, add_zero] using h
 
-private noncomputable def deletionRatio (v : ℝ) : ℝ :=
+noncomputable def deletionRatio (v : ℝ) : ℝ :=
   -(1-v)*Real.log (1-v)/v
 
 private theorem deletionRatio_hasDerivAt {v : ℝ} (hv : v ∈ Ioo (0 : ℝ) 1) :
@@ -67,16 +67,15 @@ private theorem deletionRatio_hasDerivAt {v : ℝ} (hv : v ∈ Ioo (0 : ℝ) 1) 
     field_simp [hv.1.ne', (sub_pos.mpr hv.2).ne']
     ring
 
-private theorem deletionRatio_anti : AntitoneOn deletionRatio (Ioo (0 : ℝ) 1) := by
-  refine antitoneOn_of_deriv_nonpos (convex_Ioo _ _)
-    (fun _ hv => (deletionRatio_hasDerivAt hv).continuousAt.continuousWithinAt)
-    (fun _ hv => (deletionRatio_hasDerivAt (interior_subset hv)).differentiableAt.differentiableWithinAt)
-    ?_
+theorem deletionRatio_strictAnti : StrictAntiOn deletionRatio (Ioo (0 : ℝ) 1) := by
+  refine strictAntiOn_of_deriv_neg (convex_Ioo _ _)
+    (fun _ hv => (deletionRatio_hasDerivAt hv).continuousAt.continuousWithinAt) ?_
   intro v hv
   have hv' := interior_subset hv
   rw [(deletionRatio_hasDerivAt hv').deriv]
-  apply div_nonpos_of_nonpos_of_nonneg _ (sq_nonneg v)
-  linarith [Real.log_le_sub_one_of_pos (sub_pos.mpr hv'.2)]
+  apply div_neg_of_neg_of_pos _ (sq_pos_of_pos hv'.1)
+  have hlog := Real.log_lt_sub_one_of_pos (sub_pos.mpr hv'.2) (by linarith [hv'.1])
+  linarith only [hlog]
 
 private noncomputable def deletionProfile (a x : ℝ) : ℝ :=
   x * -Real.log (1-a*Real.exp (-x))
@@ -125,7 +124,7 @@ private theorem deletionProfile_mono {a : ℝ} (ha : a ∈ Ioo (0 : ℝ) 1) :
     dsimp [comparisonPhi] at hphi
     rw [hl] at hphi
     nlinarith
-  have h := hxρ.trans (deletionRatio_anti hv hz hvz)
+  have h := hxρ.trans (deletionRatio_strictAnti.antitoneOn hv hz hvz)
   have hV : 0 < 1-v := sub_pos.mpr hv.2
   rw [(deletionProfile_hasDerivAt ha' hx.1.le).deriv]
   change 0 ≤ -Real.log (1-v)-x*(v/(1-v))
