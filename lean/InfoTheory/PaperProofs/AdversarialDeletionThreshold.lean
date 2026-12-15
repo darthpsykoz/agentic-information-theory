@@ -21,6 +21,7 @@ import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairTwoEndedAv
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairTwoEndedParameters
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairPrefixMarkLaw
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairTwoEndedFull
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairBlockComplete
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SubintervalDeficit
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignatureCount
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignaturePigeonhole
@@ -452,6 +453,10 @@ run_cmd do
       ``exists_pairTwoEnded_good_plan, ``pairPrefixMarkActualStats,
       ``pairTraversal_weighted_gain_mean, ``pairTraversal_weighted_gain_bounds,
       ``pairTwoEnded_actual_averaging, ``pairTwoEnded_block_of_stage, ``pairTwoEnded_block,
+      ``pairDirect_wordMean_le_of_forall, ``pairDirect_mean_sum_product,
+      ``pair_one_deficit_eq_empty, ``pairBlock_zeroWidth_mean,
+      ``pairBlock_profile_lower, ``pairBlock_twoEnded_gain, ``pairBlock_grid,
+      ``pairBlock_stage_setup, ``pairBlock_mean_one, ``pairBlock_mean_of_stage, ``pairBlock_mean,
       ``nestedResidual_counts, ``nestedTokenDemandCount, ``thresholdTokenDemandCount,
       ``nestedTokenDemandSandwich, ``thresholdTokenDemandSandwich,
       ``demandUnpairedAt_iff_label, ``mem_observedResidual_iff_label, ``removeCommonPrefix, ``slidingDeficit_eq_total, ``integerIntervalDeficitLipschitz,

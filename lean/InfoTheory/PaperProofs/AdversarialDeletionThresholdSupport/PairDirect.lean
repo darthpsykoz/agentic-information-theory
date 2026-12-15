@@ -194,23 +194,23 @@ theorem pairDirect_phase_product_bound (first second : List ℕ)
   rw [add_div,mul_div_cancel_left₀ _ hv'.ne',mul_div_cancel_left₀ _ hv'.ne',div_div] at h
   exact h
 
-private noncomputable def wordMean {A : Type*} (C : Finset A) (f : A → ℝ) : ℝ :=
+noncomputable def pairDirect_wordMean {A : Type*} (C : Finset A) (f : A → ℝ) : ℝ :=
   (∑ a ∈ C, f a)/(C.card : ℝ)
 
-private theorem wordMean_le_of_forall {A : Type*} (C : Finset A) (hC : C.Nonempty)
-    (f : A → ℝ) {a : ℝ} (h : ∀ w ∈ C, a ≤ f w) : a ≤ wordMean C f := by
+theorem pairDirect_wordMean_le_of_forall {A : Type*} (C : Finset A) (hC : C.Nonempty)
+    (f : A → ℝ) {a : ℝ} (h : ∀ w ∈ C, a ≤ f w) : a ≤ pairDirect_wordMean C f := by
   have hcard : 0 < (C.card : ℝ) := Nat.cast_pos.mpr hC.card_pos
   apply (le_div_iff₀ hcard).mpr
   have hs := Finset.sum_le_sum h
   simpa only [Finset.sum_const,nsmul_eq_mul,mul_comm _ a] using hs
 
-private theorem pairMean_sum_product {A : Type*} (C : Finset A) (hC : C.Nonempty)
+theorem pairDirect_mean_sum_product {A : Type*} (C : Finset A) (hC : C.Nonempty)
     (S : Finset ℕ) (s : A → ℕ → ℝ) (B d : ℝ) (hd : 0 < d) :
     pairMean C (fun a b => B+(∑ x ∈ S, s a x*s b x)/d) =
-      B+(∑ x ∈ S, (wordMean C (fun w => s w x))^2)/d := by
+      B+(∑ x ∈ S, (pairDirect_wordMean C (fun w => s w x))^2)/d := by
   have hcp : 0 < (C.card : ℝ) := Nat.cast_pos.mpr hC.card_pos
   have hcard : (C.card : ℝ) ≠ 0 := hcp.ne'
-  unfold pairMean wordMean
+  unfold pairMean pairDirect_wordMean
   have hsum (a : A) : (∑ b ∈ C, ∑ x ∈ S, s a x*s b x) =
       ∑ x ∈ S, s a x*(∑ b ∈ C, s b x) := by
     rw [Finset.sum_comm]
@@ -240,7 +240,7 @@ theorem pairDirect_mean_of_phase_diff {A : Type*} (C : Finset A) (hC : C.Nonempt
       pairLcsLength (unitGapWord false (gaps a)) (unitGapWord false (gaps b))) := by
   let S := Finset.range (B+1-v)
   let s (a : A) (x : ℕ) := pairCappedCellExcess k v (gaps a) x
-  let m (x : ℕ) := wordMean C (fun a => s a x)
+  let m (x : ℕ) := pairDirect_wordMean C (fun a => s a x)
   let d := k*(v : ℝ)*(v : ℝ)
   let α := max Δ 0
   have hB' : 0 < (B : ℝ) := Nat.cast_pos.mpr hB
@@ -261,8 +261,8 @@ theorem pairDirect_mean_of_phase_diff {A : Type*} (C : Finset A) (hC : C.Nonempt
         calc
           _ = ((B : ℝ)*Δ)*v := by ring
           _ ≤ _ := hf')
-  have hmean := wordMean_le_of_forall C hC (fun a => ∑ x ∈ S, s a x) hsumB
-  unfold wordMean at hmean
+  have hmean := pairDirect_wordMean_le_of_forall C hC (fun a => ∑ x ∈ S, s a x) hsumB
+  unfold pairDirect_wordMean at hmean
   rw [Finset.sum_comm,Finset.sum_div] at hmean
   change (B : ℝ)*v*α ≤ ∑ x ∈ S, m x at hmean
   have hcount : (S.card : ℝ) ≤ B := by
@@ -287,7 +287,7 @@ theorem pairDirect_mean_of_phase_diff {A : Type*} (C : Finset A) (hC : C.Nonempt
     refine Finset.sum_le_sum fun a ha => Finset.sum_le_sum fun b hb => ?_
     have hs := pairDirect_phase_product_bound (gaps a) (gaps b) ((hlen a ha).trans (hlen b hb).symm) hv hk
     simpa only [hlen a ha] using hs
-  rw [pairMean_sum_product C hC S s B d hd] at hL
+  rw [pairDirect_mean_sum_product C hC S s B d hd] at hL
   exact (add_le_add (le_refl (B : ℝ)) hgain).trans hL
 
 /-- Lemma 10 on the common signature's actual block subwords. Both words are
