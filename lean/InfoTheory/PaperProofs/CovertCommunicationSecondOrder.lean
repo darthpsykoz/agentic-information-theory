@@ -1,3 +1,13 @@
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.KeyedAsymptotics
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.RateExpansion
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellNullKL
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellExistence
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellRound
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.KeyedTransfer
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.KeyedConverse
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.PermutationKey
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.RateUpper
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.SharpWeight
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.MLReliability
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.RivalError
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellML
@@ -232,7 +242,20 @@ run_cmd do
       ``activeRivalTail_le, ``activeRivalTail_crude, ``activeTiltTail_le,
       ``shellML_error_le, ``shellML_good, ``shellML_failure_le,
       ``word_miss, ``rival_bound, ``scaled_rival_bound, ``ml_budget,
-      ``binaryRate_large, ``survivor_log, ``shellML_reliability] do
+      ``binaryRate_large, ``survivor_log, ``shellML_reliability,
+      ``binaryMarginal_kl_lower, ``averageActiveWeight_le_kl_sharp,
+      ``binaryRate_exists_ge, ``binaryRate_add_le,
+      ``le_averageActiveWeight_add_shortfall, ``logMessage_le_binaryRate_of_averageWeight,
+      ``permutationKey_mean, ``permutationKeyEncoder, ``permutationKey_row,
+      ``permutationKey_error, ``permutationKey_single, ``permutationKey_warden, ``permutationKey_MLGood,
+      ``KeyedKL, ``chi_pos_of_ne, ``keyedKL_converse,
+      ``keyedKL_relabel, ``keyedKL_of_shell,
+      ``shell_round_kl,
+      ``shellML_exists,
+      ``coordinateAverage_iidDist, ``binaryShell_marginal, ``binaryShell_kl_split,
+      ``binaryShell_kl_null_uniform, ``binaryShell_kl_null_le,
+      ``thirdOrderRate, ``binaryRate_expand,
+      ``keyedKL_achievable, ``keyedKL_thirdOrder] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
