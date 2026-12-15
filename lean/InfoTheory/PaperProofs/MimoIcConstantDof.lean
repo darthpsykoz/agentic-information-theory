@@ -1,3 +1,5 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.VectorDigitFamily
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeCross
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ScalarHausdorff
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.VectorDigitProduct
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeDigitSums
@@ -338,7 +340,10 @@ run_cmd do
       ``signedGainDigitSums_of_finite, ``complex_sum_signed_digits, ``paddedDigitVectors_card,
       ``mem_paddedDigitVectors, ``padded_complex_digit_vectors, ``edgePaddedDigitVector_mem,
       ``iidWords_pair, ``vectorDigitLaw_append,
-      ``scalar_mass_hausdorff_bound, ``scalar_exact_hausdorff_le, ``scalar_digit_exact_lower] do
+      ``scalar_mass_hausdorff_bound, ``scalar_exact_hausdorff_le, ``scalar_digit_exact_lower,
+      ``projectedCross_synthesize_matrix, ``projectedCross_synthesize_high, ``edgeHighGain_mem_enumeration,
+      ``edgeHighLinear_pack, ``projectedCross_eq_edgeHighLinear, ``projectedCross_eq_edgeHighLinear_of_configuration,
+      ``iidWords_pi, ``vectorDigitLaw_pi_linear] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
