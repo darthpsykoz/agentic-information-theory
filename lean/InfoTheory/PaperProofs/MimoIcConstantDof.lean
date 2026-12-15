@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoDirectOperational
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedInputLayerChain
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalCodeLayerSumBox
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.IndependentShiftEntropy
@@ -701,7 +702,8 @@ run_cmd do
       ``codeUniformMessageLaw_probability, ``physical_code_layer_entropy_bounds,
       ``klDiv_prod_common_left, ``independent_shift_information_entropy,
       ``physicalCodeLayerBoxConstant_nonneg, ``physical_code_layer_sum_boxes,
-      ``smoothed_input_layer_entropy_chain] do
+      ``smoothed_input_layer_entropy_chain,
+      ``mimoCleanReceiver_split, ``mimoMessageObservation_real_eq_directInterfered, ``mimoMessageObservation_information_le_smoothed] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
