@@ -1,3 +1,5 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothingAjn
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalUsers
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothingMoment
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothingDensity
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothing
@@ -375,7 +377,11 @@ run_cmd do
       ``smoothedConditionalDensity_measurable, ``smoothedConditional_eq_withDensity,
       ``vectorGaussianPDF_standard_le, ``smoothedConditionalDensity_le,
       ``vectorGaussian_coordinate_sq_integrable, ``smoothedJoint_coordinate_sq_integrable,
-      ``smoothedConditional_coordinate_sq_ae] do
+      ``smoothedConditional_coordinate_sq_ae,
+      ``usersProductKernel_markov, ``users_lintegral_product, ``usersJoint_prob, ``usersJoint_fst,
+      ``usersJoint_disintegrate, ``usersJoint_condKernel, ``usersOutputJoint_disintegrate,
+      ``usersOutputJoint_condKernel, ``usersOutputJoint_probability,
+      ``smoothedConditional_ajn_integrable] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
