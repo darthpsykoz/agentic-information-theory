@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianNoiseSplit
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayeredEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeIntegerSegments
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReverseHullFrameSpanning
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalCrossMarginal
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalCrossLaw
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReverseHullCard
@@ -566,7 +570,12 @@ run_cmd do
       ``flag_transmit_frame_span_of_card,
       ``reverse_hull_frame_card,
       ``physicalNoisyInputLaw_probability, ``physicalNoisyInputLaw_map_coordinates, ``physicalCrossOutputLaw_eq_triangular,
-      ``physicalCrossOutputLaw_snd_eq_triangular] do
+      ``physicalCrossOutputLaw_snd_eq_triangular,
+      ``reverse_hull_transmit_frame_span,
+      ``envelope_affine_unit_interval,
+      ``layerLatentPast_prefix_sq, ``layerPhysicalNoisyLaw_probability,
+      ``layered_flag_triangular_entropy, ``layered_physical_entropy,
+      ``gaussian_noise_split_of_rows] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
