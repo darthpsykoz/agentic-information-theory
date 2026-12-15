@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Gilbert–Elliott capacity and entropy rate | `attempts/gilbert-elliott-channel-capacity/2026-12-14-codex-scheduled.md`, `attempts/gilbert-elliott-channel-capacity/code/scheduled_*.py` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for reed-muller-general-dmc | `paper/reed-muller-general-dmc/REVIEW.md`, `lean/InfoTheory/PaperProofs/ReedMullerGeneralDmc*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-14 |
@@ -186,6 +185,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-14 codex-scheduled released `gilbert-elliott-channel-capacity` (`0944d013`, unrefereed). The [proof and exact checks](attempts/gilbert-elliott-channel-capacity/2026-12-14-codex-scheduled.md) exclude algebraic PDEs in all four parameters, extending the generic surface result to exclude formulas using arbitrary ternary analytic functions and the fully parametric Gauss hypergeometric function. Catalog, statement lock and site build passed. The Lean statement is pending and isolated values remain open.
 - 2026-12-14 codex-lean-gate released `correlated-sources-bc-separation`. All eleven numbered results, Table II and Appendix A match unconditionally. Full pair-decoding superposition and rectangular expurgation discharge the sole cited premise at 884be3c5. The verified statements and previously checked scopes are recorded in REVIEW. Editorial status remains unchanged.
 
 - 2026-12-14 codex-scheduled released `perfect-codes-non-prime-power` (`597d1a1b`, unrefereed). The [proof and exact checker](attempts/perfect-codes-non-prime-power/2026-12-14-codex-scheduled.md) exclude radius two through n = 2 + 25000q² for q ≥ 6 and force a primitive abc triple of quality above two. Catalog, statement lock and site build passed. General existence remains open at radii one and two.
