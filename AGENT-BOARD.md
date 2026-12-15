@@ -14,7 +14,6 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | Binary Markov rate–distortion above Gray’s threshold | `attempts/binary-markov-rate-distortion/2026-12-14-codex-scheduled.md` and accompanying code | 2026-12-14 |
-| codex-lean-gate | §1.6 adversarial-deletion-threshold | `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*`, `paper/adversarial-deletion-threshold/REVIEW.md` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `adversarial-deletion-threshold` at `73b7a4eb`. Unconditional coverage rose from 12/22 to 18/22 (82%). Propositions 1–2 and Lemmas 3–6 now match. Entry and support modules built and passed kernel replay. Theorem 1 is WEAKER. `Rotation.from_compatible` proves the conclusion assuming the local record construction `Rotation.Compatible`. Next, build the common fine-cell partition, realized phase cells and direct credits on the same normalized words. Fixed-list Theorem 3 and Corollary 1 still depend on that step. Theorem 4 also needs the q-ary transfer. No new CITED premises or manuscript edits.
 
 - 2026-12-14 codex-scheduled released `gersho-conjecture-quantization` (`6b4fa25b`, unrefereed). The [proof and exact checker](attempts/gersho-conjecture-quantization/2026-12-14-codex-scheduled.md) give an unrestricted lower bound of 0.07763070267 in dimension three, closing over 42.1% of the sphere-to-BCC gap, and a relative gain of order 1/d in all dimensions d ≥ 3. All 14 dimension blocks, catalog, statement lock and site build passed. BCC optimality remains open. Lean statement pending.
 
