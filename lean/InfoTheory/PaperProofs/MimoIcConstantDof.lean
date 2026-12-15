@@ -1,3 +1,8 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularLayerAjn
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerFrameGaussianScale
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularLayer
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerFrameGaussian
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedLayerPast
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DependentLayerChain
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockAjnComplete
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockAjnMoments
@@ -504,7 +509,13 @@ run_cmd do
       ``smoothedBlockJoint_fst, ``blockPast_fst_fst, ``usersOutput_fst, ``receiverCurrentShift_moments,
       ``smoothed_block_ajn,
       ``dependentLayerSplit_apply, ``dependentLayerSplit_map_pi, ``dependent_layer_last_step,
-      ``dependent_layer_empty, ``dependent_layer_prefix_kl_finite, ``dependent_layer_chain] do
+      ``dependent_layer_empty, ``dependent_layer_prefix_kl_finite, ``dependent_layer_chain,
+      ``smoothedLayerLaw_probability, ``layerLatentPast_probability, ``layerNoise_split,
+      ``smoothedLayerLaw_past_factor, ``layerLatentPast_coordinate_sq_integrable,
+      ``layerFrameGaussian_standard,
+      ``triangularReceiver_past_eq,
+      ``layerFrameGaussian_scaled,
+      ``triangular_layer_ajn] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
