@@ -1,3 +1,12 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ShiftedAjnLayer
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.UsersSmoothedOutputKL
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.UsersSmoothedOutputBound
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalBlockChain
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalShiftBound
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.UsersGaussianDomination
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.UsersGaussianFlat
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalTranslation
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.UsersAdditiveJoint
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AjnCoordinates
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AjnSmoothedLayer
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalAdditiveDomination
@@ -450,7 +459,19 @@ run_cmd do
       ``usersOutputJoint_snd, ``usersOutputJoint_coordinate_sq, ``ajn_smoothed_conditional_layer,
       ``realFrame_synthesize, ``frameCoordinateEquiv_symm, ``frameCoordinateEquiv_apply,
       ``layer_frame_lower_orthogonal, ``realFrame_projectLayer, ``frame_coordinate_cross_physical,
-      ``orthogonal_edge_frame_geometry] do
+      ``orthogonal_edge_frame_geometry,
+      ``usersOutputJoint_additive,
+      ``conditionalTranslate_fst, ``conditionalTranslate_condKernel, ``conditionalTranslate_referenceEntropy,
+      ``nested_vectorGaussian_eq_flat,
+      ``usersGaussian_map_le_volume,
+      ``map_conditional_shift_prod, ``conditionalTranslate_joint_bound, ``coarsen_joint_bound,
+      ``conditional_shift_coarsen_entropy,
+      ``conditionalReferenceKL_output_equiv, ``conditionalReferenceEntropy_output_equiv,
+      ``blockSplit_apply, ``blockSplit_map_pi, ``conditional_block_last_step, ``conditional_block_empty,
+      ``conditional_block_prefix_kl_finite, ``conditional_block_chain,
+      ``additiveJoint_fst, ``usersSmoothedOutput_joint_bound,
+      ``usersSmoothedOutput_conditionalKL_ne_top,
+      ``conditionalTranslate_coordinate_sq, ``ajn_smoothed_shifted_layer] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
