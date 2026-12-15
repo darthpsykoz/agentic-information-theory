@@ -1,0 +1,564 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Synchronization Loss in the Binary Deletion Channel with High Substitution Noise},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Deletion channel, synchronization, substitution errors, Gaussian bridge}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\law}{\mathcal L}
+\newcommand{\A}{\mathcal A}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Ham}{d_{\mathrm H}}
+\newcommand{\loss}{\mathcal H}
+\title{Synchronization Loss in the Binary Deletion Channel with High Substitution Noise}
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by an independent AI referee. Formal verification in Lean~4 is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/deletion-substitution-loss.html}.
+Source: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+\markboth{Synchronization Loss with High Substitution Noise}{Synchronization Loss with High Substitution Noise}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+How much capacity is lost when a receiver knows the number of surviving bits but cannot locate the deletions? We study independent binary deletions of probability $d$ followed by independent substitutions of probability $p$ on the survivors. Write $\rho=1-2p$. As $\rho$ tends to zero with $d/\rho^3$ tending to infinity, the loss in nats per surviving bit relative to a receiver given the deletion pattern is asymptotic to $\kappa d^{1/5}\rho^{12/5}$. The same constant governs fixed deletion probabilities, arbitrarily small survival probabilities, and deletion probabilities tending to zero in this regime. We give a convergent variational formula with explicit approximation errors and show that $0.24<\kappa<0.811$. The formula balances the information that displaced sign changes reveal about a Gaussian bridge against the divergence of a Gaussian mixture whose shifts describe local correlations. For the converse, counts of positive signs in sliding windows detect displacement even for inputs with no bound on their number of changes. Random phases in repeated finite words realize the required correlations. In the high-deletion limit the fraction of the synchronized capacity retained tends to one, with relative deficit asymptotic to $2\kappa\rho^{2/5}$.
+\end{abstract}
+\begin{IEEEkeywords}
+Deletion channel, substitution errors, capacity, synchronization, Gaussian bridge.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{fter} a bit is deleted, every later bit moves one place to the left. If the survivors are also flipped with probability close to one half, there is little information in any one of them. Does the uncertainty in their positions consume a substantial fraction of that information? A long run of equal bits makes a displacement harmless in its interior, but repetition also makes the output predictable. We quantify the best possible balance between these effects over all binary input laws.
+
+Let $d$ be the deletion probability, $q=1-d$, and $p$ the crossover probability \emph{conditional on survival}. Write $C(d,p)$ for capacity in bits per input bit and put
+\[
+ F_q(p)=C(1-q,p)/q,\qquad c=1-h_2(p),\qquad \rho=1-2p,
+\]
+where $h_2$ is binary entropy in bits. A receiver given all survivor positions can attain $c$ bits per survivor. Rahmati and Duman~\cite[Sec.~III-C, (13)]{RD} showed that $F_q(p)$ is nondecreasing in $q$. This gives the limit $L(p)=\lim_{q\downarrow0}F_q(p)$, but leaves open its size relative to $c$ when $c$ is small.
+
+\begin{table}[t]
+\caption{Capacity per survivor in bits. Here $p\star a=p+a-2pa$.}\label{tab:prior}
+\centering\small
+\begin{tabular}{@{}p{.31\linewidth}p{.64\linewidth}@{}}
+\toprule
+Setting & Bound or asymptotic formula\\
+\midrule
+Fragmentation~\cite{RD}, $0<r<q$ & $F_r(p)\le F_q(p)\le c$\\
+Composition~\cite{AD}, all $q$ & $F_q(p)\ge h_2(p\star0.1177)-h_2(p)-0.4043$ (preprint)\\
+This work, $\rho\downarrow0$, $d/\rho^3\to\infty$ & $F_q(p)=c-(\kappa+o(1))d^{1/5}\rho^{12/5}/\ln 2$\\
+This work, $q\downarrow0$ first & $L(p)/c=1-(2\kappa+o(1))\rho^{2/5}$ as $\rho\downarrow0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:prior} compares the result to bounds that include arbitrarily high deletion. The all-$d$ bound reported by Aghajan and Duman~\cite[Cor.~8, (13)]{AD} tends to $-0.4043$ after normalization as $p\uparrow1/2$, so the trivial lower bound zero eventually dominates that expression. Their other bound in (14) uses parameters specific to selected deletion rates. These comparisons play no role in our proof. In a related model, Huang, Niesen, and Gupta~\cite{HNG} obtained capacity per unit energy $\mu/(2\sigma^2\ln2)$ for Gaussian noise of variance $\sigma^2$ and finite-variance duplication count of mean $\mu$. Their discrete achievability result for capacity per unit cost uses a zero-cost symbol. Here every input position costs one, and our goal includes the first nonvanishing correction to the synchronized rate.
+
+At very small $d$ even fair independent input gives $c-F_q(p)\le h_2(d)/q$. Indeed the gain from revealing the mask is bounded by its entropy, and this input achieves $c$ per survivor with the mask. This already gives leading equivalence when $h_2(d)=o(\rho^2)$. Yet the ratio of this loss bound to $d^{1/5}\rho^{12/5}$ diverges when $d\to0$ and $d/\rho^3\to\infty$, since $d/(d^{1/5}\rho^{12/5})=(d/\rho^3)^{4/5}$. To determine the correction one must account for how little of the mask can be inferred from a very noisy word.
+
+\subsection{Why the correction has a fractional exponent}
+Measure durations in expected survivors. Suppose signs persist over duration $m$ within a longer block of duration $M$. There are order $Mm$ correlated pairs. Each output pair correlation is attenuated by $\rho^2$, suggesting a divergence of order $\rho^4 Mm$. The typical displacement $\sqrt{dM}$ affects order $(M/m)\sqrt{dM}$ positions around sign changes. Each displaced sign costs order $\rho^2$ in distinguishing two alignments. Making both costs order one gives
+\[
+ \rho^4 M m=1,\qquad \rho^2(M/m)\sqrt{dM}=1,\qquad
+ 1/M=d^{1/5}\rho^{12/5}.
+\]
+This calculation motivates the scales. A proof must handle arbitrarily rapid changes and the possibility that the encoder mixes patterns to hide output correlations.
+
+Section~\ref{sec:model} describes two exact loss terms. Section~\ref{sec:main} gives their limiting optimization. After the comparisons in Section~\ref{sec:tools}, Section~\ref{sec:ach} constructs inputs realizing both costs. Section~\ref{sec:conv} recovers both from an unrestricted input law. Section~\ref{sec:bounds} bounds the coefficient by averaging shifted partitions and observing low frequencies of the displacement.
+
+\section{Channel and Loss Decomposition}\label{sec:model}
+The input is a word of signs. Each site survives independently with probability $q$, and independent flips of probability $p$ act on the survivors in order. All channel randomness is independent of the input. Throughout, $0<d<1$ and $0<p<1/2$. We use nats for $I,H,D$ and natural logarithms unless indicated. Thus for $A_n(q)=\max I(X^n;Y)$, suppressing $p$,
+\[
+ C(1-q,p)\ln 2=\lim_{n\to\infty}A_n(q)/n.
+\]
+We use this information definition of capacity. The maximum exists by finite-alphabet continuity and compactness. Revealing the output split between two input blocks gives a product channel, so entropy subadditivity gives $A_{n+j}\le A_n+A_j$. The limit equals the infimum by division into equal blocks and a bounded remainder.
+
+For completeness, thinning first with probability of retention $r/q$ and revealing the preliminary mask gives $A_n(r)\le \E A_J(q)$, $J\sim{\rm Bin}(n,r/q)$, $A_0=0$. Since $J/n\to r/q$ in probability and $A_j(q)\le j\ln2$, division by $n$ proves the ordering in Table~\ref{tab:prior}. Revealing the final mask gives the upper bound $c$, with equality in that revealed channel for independent fair signs.
+
+\subsection{An exact sampling representation}
+Take $n$ sites of duration $q$ and let $F=nq$. Draw a uniform point independently in each site and independently retain it with probability $q$. Write $D_*$ for all points and masks, $K$ for the number retained, and $W$ for the word obtained by reading an independent random sign function $X$ on $[0,F)$ at the retained points. We use step functions with finitely many jumps and the usual Borel parameters for lengths and signs. The noisy word is $Y$. A function constant on each site realizes any ordinary input law. Conversely, reading all points before deletion gives a randomized binary encoder, so $I(X;Y)\le A_n(q)$ by data processing. No knowledge of survival is required at the encoder.
+
+Write $U_k$ for uniform signs of length $k$, including the empty word, and $c_e=c\ln2$. The loss for this prior satisfies
+\begin{align}
+ G&=Fc_e-I(X;Y)\notag\\
+ &=\underbrace{\E_K D(P_{Y\mid K}\Vert U_K)}_{\text{output cost}}
+ +\underbrace{I(D_*;Y\mid X,K)}_{\text{alignment cost}} .\label{eq:split}
+\end{align}
+Indeed $K$ is visible and independent of $X$, and $H(Y\mid D_*,X)=F h_2(p)\ln 2$. Inserting this entropy in $I(X;Y\mid K)$ proves the identity. On any partition at site boundaries the loss is at least the sum of the marginal losses, by the same split argument as for $A_n$.
+
+\section{The Common Coefficient}\label{sec:main}
+Fix an integer $T\ge2$. The grids below are deliberately fine to make discretization errors explicit. Put
+\[
+ B=T^2,\quad s=T^{-24},\quad J=B/s,\quad \delta=T^{-56},\quad b=T/\delta.
+\]
+Divide $[0,T)$ into cells $[u_i,u_i+\delta)$, $u_i=i\delta$, $0\le i<b$. A profile $P=(P_i)_i$ consists of one law of $J$ signs $(A_0,\ldots,A_{J-1})$ in each cell. The prefix and suffix of length $J-1$ must have the same law. In particular correlations within the word depend only on separation, by repeated restriction of this equality. Define
+\[
+ r_{ij}=\E_{P_i} A_0 A_j,\qquad \lambda_i=(1-r_{i1})/(2s).
+\]
+For $u$ in cell $i$, let $R_P(u,v)$ be linear between the lag knots
+\[
+ R_P(u,js)=(1-j/J)r_{ij}\quad(0\le j<J),\qquad R_P(u,B)=0.
+\]
+The taper $1-j/J$ will be the probability of remaining in one word.
+
+For a profile drawn from a law $\nu$, define
+\[
+ \D(\nu)=D(\law(N+R_P)\Vert\law(N)),
+\]
+with independent standard Gaussian noise in the finite span of these functions in $L^2([0,T]\times[0,B])$. Let $Z$ be a centered Gaussian vector with covariance $\min(u_i,u_j)-u_i u_j/T$, the grid values of a Brownian bridge. Write $g_z=\mathbf1_{[0,z)}$ for $z\ge0$ and $g_z=-\mathbf1_{[z,0)}$ otherwise. Set
+\begin{align}
+ S_P(Z)&=(2\sqrt{\delta\lambda_i}\,g_{Z_i})_i,\qquad
+ \A(P)=I(Z;N'+S_P(Z)),\notag\\
+ V_T&=\frac1T\inf_\nu\big\{\D(\nu)+\E_\nu\A(P)\big\}.\label{eq:V}
+\end{align}
+Here $N'$ denotes independent standard Gaussian coordinates in the union of fixed orthonormal bases of the summands of $\bigoplus_i L^2(\R)$, independent of $Z$. We observe a countable sequence, with information the increasing limit over finite projections. This agrees with ordinary mutual information by approximation of relative entropy on increasing coordinate fields. The key metric is
+\begin{equation}
+ \|S_P(z)-S_P(z')\|^2=4\sum_i\delta\lambda_i|z_i-z'_i|.\label{eq:metric}
+\end{equation}
+In \eqref{eq:V} the divergence is taken after mixing, while alignment information is averaged after conditioning on the profile.
+
+\begin{theorem}\label{th:joint}
+Along every sequence $\rho\downarrow0$ with $d/\rho^3\to\infty$,
+\begin{equation}
+ \loss:=\frac{(c-F_q(p))\ln2}{d^{1/5}\rho^{12/5}}\ \longrightarrow\ \kappa .
+ \label{eq:target}
+\end{equation}
+The constant is independent of the sequence and satisfies, for every integer $T\ge2$,
+\begin{align}
+ V_T-10^6/T^2&\le \kappa\le V_T+(40+30\ln T)/T,\label{eq:budget}\\
+ 0.24<\frac{2526575}{10513552}&\le\kappa\le\frac13+\frac{3}{2\pi}<0.811.\label{eq:bounds}
+\end{align}
+\end{theorem}
+
+\begin{corollary}\label{cor:L}
+As $p\uparrow1/2$,
+\[
+ (c-L(p))\ln 2=(\kappa+o(1))\rho^{12/5},\qquad
+ L(p)/c=1-(2\kappa+o(1))\rho^{2/5}.
+\]
+For every interior crossover $0<L(p)<c$. The ratio is neither constant nor strictly decreasing.
+\end{corollary}
+\begin{IEEEproof}
+For each $\rho$ take $0<q<\rho$ small enough that $0\le F_q(p)-L(p)\le\rho^3$. Apply Theorem~\ref{th:joint} on this diagonal and use $c_e=\rho^2/2+O(\rho^4)$. Adding independent flips shows that $L$ is nonincreasing in $p$, so positivity near $1/2$ implies positivity throughout.
+
+For strict loss, use two sites with $q=1/2$. Let $v$ be the probability of unequal signs and $a(z)=1-h_2((1-z)/2)$. Given one survivor the information in bits is at most $(1-v)c$, since unequal inputs give a fair output. Given two, the product of the outputs has mean $\rho^2(1-2v)$. Coding the first sign and the product bounds the information by $2c-a(\rho^2(1-2v))$. The two events have probabilities $1/2$ and $1/4$, and the expected length is one. By subadditivity and thinning,
+\[
+ c-L(p)\ge vc/2+a(\rho^2(1-2v))/4
+\]
+for an optimal prior. Splitting at $v=1/4$ gives at least $\min\{c/8,a(\rho^2/2)/4\}>0$. The limit of the ratio now rules out both stated behaviors.
+\end{IEEEproof}
+\section{Comparing the Two Experiments}\label{sec:tools}
+Fix any sequence from Theorem~\ref{th:joint}. Until we send $T$ to infinity, all limits are along this sequence at fixed grids. Put
+\begin{equation}
+ t=(d\rho^2)^{1/5},\quad M=1/(t\rho^2),\quad
+ m=t/\rho^2,\quad w=\sqrt{dM}=t^2/\rho^2.\label{eq:scales}
+\end{equation}
+Thus $w=(d/\rho^3)^{2/5}\to\infty$, $w/m=t$, $m/M=t^2$ and $\rho^2w=m/M$. Take $n=\lceil TM/q\rceil$, $F=nq$, $\bar M=F/T=M+O(1)$. The physical cell for $i$ begins at $y_i=u_i\bar M$ and has duration $\delta\bar M$. We will use both consequences of the capacity definition,
+\begin{equation}
+ \min G\le (F/M)\loss,\qquad
+ (F/M)\loss\le\liminf_{N_0\to\infty}G_{N_0}/N_0 ,
+ \label{eq:block}
+\end{equation}
+where the minimum is over ordinary $n$-site priors and $G_{N_0}$ is the loss of any encoder on $N_0$ such blocks with a single concatenated output. These follow from $A_n/n\ge C\ln2$ and convergence at lengths $N_0n$, respectively.
+
+\subsection{Count fluctuations}
+Let $C_*(y)$ count retained points before $y$ and set
+\[
+ Z_*(y)=(C_*(y)-Ky/F)/w.
+\]
+Mean counting measure is length. On an interval of length $a$ the count variance is at most $da+2$, by summing independent Bernoulli variances and allowing two partial sites. For a fixed site-constant input the same estimate holds for the count restricted to positive signs and for the signed sum. Also $\sup_y|C_*(y)-y|=O_{\Pr}(w)$ by the martingale maximal inequality at site ends and a bounded interpolation error. For $y$ in cell $i$,
+\begin{equation}
+ \E|Z_*(y)-Z_*(y_i)|\le\sqrt\delta+o(1).\label{eq:local}
+\end{equation}
+For a segment of $\theta n$ complete sites the variance after subtracting $\theta K$ is $nqd\theta(1-\theta)$. Rounding both endpoints changes the centered increment by at most four. This proves \eqref{eq:local} uniformly, and also gives bounded second moments for $Z_*(y)$.
+
+\begin{lemma}\label{lem:bridge}
+Conditional on $K=k$ with $k/F\to1$ and $(n-k)/(nd)\to1$, the vector $(Z_*(y_i))_i$ converges in law and first absolute moments to $Z$. It can be coupled to a bridge vector of law independent of $K$ so that
+$\E\max_i|Z_*(y_i)-Z_i|=o(1)$, averaged over $K$.
+\end{lemma}
+\begin{IEEEproof}
+Round cell ends to site ends. With $n_j$ sites in cell $j$, the counts $h_j$ conditional on $k$ have mass $\prod_j\binom{n_j}{h_j}/\binom nk$ on $\sum h_j=k$. Put $v=k/n$, $r^2=nv(1-v)\sim Tw^2$, $a_j=\delta/T$, and $z_j=(h_j-n_jv)/r$. On bounded sets of $z$, Stirling's formula gives uniformly
+\[
+ r^{b-1}\Pr(h\mid k)=
+ \frac{\exp(-\frac12\sum_j z_j^2/a_j)}
+ {(2\pi)^{(b-1)/2}\sqrt{\prod_j a_j}}+o(1).
+\]
+Indeed $n_j/n\to a_j$ and both $n_jv,n_j(1-v)\to\infty$. In the expansion of the binomial log masses the linear terms sum to zero and the cubic remainders are $O_b(r^3(k^{-2}+(n-k)^{-2}))=o(1)$. Eliminating the last coordinate, the displayed density is that of the first $b-1$ coordinates of a Gaussian with covariance $\operatorname{diag}(a)-aa^\top$. Riemann sums give the limit, with tightness and uniform integrability of norms from
+$\Var(h_j\mid k)=r^2(n_j/n)(1-n_j/n)n/(n-1)$, obtained by sampling without replacement. Cumulative sums multiplied by $r/w\to\sqrt T$ give the required covariance.
+
+Couple the two laws by matching masses on a finite partition of a large cube into small cubes with Gaussian-null boundaries, matching the remaining mass arbitrarily. The moment bounds make the expected distance outside large cubes small. Thus the infimum mean distance tends to zero along every such deterministic count sequence. Both count ratios converge in probability by binomial variance. On sets where both errors are below a sufficiently slowly vanishing tolerance the coupling estimate is uniform by the sequence criterion. Off these sets use independent draws and the unconditional second moment bounds. Choosing couplings separately for each count gives the assertion.
+\end{IEEEproof}
+
+\subsection{Gaussian information and distances}
+For square-integrable signals $f(Q)$ in a separable Hilbert space write $\mathcal I(f)=I(Q;f(Q)+N)$ with standard Gaussian noise coordinates as above. This is at most $\E\|f\|^2/2$ by comparison with pure noise on finite projections. Write $d_f(a,b)=\|f(a)-f(b)\|^2$.
+
+\begin{lemma}\label{lem:compare}
+If $d_f(a,b)\le d_h(a,b)+u+e(a)+e(b)$ on the index space, with $u,e\ge0$, then
+\[
+ \mathcal I(f)\le\mathcal I(h)+u/4+\E e(Q)/2.
+\]
+In the alignment term of \eqref{eq:split} one may replace the noisy signs by $\rho W$ plus independent standard Gaussian noise at cost $O(F\rho^4)=o(1)$ per block. This also holds after conditioning on side information determined by input and sampling, with the cost averaged over the conditioning data.
+\end{lemma}
+\begin{IEEEproof}
+We give the finite-input form of the Gaussian information derivative of Guo, Shamai, and Verd\'u~\cite{GSV}. For $Y=aX+N$, $a>0$, let $p_a$ be the density and $\hat x(y)=\E[X\mid Y=y]$. Then $\partial_a p_a=-\operatorname{div}(p_a\hat x)$ and $\nabla\ln p_a=-y+a\hat x$. Differentiating the output differential entropy and integrating by parts gives
+$\E\langle\hat x,Y-a\hat x\rangle=a\E\|X-\hat x\|^2$.
+For finite input these steps follow from Gaussian tails and at most quadratic growth of $\ln p_a$ on bounded amplitude ranges. The derivative with respect to $a^2$ is half the mean squared error.
+
+For finite $Q$ and finite-dimensional signals, interpolate by observing $\sqrt v f(Q)$ and $\sqrt{1-v}h(Q)$ in independent Gaussian noises. Conditioning on the other observation for each partial derivative gives the derivative of total information as
+$\E(d_f(Q_1,Q_2)-d_h(Q_1,Q_2))/4$, where $Q_1,Q_2$ are independent posterior draws given both observations. Each draw has the original marginal. Integrate over $0<v<1$, using continuity at the ends, to obtain the inequality. For finite $Q$ with countably many coordinates, first truncate both signals. The squared distances converge uniformly on the finite set of pairs, so an added $o(1)$ in $u$ suffices for these truncations. Increasing the projections gives the same inequality.
+
+For a general index, draw a list of $l$ independent copies and choose a uniform label. The expected information for the list prior is bounded above by $\mathcal I(f)$, since adjoining the list to the label as input gives exactly $\mathcal I(f)$. As $l\to\infty$ the expected list information tends to $\mathcal I(f)$. Indeed the empirical signal law converges weakly almost surely on every finite projection, and Gaussian convolution gives weak convergence of the input-output pairs. Lower semicontinuity of relative entropy, Fatou's lemma and increasing projections give the reverse limit inequality. Here and below lower semicontinuity follows from the variational supremum of $\int g\,dP-\ln\int e^g\,dQ$ over bounded continuous $g$ for $D(P\Vert Q)$. Sampling joint lists for $f,h$ proves the comparison. In particular finite-list information varies continuously with its squared distances.
+
+For the channel replacement condition on the side information, length, input and all other observations, which can be a mixture of Gaussian and binary coordinates. The remaining sign has some mean $a$. Binary entropy expansion gives information $\rho^2(1-a^2)/2+O(\rho^4)$ uniformly in $a$. For the Gaussian observation $Y=\sqrt\gamma W_j+N$, the posterior mean is $\tanh(\operatorname{arctanh}a+\sqrt\gamma Y)$ when $|a|<1$. Its mean square change from $a$ is at most $\gamma(1+\gamma)$ by the Lipschitz bound, also valid for constant signs. The derivative formula integrated up to $\rho^2$ gives the same expansion. The conditional chain rule now allows replacement one coordinate at a time. The mean count per block is $F$ and $F\rho^4=O_T(1/m)$.
+\end{IEEEproof}
+
+For coupled shifts $U,V$ in a finite-dimensional ball of radius $R$, the two output divergences from standard noise differ by at most $R\E\|U-V\|$. In fact the log density ratio to noise for either mixture is $R$-Lipschitz by the Gaussian density formula. Test this ratio under the other mixture using nonnegativity of relative entropy and couple with common noise. Hence $\D$ is continuous in the weak topology of profile laws, since the profile space is a compact polytope and the shifts are continuous and bounded. By \eqref{eq:metric} and Lemma~\ref{lem:compare}, $\A$ changes by at most $2\sum_i\delta|\Delta\lambda_i|\E|Z_i|$ when intensities change. The probability laws on the compact profile space form a weakly compact set, so the infimum in \eqref{eq:V} is attained. Finite priors suffice to approximate its value. Indeed mapping each profile $P$ to a nearest point $P'$ of a finite net with a fixed rule for ties changes the objective before division by $T$ by at most
+\[
+ \sqrt{TB}\,\E\|R_P-R_{P'}\|+
+ 2\sqrt T\,\E\sum_i\delta|\lambda_i(P)-\lambda_i(P')|.
+\]
+Both errors vanish with the mesh by uniform continuity at fixed $T$. Rounding and clipping the bridge to $\hat Z$ costs at most $2\sum_i\delta\lambda_i\E|Z_i-\hat Z_i|$ by the same comparison. This gives finite Gaussian experiments to arbitrary accuracy for fixed $T$, albeit with very large dimensions.
+
+\subsection{Detecting correlations}
+For a bounded test $b_0$ polynomial on each of finitely many rectangles in time and lag, extended by zero outside $[0,T)\times[0,B)$, form
+\begin{align}
+ Q_{b_0}&=\rho^2\sum_{1\le j<k\le K} b_0(j/\bar M,(k-j)/m)Y_jY_k,\label{eq:test}\\
+ \mu_{b_0}&=\rho^4\sum_{1\le j<k\le K} b_0(j/\bar M,(k-j)/m)W_jW_k.\label{eq:shift}
+\end{align}
+\begin{lemma}\label{lem:tests}
+For any fixed finite family of tests, conditionally on $W$ with $K/F\to1$, the centered statistics $Q_{b_0}-\mu_{b_0}$ converge jointly to centered Gaussian noise with covariances $\langle b_0,b_1\rangle_{L^2}$. The convergence is uniform in the signs. For independent fair output signs the same assertion holds with zero shifts.
+\end{lemma}
+\begin{IEEEproof}
+Take a linear combination as a single test. Subtract the means $\rho W_j$ from the observations. The resulting linear part of the statistic has variance $O(\rho^6 Mm^2)=O(t)$ by the row sums. In the quadratic part replace each independent centered coordinate by a Gaussian of the same variance. The multiplier of that coordinate is an independent linear combination with $O(m)$ terms of size $O(\rho^2)$ and fourth moment $O((m\rho^4)^2)$, by expanding into pairs and fourth powers. In the characteristic function expansion through order two the terms agree and the sum of third-order errors is $O(M(m\rho^4)^{3/2})=o(1)$ at fixed frequency. The resulting Gaussian form has trace zero, operator norm $O(\rho^2m)=o(1)$ by absolute row sums, and variance tending to $\|b_0\|_2^2$ by Riemann summation of the squared pair coefficients, since $\rho^4 Mm=1$ and $m/M\to0$. Diagonalization gives a sum of independent centered squares with vanishing largest coefficient, so the fourth-moment Lyapunov condition holds for positive limiting variance. Zero variance follows directly. Fair signs use the same proof with zero means. All estimates are independent of the conditioned signs, so the limiting noise is independent of any jointly converging shifts and input data fixed before applying the flips.
+\end{IEEEproof}
+\section{Achieving the Two Costs Together}\label{sec:ach}
+Fix a finite prior $\nu$. In each of $N_0$ independent blocks draw a profile. In physical cell $i$ use the following process in units of $m$. Tile the line with independent words of law $P_i$, each sign occupying length $s$. Multiply each word by an independent fair sign and give the tiling a uniform random phase in $[0,B)$. The process is stationary. At lag $js$ the points stay within a word with probability $1-j/J$ for $0\le j<J$, giving correlation $(1-j/J)r_{ij}$. Different words have zero correlation by their orientations. At an intermediate lag, the uniform position within a sign interpolates the two neighboring knots linearly. This realizes $R_P$ exactly, with zero correlation beyond $B$. The mean number of changes per unit length is
+\[
+ (1-1/J)\lambda_i+1/(2B)
+\]
+by counting internal and interword boundaries.
+
+Fix $D_0>B$. Restart with independent words and phase on successive chunks of duration $D_0m$, truncating at cell ends. Use the sampling representation to encode the resulting function. Conditional on the profile the chunks are independent. For the number $n_i$ of jumps in a cell, assigning jumps at cuts to the right, we have
+\begin{equation}
+ (m/M)n_i\le \delta(\lambda_i+1/(2B)+1/D_0)+o_{L^1}(1),
+ \label{eq:jumps}
+\end{equation}
+meaning that the positive excess tends to zero in mean. Indeed internal jump counts are independent and bounded by $2+D_0/s$ per chunk, so their scaled variance is $O(m/M)$. There is at most one additional jump per cut, including at a block boundary. The scaled total is bounded for the fixed parameters.
+
+\subsection{Output cost and the benefit of mixing}
+For the full output cost reveal individual block lengths under both the actual distribution and the reference law, taking the same length distribution and conditionally fair reference signs. The chain rule bounds the cost by the sum of single-block costs. In one block,
+\begin{equation}
+ \E_K D(P_{Y\mid K}\Vert U_K)=
+ \E_{P,K}D(P_{Y\mid P,K}\Vert U_K)-I(P;Y,K).
+ \label{eq:sub}
+\end{equation}
+In the positive term alone, condition further on $D_*$ by convexity. Given the sampling and profile, the chunks now contribute additively. For a chunk with $k$ points and conditional sign correlations $a_{jl}$, its divergence is
+\begin{equation}
+ \tfrac12\rho^4\sum_{j<l}a_{jl}^2+O((k\rho^2)^3),\qquad k\rho^2\le1,
+ \label{eq:walsh}
+\end{equation}
+by sign symmetry and the density expansion in Appendix~\ref{app:exp}. Averaging over the sampling, the count is a sum of independent indicators of total mean at most $D_0m$. Its generating function is bounded by $\exp(D_0m(e^z-1))$ at argument $z>0$ for the exponential moment. Thus $k>2D_0m$ costs $O(m e^{-c_0m})$ per chunk for some $c_0>0$, using divergence at most $k\ln2$ and exponential tilting at $z=\ln2$. This remains negligible after summing since $M/m=t^{-2}\le m^2$ eventually by $tm=w\to\infty$. The other remainders sum to $O((M/m)(m\rho^2)^3)=O(t)$.
+
+For points in distinct sites, the pair intensity is the product of length measures. Within one site there are no pairs. Integrating the leading term in \eqref{eq:walsh}, dropping the distinct-site and chunk-end restrictions on the nonnegative square, and writing the later position as the first plus $vm$ gives
+\begin{equation}
+ \E_{P,K}D(P_{Y\mid P,K}\Vert U_K)\le
+ \tfrac12\rho^4\bar M m\,\E\|R_P\|^2+o(1).
+ \label{eq:energy}
+\end{equation}
+
+To retain the subtraction in \eqref{eq:sub}, apply \eqref{eq:test} to an orthonormal basis of the span of the $R_P$ and let $\Pi$ denote projection onto it. Given the profile, the shifts in \eqref{eq:shift} converge in probability to the coordinates of
+\[
+ \Pi[(1-v/D_0)R_P(u,v)].
+\]
+Here are the details of this step. First replace ranks in the test arguments by the actual physical positions of the points. With arbitrarily high probability every displacement is at most $Aw$ for a sufficiently large fixed $A$, by the count estimate. Among $O(Mm)$ eligible rank pairs in the enlarged lag range, only $o(Mm)$ are within $O(Aw+1)$ ranks of a time or lag cut, since $w/m\to0$. On all other pairs the test change is uniformly $o(1)$. Hence the scaled change tends to zero in probability.
+
+Conditional on the function $X=x$, the physical sum has mean
+\[
+ \rho^4\int_{0\le y<z<F} b_0(y/\bar M,(z-y)/m)x(y)x(z)\,dy\,dz
+\]
+up to $O(\rho^4 Fq)=o(1)$ from same-site pairs. Its conditional variance is $O(\rho^8 M(m+m^2))=o(1)$. Indeed disjoint site sets cancel in the covariance. Products with two or three distinct sites have absolute expectations bounded by a constant times $q^2$ or $q^3$ before scaling, and each of $n$ sites has $O(m/q)$ neighbors in range. Changing one chunk changes the integral including its prefactor by $O(\rho^4m^2)=O(m/M)$. Revealing independent chunks successively and summing squared martingale increment bounds gives conditional variance $O(m/M)$ given the profile. In the mean only pairs in the same chunk contribute. At lag $vm$ the permitted starts occupy fraction $1-v/D_0$ in each full chunk. The test varies by $o(1)$ across a chunk away from finitely many time cuts, and partial chunks have negligible total relative length. Integrating in $v$ proves the stated convergence.
+
+Lemma~\ref{lem:tests}, data processing and lower semicontinuity now lower bound the limit inferior of $I(P;Y,K)$ by information about $P$ in this projected Gaussian shift. As $D_0\to\infty$ it tends to $I(P;N+R_P)$ by Lemma~\ref{lem:compare}. Since
+\[
+ \tfrac12\E\|R_P\|^2-I(P;N+R_P)=\D(\nu)
+\]
+by the divergence chain rule, \eqref{eq:energy} gives an upper limit $\D(\nu)$ for the per-block output cost in these successive limits. Simply bounding the first term in \eqref{eq:sub} would generally overcharge a random profile.
+
+\subsection{Alignment without revealing individual lengths}
+Set $\eta=s/T$, $h=\lfloor\eta w\rfloor$, positive for small $\rho$. In the alignment information of the concatenation, reveal cumulative retained counts at block ends rounded down to multiples of $h$. The exact total is already given. If $R$ records the rounded counts and $K_{\rm tot}$ the total, the chain rule gives
+\[
+ I(D_*;Y\mid X,K_{\rm tot})
+ \le H(R)+I(D_*;Y\mid X,K_{\rm tot},R),
+\]
+where $D_*,X,Y$ now describe the entire concatenation. The entropy charge per block is at most
+\begin{equation}
+ E_T=\ln[2e(4+2\sqrt T/\eta)] .\label{eq:entropy}
+\end{equation}
+In fact the increments in rounding units, minus $\lfloor F/h\rfloor$, have mean absolute value at most $2+\sqrt{Fd}/h\le 2+2\sqrt T/\eta$ eventually. They determine the rounded counts, so the sum of their marginal entropies bounds $H(R)$ without independence. Encoding the sign and comparing the magnitude to a geometric law of the same mean $\mu$ costs at most $\ln2+\ln(e(1+\mu))$ nats by the entropy formula.
+
+Now condition on the functions, rounded counts and total. Profiles can also be included since sampling is independent of all encoder functions and profiles before conditioning on counts. Replace the channel in this conditional information using Lemma~\ref{lem:compare}. Couple each block's normalized count vector to a bridge as in Lemma~\ref{lem:bridge}, using independent couplings \emph{given all exact block counts}. Thus the auxiliary bridges have independent standard bridge laws even conditional on the rounded counts and total. The actual counts need not be conditionally independent. Augmenting the index by these bridges does not change its information in the real Gaussian experiment, whose signal depends only on the function and sampling.
+
+Compare two possible coupled draws with the same conditioning data, using tildes for the second. Every disagreement of their surviving signs crosses at least one jump of the common function. A jump whose cumulative ranks in the draws are $a,\tilde a$ can account for at most $|a-\tilde a|$ ranks. This argument includes zero counts, coincident ranks and jumps at block boundaries. At a jump in cell $i$ at block-local time $y$, the cumulative rank is the linear interpolation of the two endpoint counts plus $wZ_*(y)$. Both interpolated endpoints differ between draws by at most $h$. Consequently
+\[
+ |a-\tilde a|/w\le |Z_i-\widetilde Z_i|+\eta+e(y)+\tilde e(y),\qquad
+ e(y)=|Z_*(y)-Z_i|.
+\]
+Uniform locations almost surely avoid prescribed jumps. At each jump, given the functions and profiles but averaging the count data, $\E e(y)\le\sqrt\delta+o(1)$ uniformly by \eqref{eq:local} and Lemma~\ref{lem:bridge}.
+
+Multiply by $4\rho^2w=4m/M$ and sum over jumps to bound squared Gaussian signal distances. The reference distances are those in \eqref{eq:metric} summed over blocks with weights $(m/M)n_i$ replacing $\delta\lambda_i$. By Lemma~\ref{lem:compare} the excess information averaged per block is at most
+\[
+ (\eta+2\sqrt\delta+o(1))\E\sum_i(m/M)n_i .
+\]
+The term in $\eta$ uses the uniform pair error conditional on the functions. The other two errors depend separately on their own draws. For the reference experiment the blocks separate. Replacing weights by $\delta\lambda_i$ bounds its information per block from above by
+\[
+ \E_\nu\A(P)+2T\sqrt T(1/(2B)+1/D_0)+o(1)
+\]
+by \eqref{eq:jumps}, since any positive weight excess multiplies $4|Z_i-\widetilde Z_i|\le4(|Z_i|+|\widetilde Z_i|)$ and $\E|Z_i|\le\sqrt T$.
+
+All these per-block estimates are uniform in $N_0$. Take $N_0\to\infty$ in \eqref{eq:block}, then the channel limit, then $D_0\to\infty$. Using $\lambda_i\le1/s$ and taking the infimum over finite priors gives
+\begin{align}
+ \limsup\loss &\le V_T+E_T/T+(\eta+2\sqrt\delta)(1/s+1/(2B))+\sqrt T/B\notag\\
+ &\le V_T+(40+30\ln T)/T.\label{eq:upper}
+\end{align}
+Indeed the argument of the logarithm in \eqref{eq:entropy} is at most $36T^{26}$ and the last two error terms sum to at most $4/T$ by the grid choices.
+
+\section{Converse for Arbitrary Inputs}\label{sec:conv}
+The explicit trial profile in Section~\ref{sec:bounds} gives $\limsup_{T\to\infty}V_T<1$ independently of this converse. Thus \eqref{eq:upper} implies $\limsup\loss<1$. For each fixed $T$ choose a minimizing ordinary prior in \eqref{eq:block}. Its loss satisfies $G\le 2T$ eventually. We use the more generous bound $G\le100T$ below.
+
+\subsection{Small translations}
+For a circular function $x$ of duration $F$ let $d_x(h)$ be the fraction of disagreements with its translate by $h$. View $W$ as unit steps, clipped at $F$ or padded by minus signs.
+
+\begin{lemma}\label{lem:compact}
+For any site-constant input prior with $G\le100T$,
+\begin{align}
+ \E\|W-X\|_1/F&\to0,\label{eq:agree}\\
+ \limsup\E\sup_{|h|\le am}d_X(h)&\le10^6 a^{2/5}\qquad (0<a\le1/8).
+ \label{eq:mod}
+\end{align}
+\end{lemma}
+\begin{IEEEproof}
+Fix $a$, put $r=a^{2/5}$ and divide into pieces of $\lceil rM/q\rceil$ sites, leaving a possible last remainder. Use every interior full piece between two full neighbors as the middle of a triple. Coloring by the center modulo three gives three disjoint families, so the sum of triple losses is at most $3G$ by \eqref{eq:split} and superadditivity.
+
+For one triple condition on its input, middle sampling, and the number retained in each pair of corresponding exterior sites. These data determine its total length. The offset of the now fixed middle survivor word is a known integer plus a fair binomial of size $b'$ equal to the number of pairs with one survivor. The latter count has mean at least $2r w^2$ and exceeds $rw^2$ with probability tending to one by its binomial variance. The middle length exceeds $2rM$ with negligible probability and negligible expected excess divided by $M$ by the interval variance estimate.
+
+For every $1\le j\le H_0=\lfloor\sqrt r\, w/4\rfloor$, when $b'\ge rw^2$ two conditional samples can have offsets differing by $j$ with probability at least $1/2$. The overlap of the binomial mass with its translate is at least $1-j/\sqrt{b'+1}$ by unimodality and telescoping. The maximum mass bound $1/\sqrt{b'+1}$ follows by induction from even sizes $b'$ to $b'+2$ using the central mass ratio $(b'+1)/(b'+2)$, also the ratio to the next odd size. Match the overlap, couple the residual masses and sample the remaining data given the offsets.
+
+Call a middle bad if the maximum overlap disagreement count over these lags exceeds $\rho^{-2}$. Choose a maximizing lag \emph{before} coupling. On a match for a bad middle, the two conditional output product laws have affinity at most $(1-\rho^2)^{1/(2\rho^2)}\le e^{-1/2}$, by multiplying the affinities of differing rows. Their mean squared Hellinger distance, in the convention one minus affinity, is bounded by twice the residual conditional information. Indeed apply the triangle inequality via the mixture output, square, and use twice squared Hellinger distance at most divergence for each draw. Hence on such bad data with enough pairs the conditional information is at least $(1-e^{-1/2})/4$. Averaged over the revealed data this information is at most the triple alignment cost by the chain rule, since the data determine the length. There are boundedly many pieces at fixed $a,T$, so
+\[
+ \sum\Pr(\text{bad middle})\le12G/(1-e^{-1/2})+o(1).
+\]
+
+On good middles, chaining lags bounds the disagreement count at every integer lag up to $am+1$ by $(1+(am+1)/H_0)\rho^{-2}$. This uses the triangle inequality through an intermediate sign on the common overlap. Fractional shifts interpolate adjacent integer counts up to two end positions. Dividing by $F$ and summing gives limiting upper contribution at most $5a/r^{3/2}$, since there are at most $T/r+o(1)$ pieces and $\rho^{-2}/M=t$. Bad middles cost at most $2rM$ each apart from negligible tails. The omitted ends cost at most $3r/T+o(1)$ in expectation, and crossings and length adjustment cost $O_T(am/(rM)+w/M)=o(1)$. Negative shifts have the same circular disagreement. These estimates give
+$\limsup\E\sup_{|h|\le am}d_W(h)\le10^5 a^{2/5}$.
+
+Let $A$ denote forward averaging over $am$ on the circle. Uniformly over site-constant inputs,
+$\E\|AW-AX\|_1/F=o(1)$.
+Indeed the signed sample sum on any such nonwrapping interval has the correct mean and standard deviation at most $\sqrt{dam+2}$. Replacing its sample range by the corresponding rank range costs in expectation $O_T(w+1)$ by the two endpoint count discrepancies and fractional rounding. Divide by $am$ and discard a wrap strip of relative size $am/F$. Therefore $\limsup\E\|W-AX\|_1/F\le 2\cdot10^5a^{2/5}$. Since $X$ and $W$ are sign-valued,
+\[
+ \|X-A^*AX\|_1=F-\|AX\|_2^2\le2\|W-AX\|_1.
+\]
+Also $\|W-A^*AX\|_1\le\|W-A^*W\|_1+\|W-AX\|_1$, and backward averaging has the same shift bound. Let $a\downarrow0$ to obtain \eqref{eq:agree}. Translation invariance and the triangle inequality then transfer the modulus to $X$.
+\end{IEEEproof}
+\subsection{Sliding windows and alignment}
+For a given $x$ form a profile $P_t(x)$ by taking in each physical cell the law of $J$ signs read at spacing $\ell=sm$ from a uniform starting position, wrapping within that cell. Uniformity ensures prefix-suffix consistency. Work along a subsequence attaining the lower limit of $\loss$ and extract a further subsequence with profile laws tending weakly to $\nu$.
+
+Conditionally on $X,K$ draw two independent samplings with cumulative counts $C_j(y)$, words $W_j$, and centered counts $Z_{*j}(y)$, $j=1,2$. We will prove
+\begin{align}
+ 4\rho^2\Ham(W_1,W_2)
+ &\ge 4\sum_i\delta\lambda_i(P_t)
+ |Z_{*1}(y_i)-Z_{*2}(y_i)|-e_1-e_2-o_{L^1}(1),\notag\\
+ \E e_j&\le4T\sqrt\delta/s+o(1),\label{eq:dist}
+\end{align}
+where $\Ham$ is the Hamming distance of the full equal-length words and each $e_j$ uses only its own draw and the conditioning variables. The estimate measures displacement by counting signs entering and leaving a window. Direct substitution of $X$ for $W$ via \eqref{eq:agree} has insufficient precision on this scale.
+
+Write $f=(1+x)/2$ and $C_j^+(y)$ for the retained plus count before physical time $y$. Let $H_j(y)$ count plus signs up to rank $y$ with linear interpolation, extended constantly beyond $K$. Then
+\begin{equation}
+ H_j(y)=C_j^+(y)+(y-C_j(y))f(y)+E_j(y),\qquad
+ \E\int_0^F|E_j(y)|\,dy=o(Fw).
+ \label{eq:prefix}
+\end{equation}
+To see this, fix $A>1$ and exclude strips of width $4Aw$ at both ends. Require absolute count discrepancies at $y,y\pm4Aw$ to be at most $Aw$. The rank correction then uses only samples within $4Aw$ of $y$. Its error is bounded by one plus the number there of signs different from $x(y)$. By unit intensity and independence, the integrated expectation of this count is at most
+\[
+ 8Aw F\,\E\sup_{|h|\le4Aw}d_X(h)=o(Fw)
+\]
+by \eqref{eq:mod}, first comparing to any fixed $am$ and then decreasing $a$. On the failed event of probability $O_T(A^{-2})$, use $|E_j(y)|\le |C_j(y)-y|+1$ and Cauchy--Schwarz to get integrated expectation $O_T(Fw/A)$. The same moment bound makes the omitted strips negligible for fixed $A$. Sending $A$ to infinity proves \eqref{eq:prefix}.
+
+Take increments over $[y,y+\ell]$. The fluctuations of the plus and total counts there have mean absolute value at most $\sqrt{d\ell+2}=o(w)$ because $\ell/M=st^2$. This estimate retains the factor $d$ even for very small deletion probabilities. Thus each increment equals
+\[
+ \int_y^{y+\ell} f(v)\,dv+(y-C_j(y))(f(y+\ell)-f(y))
+\]
+up to integrated mean absolute error $o(Fw)$. After subtraction, the integral of the absolute increment difference over $[0,F-\ell]$ is at most $\ell\Ham(W_1,W_2)$, since each differing rank is covered for length at most $\ell$. It also equals
+\[
+ \int_0^{F-\ell}|C_1(y)-C_2(y)|\,|f(y+\ell)-f(y)|\,dy+o_{L^1}(Fw).
+\]
+The common centering $Ky/F$ cancels. Replace the centered counts divided by $w$ by cell-left values using \eqref{eq:local}. After multiplication by $4\rho^2/\ell$, this costs, per draw,
+\[
+ e_j=\frac4{sM}\sum_i\int_{y_i}^{y_i+\delta\bar M}|Z_{*j}(y)-Z_{*j}(y_i)|\,dy,
+\]
+since $\rho^2w/\ell=1/(sM)$. Wrapping within cells and restoring the final strip changes the result by $o_{L^1}(1)$ by bounded second moments and $\ell/(\delta\bar M)\to0$. The wrapped average of $|f(y+\ell)-f(y)|$ is $s\lambda_i(P_t)$. Using $\bar M/M\to1$ proves \eqref{eq:dist}.
+
+Apply Lemma~\ref{lem:compare} after Gaussian replacement to a list of $l$ independent conditional samplings given $X,K$. Its expected list information is a lower bound on the original Gaussian information. For fixed $l$, the maximum of the absolute vanishing remainders in \eqref{eq:dist} still vanishes in mean. The separate $e_j$ terms cost half their average over the list, independently of list size. By Lemma~\ref{lem:bridge}, the centered vectors converge jointly to independent bridge vectors, independent of the limiting profile. Indeed one may couple independently at fixed $K$, and $K$ is independent of $X$. In particular the list of limiting signals is $S_P(Z^{(1)}),\ldots,S_P(Z^{(l)})$ with \emph{one common} $P\sim\nu$ and independent copies of $Z$. The reference list information is continuous in the distances and bounded by $\ln l$. Pass first to the channel limit and then to $l\to\infty$ using the expected list argument of Lemma~\ref{lem:compare} and Fatou's lemma. This gives
+\begin{equation}
+ \liminf I(D_*;Y\mid X,K)\ge \E_\nu\A(P)-2T\sqrt\delta/s.
+ \label{eq:aconv}
+\end{equation}
+
+\subsection{The output cost of an unrestricted prior}
+Use as tests in \eqref{eq:test} normalized indicators of the cells crossed with lag bins $[js,(j+1)s)$. Let $S_t$ be the corresponding step function of bin averages of
+\[
+ v\longmapsto\frac{1}{\delta\bar M}\int_{y_i}^{y_i+\delta\bar M}
+ x(y)x(y+vm)\,dy
+\]
+with within-cell wrapping. The shifts \eqref{eq:shift} equal the coordinates of $S_t$ up to $o_{L^1}(1)$. First integrate the unit-step survivor signs, changing time and lag arguments by at most $1/\bar M,2/m$, respectively. The boundary strips of the fixed test rectangles give vanishing relative pair counts, as does the omitted diagonal. Padding or clipping costs $O(\rho^4 m\,\E|K-F|)=o(1)$ by bounded row sums. In the integral use \eqref{eq:agree} to substitute $X$ with error $O(\rho^4m\,\E\|W-X\|_1)=o(1)$. Wrapping affects a fraction at most $Bm/(\delta\bar M)$ of starts and $\rho^4m\bar M\to1$. This procedure avoids evaluating $X$ at isolated integer ranks.
+
+Extract a further joint weak limit $(P,S)$ of $(P_t,S_t)$ in their compact finite-dimensional ranges. Apply data processing to the actual and reference outputs with the same length distribution. Lemma~\ref{lem:tests} and lower semicontinuity give a lower bound on the limiting output cost by the divergence of $N+S$ from $N$ in the step space. The linear map $H$ multiplying by $1-v/B$ is a contraction into the common span of the resulting piecewise linear functions and the continuous-in-lag interpolants $R_P$. It may produce jumps at bin boundaries. Applying $H$ and adding independent Gaussian noise of covariance $I-HH^*$ preserves the reference noise and can only lower divergence.
+
+At either endpoint of a lag bin the untapered correlation differs from its bin average by at most twice the within-cell disagreement averaged over displacements of size at most $sm$. Indeed translate the argument of the second sign in the product under the integral. Summing with cell weights replaces within-cell shifts by circular shifts at a vanishing cost from cell ends, bounded by $2sm/(\delta\bar M)$ in normalized mean. For clarity, if $r_i(v)$ denotes the wrapped correlation and $\bar r_{ij}$ its average on bin $j$, then at either endpoint $v_*$ of that bin,
+\[
+ \frac1b\sum_i|\bar r_{ij}-r_i(v_*)|
+ \le 2\sup_{|h|\le sm}d_X(h)+\frac{2sm}{\delta\bar M}.
+\]
+Here one averages over cells at each fixed shift $h=m(v-v_*)$ before taking the supremum. The tapered bin average is affine within the bin, so its difference from $R_{P_t}$ interpolates the endpoint errors multiplied by the corresponding taper values. At the last endpoint the taper is zero. Integrating the absolute errors and passing to the joint limit by bounded continuity, \eqref{eq:mod} gives the following conservative bound
+\[
+ \E\|HS-R_P\|_1\le 2\cdot10^6 TBs^{2/5}.
+\]
+Both functions are bounded by one. Use $\|HS-R_P\|_2^2\le 2\|HS-R_P\|_1$ and the Gaussian divergence comparison with radius $\sqrt{TB}$. We obtain
+\[
+ \liminf \E_K D(P_{Y\mid K}\Vert U_K)
+ \ge \D(\nu)-2000\,TBs^{1/5}.
+\]
+Adding \eqref{eq:aconv} and using \eqref{eq:block} gives
+\begin{align}
+ \liminf\loss
+ &\ge V_T-2\sqrt\delta/s-2000\,Bs^{1/5}
+ \ge V_T-10^6/T^2,\label{eq:lower}
+\end{align}
+since $2\sqrt\delta/s=2T^{-4}$ and $Bs^{1/5}=T^{-14/5}$. Together \eqref{eq:upper} and \eqref{eq:lower} force all subsequential limits, across all admissible sequences, to agree as $T\to\infty$. They also imply $V_T\to\kappa$ and \eqref{eq:budget}, once the independent uniform trial bound below is established.
+\section{Bounding the Coefficient}\label{sec:bounds}
+\subsection{A repeated sign and low-frequency observations}
+Use the same deterministic profile in all cells. Take a segment of a two-sided sequence of independent fair signs repeated $2/s$ times each with uniform discrete phase. Then $\lambda_i=\lambda=1/4$ and $0\le R_P(u,v)\le(1-v/2)_+$ by the correlation at each knot, with $2$ itself a knot. Thus $\D/T=\|R_P\|^2/(2T)\le1/3$.
+
+The covariance of the interior coordinates $\sqrt\delta Z_i$ has eigenvalues $\beta_j^{-2}$ with
+\[
+ \beta_j=(2/\delta)\sin(\pi j/(2b)),\qquad 1\le j<b.
+\]
+Indeed taking second differences of the covariance gives precision equal to the tridiagonal matrix with diagonal $2$ and neighboring entries $-1$, divided by $\delta^2$. The sine vectors diagonalize it. Give additional independent Gaussian observations of these modes with precisions $(x^2-\beta_j^2)_+$ for $x>0$, omitting zero precisions. By the scalar Gaussian density the added information is $\sum_j[\ln(x/\beta_j)]_+$ and the posterior covariance trace is $\sum_j\min(x^{-2},\beta_j^{-2})$.
+
+Conditional on these observations, comparing to noise shifted by the posterior mean signal bounds the remaining information by one quarter of the expected squared distance of two independent posterior signals. This follows by the divergence chain rule and the two-copy variance identity, first on finite projections. At site $i$ the posterior difference of the bridge coordinates has expected absolute value twice the posterior standard deviation of $Z_i$ divided by $\sqrt\pi$. Using \eqref{eq:metric} and Cauchy--Schwarz gives
+\[
+ \frac{\A(P)}T\le\frac1T\sum_j[\ln(x/\beta_j)]_+
+ +\frac{2\lambda}{\sqrt\pi}
+ \left(\frac1T\sum_j\min(x^{-2},\beta_j^{-2})\right)^{1/2}.
+\]
+For $j/T$ in compact positive intervals, $\beta_j\sim\pi j/T$ uniformly, and $\beta_j\ge2j/T$ always. At $u=j/T$ the two summands are bounded by $[\ln(x/(2u))]_+$ and $\min(x^{-2},1/(4u^2))$, decreasing integrable functions controlling both improper endpoints. The normalized sums converge to the integrals of $[\ln(x/(\pi u))]_+$ and $\min(x^{-2},1/(\pi u)^2)$, equal to $x/\pi$ and $2/(\pi x)$. Taking $x=1/2$ yields
+\[
+ \limsup_{T\to\infty}V_T\le 1/3+3/(2\pi)<0.811.
+\]
+This trial calculation uses only \eqref{eq:V}, as needed in Section~\ref{sec:conv}.
+
+\subsection{A lower bound valid for mixtures}
+Take $T$ divisible by five and set
+\[
+ l=7/5,\quad h=l/\delta,\quad \lambda_*=3/l^{3/2},\quad
+ a=l^{3/2}/2,\quad f=\E_{\nu,i}\min(1,\lambda_i/\lambda_*),
+\]
+where $i$ is a uniform cell. We charge cells with low intensity to the output cost and cells with high intensity to alignment.
+
+Let $g(v)=(1-v/a)_+$. For the stationary sign process $S_0$ before chunk restarts in Section~\ref{sec:ach}, each cell satisfies
+\[
+ \int_0^a g(v)R_P(u,v)\,dv
+ =\frac1{2a}\E\left(\int_0^a S_0(z)\,dz\right)^2\ge0.
+\]
+Also the union bound on changes gives $r_{ij}\ge1-2js\lambda_i$, so tapering and interpolating give $R_P(u,v)\ge1-(2\lambda_i+1/B)v$. For $\lambda_i\le\lambda_*$, integrating against $g$ gives at least $a(1-\lambda_i/\lambda_*)/2-a^2/(6B)$. The first inequality prevents cancellation by the other cells. Over all times $g$ has squared norm $Ta/3$. Divergence from Gaussian noise dominates half the squared mean along any unit direction, by comparison to a Gaussian shifted by that mean. Adjoining independent noise coordinates if needed and taking the positive part of the projection lower bound before squaring gives
+\begin{equation}
+ \D(\nu)/T\ge (3a/8)(1-f)^2-O(B^{-1}).\label{eq:tri}
+\end{equation}
+
+For alignment, choose a grid offset from $0,\ldots,h-1$ and partition into complete intervals of $h$ cells starting at that offset, plus up to two end fragments. Condition the bridge on the partition endpoints, including the deterministic endpoint at $T$. By the chain rule this can only reduce the information about the whole bridge. The remaining fluctuations on distinct intervals are independent bridges of length $l$ on complete intervals, plus deterministic linear interpolation of the endpoints. This follows by subtracting that interpolation and computing covariances. Drop the fragments and use independence to add the conditional informations.
+
+For a Gaussian shift experiment with independent signal draws $S,S'$,
+\[
+ I(S;S+N)\ge-\ln \E\exp(-\|S-S'\|^2/8).
+\]
+In finite dimensions the expectation is the average pair affinity, the squared norm of the mean square-root conditional density. Cauchy--Schwarz against the square root of the output mixture bounds this below by the square of the mean conditional-to-mixture affinity. Jensen's inequality for the exponential of minus half the log likelihood ratio bounds that square below by $\exp(-I)$. Increasing projections and bounded convergence prove the assertion in the countable experiment.
+
+On one complete interval apply this inequality with \eqref{eq:metric}. The expectation inside the logarithm is
+\[
+ \E\exp\left(-\tfrac12\sum_{i\text{ in interval}}\delta\lambda_i|Z_i-\widetilde Z_i|\right).
+\]
+At local fraction $x_i\in\{0,1/h,\ldots,(h-1)/h\}$ the conditional difference is centered Gaussian of variance $2l x_i(1-x_i)$. Convexity of the exponential, writing the exponent as a cell average, bounds the expectation by $1-\bar z$, where $\bar z$ averages
+\[
+ z_i=1-\E\exp\big(-l^{3/2}\lambda_i\sqrt{x_i(1-x_i)/2}\,|N_1|\big),\qquad N_1\sim N(0,1).
+\]
+This is increasing and concave in $\lambda_i$ and vanishes at zero. Hence $z_i\ge\min(1,\lambda_i/\lambda_*)\psi(x_i)$, with $\psi$ the same function at $\lambda_*$. Weight complete intervals by $l/T$, assign missing weight to $\bar z=0$, and average over profiles and all offsets. Jensen's inequality for $-\ln(1-z)$ gives
+\[
+ \E_\nu\A(P)/T\ge-\frac1l\ln\left(1-f\int_0^1\psi(x)\,dx+o(1)\right).
+\]
+Indeed every cell at least $l$ from both ends appears once at every local position. The discarded fraction is $O(l/T)$, and Riemann sums converge for the fixed continuous $\psi$. Clipping the weights at one makes the error uniform in $\nu$.
+
+Appendix~\ref{app:scalar} gives $\int_0^1\psi>5/12$ and $a>207/250$. Use $-\ln(1-z)\ge z+z^2/2$ for $0\le z<1$ on the nonnegative averaged bound. Combining with \eqref{eq:tri}, taking the infimum and passing to the limit along multiples of five gives
+\[
+ \kappa\ge\min_{f\in\R}\left\{\frac{3(207/250)}8(1-f)^2+
+ \frac{(5/12) f+(5/12)^2f^2/2}{7/5}\right\}
+ =\frac{2526575}{10513552}>0.24.
+\]
+This completes the proof of Theorem~\ref{th:joint}.
+
+\section{Conclusion}
+The normalized loss has the same coefficient from fixed deletion rates to arbitrarily high deletion and down to $d$ tending to zero with $d/\rho^3\to\infty$. At bounded $d/\rho^3$ the displacement scale $w$ can stay bounded, invalidating both the bridge approximation and the rounding argument. Determining that transition, simplifying the optimization over random profiles, and deciding global monotonicity of $L(p)/c$ remain open.
+
+\appendices
+\section{Divergence for a Short Symmetric Word}\label{app:exp}
+Condition on the sampling and profile of one chunk. The sign law is invariant under simultaneous reversal of all signs. Write $1+U=\E_W\prod_{j=1}^k(1+\rho W_jY_j)$ for the density relative to fair signs, whose expectation operator is $\E_0$. Odd orders vanish. Orthogonality of products of distinct fair signs gives
+\[
+ \E_0 U^2=\rho^4\sum_{j<l}a_{jl}^2+O((k\rho^2)^3)
+\]
+since the remaining squared coefficients sum to at most $\sum_{i\ge4}(k\rho^2)^i/i!$. For a fixed word paired with its negative the density is
+$(1-\rho^2)^{k/2}\cosh(\operatorname{arctanh}(\rho)\sum_j W_jY_j)$.
+For $k\ge1$, $k\rho^2\le1$ and small $\rho$, its difference from one has fourth norm $O(k\rho^2)$. Indeed the prefactor differs from one by $O(k\rho^2)$. For $z=\operatorname{arctanh}(\rho)\sum_jW_jY_j$ use $\cosh z-1\le z^2 e^{|z|}$ and
+\[
+ \E_0 |z|^8 e^{4|z|}\le(\E_0 z^{16})^{1/2}(\E_0 e^{8|z|})^{1/2}
+ =O((k\rho^2)^4).
+\]
+The moment bounds follow by integrating the subgaussian tail from $\E_0 e^{u z}\le e^{ku^2\operatorname{arctanh}^2(\rho)/2}$. Averaging over word pairs preserves the fourth norm bound. Finally $(1+U)\ln(1+U)=U+U^2/2+O(|U|^3)$ uniformly on $U\ge-1$, by Taylor expansion near zero and continuity of the normalized remainder elsewhere, including the endpoint. Since $\E_0 U=0$ this proves \eqref{eq:walsh}, also immediate for $k=0$.
+
+\section{Scalar Bounds}\label{app:scalar}
+Use the degree-eight Taylor lower bound on $1-e^{-z}$ for $z\ge0$, valid by the sign of the remainder. For power $k$, the absolute normal moment is $2^{k/2}\Gamma((k+1)/2)/\sqrt\pi$ and the integral of $(x(1-x))^{k/2}$ is $\Gamma(1+k/2)^2/\Gamma(2+k)$. Substitution at $l^{3/2}\lambda_*=3$ and pairing odd and even terms gives
+\[
+ \int_0^1\psi(x)\,dx\ge
+ \sum_{j=0}^3\left(
+ \frac{2\cdot3^{2j+1}\sqrt\pi}{4^{2j+2}(j+1)!}
+ -\frac{3^{2j+2}(j+1)!}{4^{j+1}(2j+3)!}
+ \right)>\frac5{12}.
+\]
+For the last comparison substitute $\sqrt\pi>1772/1000$ in the positive terms and clear denominators. Indeed
+\[
+ \pi>4\sum_{b_0\in\{2,3\}}\sum_{j=0}^7
+ \frac{(-1)^j}{(2j+1)b_0^{2j+1}}>31415/10000>(1772/1000)^2
+\]
+by the alternating series for $\arctan(1/2)+\arctan(1/3)=\pi/4$. This also implies $1/3+3/(2\pi)<811/1000$. Finally $(207/250)^2<(7/5)^3/4$ by multiplication.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction and cross-checked by an independent AI referee. Formal verification in Lean~4 is pending. No separate human peer review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

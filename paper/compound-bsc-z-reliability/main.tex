@@ -1,0 +1,384 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={An Isolated Rate of Sphere-Packing Equality for a Compound Binary Channel},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Compound channel, reliability function, sphere packing, Z-channel}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\DeclareMathOperator{\sech}{sech}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\spb}{E_{\mathrm{sp}}}
+\newcommand{\rc}{E_{\mathrm{r}}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cC}{\mathcal C}
+
+\title{An Isolated Rate of Sphere-Packing Equality for a Compound Binary Channel}
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with AI assistance and cross-checked by an independent AI referee. Lean~4 verification is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/compound-bsc-z-reliability.html}.
+Public archive: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+\markboth{Sphere-Packing Equality for a Compound Binary Channel}{Sphere-Packing Equality for a Compound Binary Channel}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+When is the sphere-packing bound tight for a compound channel whose two states favor different input laws? We consider a Z-channel that changes a one to a zero with probability $b$ and a binary symmetric channel whose row Bhattacharyya coefficient is at most $\sqrt b$. For every $0<b<1$, we identify the optimized random-coding exponent and prove sphere-packing equality from the critical rate of the Z-channel up to, but excluding, capacity. The key comparison of Gallager functions holds on an interval containing every input law that optimizes the Z-channel function at a positive random-coding order. For $49/81\le b<1$, both limiting reliability exponents coincide with their respective Z-channel counterparts at every positive rate below capacity. Equal row coefficients give exactly one additional rate of sphere-packing equality, the critical rate of the symmetric channel. A strict coefficient inequality removes this isolated equality. Below an explicit threshold the exponent remains a binary distance optimization. A converse based on revealing surviving ones bounds that optimization tightly enough to establish strict separation from sphere packing throughout this range. Constant-weight codes and one minimum-distance decoder suffice even for maximal error.
+\end{abstract}
+\begin{IEEEkeywords}
+Compound channels, error exponents, sphere packing, Z-channel, constant-weight codes.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{n} encoder and a decoder must communicate over one of two channels, with neither terminal told which channel is in use. Suppose that the channels have the same cutoff rate, but their sphere-packing curves touch the cutoff line at different rates. If the compound exponent follows this line through both contacts, the earlier contact can be an isolated point of equality. To classify all contacts we must also rule them out at lower rates where the exponent itself is unknown.
+
+Consider a Z-channel $Z_b$ that preserves zeros and flips ones with probability $b$, and a binary symmetric channel (BSC) $B_p$ with crossover probability $p$. Assume
+\begin{equation}\label{eq:range}
+0<b<1,\qquad 0<p\le p_*=\tfrac12(1-\sqrt{1-b}).
+\end{equation}
+Their row Bhattacharyya coefficients are $z=\sqrt b$ and $2\sqrt{p(1-p)}\le z$. The channels have different optimal inputs and neither is an output degradation of the other. Still, on constant-weight codes minimum Hamming distance maximizes both likelihoods. The difficulty is to find one code whose error decays as fast as the optimal error for $Z_b$.
+
+Gallager's random-coding bound~\cite{Gallager} and the sphere-packing converse of Shannon, Gallager and Berlekamp~\cite{SGB} use the same function $E_0$ with different ranges of its parameter $\rho$. Alsan's extremality theorem~\cite{Alsan} compares binary-input channels under the uniform law. When the order-one values agree, the BSC gives a lower bound on $E_0$ for all $\rho\ge1$ and an upper bound for $0<\rho<1$. For the latter direction, a strict inequality in the opposite direction at the smaller order would persist up to one by the same theorem. Our achievability argument needs the comparison below one at the generally biased input preferred by $Z_b$.
+
+For the matched BSC, Barg and McGregor~\cite{BM} and Burnashev~\cite{Burnashev} establish a segment of slope $-1$ up to its critical rate $t_B$. In particular, when $b\ge49/81$, we have $p_*>0.046$ and the BSC interval in Table~\ref{tab:scope} already follows from~\cite{BM}. Order-one coding then gives the same segment for the matched pair. To continue it through the higher rate $t_Z$, or to handle $p<p_*$, we need a converse for $Z_b$. One cannot generally assume that low-rate constructions transfer across states. Moeini, Dalai and Guill\'en i F\`abregas~\cite{Moeini} exhibit two binary-input, four-output channels with equal Bhattacharyya distances whose expurgated exponents cannot be attained simultaneously at sufficiently small positive rates.
+
+\begin{table}[t]
+\caption{Comparison in nats. The rates and $a$ are defined in Section~\ref{sec:notation}. The last two rows assume $b\ge49/81$.}
+\label{tab:scope}\centering\small
+\begin{tabular}{@{}p{.36\linewidth}p{.59\linewidth}@{}}
+\toprule
+Setting & Result at matched coefficients ($p=p_*$)\\
+\midrule
+Uniform input~\cite{Alsan} & $E_0(B_{p_*})\le E_0(Z_b)$ for $\rho\ge1$, reversed weakly for $0<\rho<1$\\
+This work, $1/(2\sqrt2)\le w\le1/2$ & $E_0(B_{p_*})>E_0(Z_b)$ for $0<\rho<1$\\
+Single BSC~\cite{BM,Burnashev} & $a-R$ on $[r,t_B]$ (included in its linear regime)\\
+Compound pair, this work & $a-R$ on $[r,t_Z]$, sphere-packing equality precisely on $\{t_B\}\cup[t_Z,C_Z)$ below capacity at positive rates\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:scope} summarizes the comparison. We remove the pure powers in each column of the Gallager sum and express the remainder as a concave function of a hyperbolic secant power. At low rates we follow the distance-distribution approach of~\cite{BM} but control overlaps of error events by exploiting the one-sided noise. Observing surviving ones progressively forces an ambiguous list to shrink unless some closer pair already accounts for the error. This reduces reliability to a weighted sum over binary distances. Section~\ref{sec:notation} states the results, Sections~\ref{sec:comparison} and~\ref{sec:high} establish the analytic comparison and high-rate formula, and Section~\ref{sec:low} derives the equality set. The appendices prove the estimates for the distance sum.
+
+\section{Definitions and Results}\label{sec:notation}
+All logarithms are natural. Write $h(v)=-v\ln v-(1-v)\ln(1-v)$, with $0\ln0=0$. For $\cW=\{Z_b,B_p\}$ the state is fixed over $n$ memoryless uses. For $M_n(R)=\lceil e^{nR}\rceil$ equiprobable messages let $P_n(R)$ be the minimum over deterministic encoders and decoders of the larger state average error. Let $E_-(R)$ and $E_+(R)$ denote the limit inferior and superior of $-n^{-1}\ln P_n(R)$, respectively. Use $P_{Z,n},E_{Z,\pm}$ for $Z_b$ alone. At rate zero one message gives infinite exponent. We consider $0<R<C_Z$, with $C_Z=\max_w I(w,Z_b)$.
+
+Identify $w$ with input law $P=(1-w,w)$, $0\le w\le1$. For auxiliary rows $V_i$ supported on the corresponding rows $W_i$ of $W$, put $D_P=\sum_i P_i D(V_i\|W_i)$ and $I_P=I(w,V)=\sum_iP_iD(V_i\|PV)$, using relative entropy $D$ and ignoring inactive rows. Define
+\begin{align*}
+\rc(R,w,W)&=\min_V\{D_P+[I_P-R]_+\},&
+\spb(R,w,W)&=\min_{V:I_P\le R}D_P,\\
+E_{\rm rc}(R)&=\max_w\min_{W\in\cW}\rc(R,w,W),&
+S(R)&=\max_w\min_{W\in\cW}\spb(R,w,W).
+\end{align*}
+Here $[t]_+=\max(t,0)$. For $\beta=1+\rho\ge1$ and $\alpha=1/\beta$, write
+\[
+E_0(w,\rho;W)=-\ln\sum_y\Big(\sum_iP_iW_i(y)^\alpha\Big)^\beta,\qquad
+A(\rho)=\max_w E_0(w,\rho;Z_b).
+\]
+Set $d=-\ln z$, $T=2d$, $x=(1-z)/(1+z)$, $q=z/(1+z)$, and $\tau(v)=1/2-\sqrt{v(1-v)}$. The rate $t_B$ always refers to the matched BSC, even when $p<p_*$.
+\begin{equation}\label{eq:rates}
+a=\ln(1+x),\quad r=h(\tau(q)),\quad
+t_B=\ln2-h\big((1-\sqrt{x})/2\big),\quad t_Z=\ln2-\tfrac{1+z}{2}h(q).
+\end{equation}
+
+\begin{theorem}\label{thm:high}
+Under~\eqref{eq:range}, $A$ is strictly concave for $\rho>0$. For $0<\rho<1$ and $1/(2\sqrt2)\le w\le1/2$,
+\begin{equation}\label{eq:compare}
+ E_0(w,\rho;B_p)>E_0(w,\rho;Z_b).
+\end{equation}
+This input interval contains the maximizer for $A(\rho)$ for $0<\rho\le1$. The compound capacity equals $C_Z$. For all $0<R<C_Z$,
+\[
+ E_{\rm rc}(R)=\max_{0\le\rho\le1}(A(\rho)-\rho R)\le E_-(R)\le E_+(R)\le S(R),
+\]
+with equality throughout for $R\ge t_Z$.
+\end{theorem}
+
+For an indexed code $\cC=(c_1,\ldots,c_N)$ of binary words, allowing repetitions, write
+\[
+ F_z(\cC)=N^{-1}\sum_{i<j}z^{d_H(c_i,c_j)}
+\]
+where $d_H$ denotes Hamming distance. Let $F_\pm(R,z)$ denote the corresponding lower and upper limits of $-n^{-1}\ln\min_{\cC} F_z(\cC)$ at length $n$ and size $M_n(R)$.
+
+\begin{theorem}\label{thm:low}
+If also $49/81\le b<1$, then $0<r<t_B<t_Z<C_Z$, and
+\begin{equation}\label{eq:full}
+ E_\pm(R)=E_{Z,\pm}(R)=
+ \begin{cases}
+ F_\pm(R,z),&0<R\le r,\\
+ a-R,&r\le R\le t_Z,\\
+ E_{\rm rc}(R),&t_Z\le R<C_Z .
+ \end{cases}
+\end{equation}
+For either branch the set of positive rates below capacity where $E_\pm(R)=S(R)$ is
+\[
+ \begin{cases}
+ [t_Z,C_Z),&p<p_*,\\
+ \{t_B\}\cup[t_Z,C_Z),&p=p_*.
+ \end{cases}
+\]
+For $0<R\le r$ the gap satisfies $S(R)-E_+(R)>0.12d-R>0$.
+\end{theorem}
+
+In both theorems the achievable exponents hold for maximal message error over the entire family
+$\{Z_c:0\le c\le b\}\cup\{B_v:0\le v\le p\}$, with one deterministic constant-weight code and a common decoder at each length for each rate.
+
+\section{Comparison at a Common Input}\label{sec:comparison}
+\subsection{Optimizing the Z-channel}
+Put $s=b^{1/\beta}$. The sum inside the logarithm is $(1-(1-s)w)^\beta+(1-b)w^\beta$. For $\rho>0$ it is strictly convex, and setting its derivative to zero gives
+\[
+ K=\left(\frac{1-s}{1-b}\right)^{1/\rho},\qquad
+ w_\rho=\frac K{1+(1-s)K},\qquad A(\rho)=\rho\ln(1+(1-s)K).
+\]
+Here $0<K<1$. For $0<\rho\le1$,
+\[
+ 2\le \frac1{w_\rho}=1-s+\left(1+s\frac{1-s^\rho}{1-s}\right)^{1/\rho}
+ \le 1-s+e^{l(s)}\le e<2\sqrt2,\qquad l(s)=\frac{-s\ln s}{1-s}.
+\]
+Indeed $1-s^\rho\ge\rho(1-s)$ and Bernoulli's inequality give the lower bound. The upper estimate uses $1-s^\rho\le-\rho\ln s$. Since $-\ln s\ge 2(1-s)/(1+s)$ by differentiation, $l'(s)=(-\ln s-1+s)/(1-s)^2\ge1/(1+s)$ and $e^{l(s)}\ge1+l(s)\ge1+s$. Hence $1-s+e^{l(s)}$ increases to $e$.
+
+Maximizing over inputs need not preserve concavity by itself. Set $D(\rho)=\beta\ln(1-e^{-T/\beta})-\ln(1-b)$ and $\theta=e^{D/\rho}/(1+e^{D/\rho})$. Differentiating $A=\rho\ln(1+e^{D/\rho})$ gives
+\[
+ A''=\theta\left[D''+(1-\theta)\frac{(\rho D'-D)^2}{\rho^3}\right],\qquad
+ -D''=\frac{k(\beta)}\beta,\quad
+ k(v)=\left(\frac{T/(2v)}{\sinh(T/(2v))}\right)^2.
+\]
+Since $\sinh y/y$ increases on $y>0$, $k$ increases and $0<k<1$. As $D(0)=0$,
+\[
+ |\rho D'-D|=\int_0^\rho \frac{t k(1+t)}{1+t}\,dt
+ \le \rho^2 k(\beta)/\beta.
+\]
+The positive term in brackets is thus at most $\rho k(\beta)^2/\beta^2< -D''$.
+
+At zero $K\to b^{b/(1-b)}$ by differentiating its logarithmic numerator. The limiting $w_0$ maximizes $I(w,Z_b)=h((1-b)w)-wh(b)$ by direct differentiation. Differentiating the Gallager sum at zero gives $\partial_\rho E_0(w,0;W)=I(w,W)$ continuously near $w_0$ (zero entries stay zero), so $A'(0+)=C_Z$. At one $w_1=1/2$ and $A(1)=a$. Using stationarity in $w$ and $s'=-s\ln b/\beta^2$ in the sum yields
+\[
+ A'(1)=\partial_\rho E_0(1/2,1;Z_b)
+ =\ln2-\tfrac12((1+z)\ln(1+z)-z\ln z)=t_Z.
+\]
+Since $h(q)\le\ln2$ and $z<1$, $t_Z>0$. Strict concavity and $A(0)=0$ give $t_Z<C_Z$ and $a>t_Z$.
+
+\subsection{Comparing the two sums}
+First take $p=p_*$. Write $z=\sech u$ with $u>0$, so $d=\ln\cosh u$ and $p_*/(1-p_*)=e^{-2u}$. Put
+\[
+ v=\frac1{2\alpha}\ln\frac{1-w}w,\qquad V=\tanh(\alpha v)=1-2w,\qquad
+ H(y)=(2\cosh(\alpha y))^\beta-2\cosh y.
+\]
+In a column $(P_0',P_1')$, subtract $(1-w)^\beta P_0'+w^\beta P_1'$ from the summand. The remainder vanishes if either entry is zero. Otherwise it is
+\[
+ [w(1-w)]^{\beta/2}\sqrt{P_0'P_1'}\,H\big(v+\tfrac12\ln(P_0'/P_1')\big).
+\]
+The subtracted terms have equal totals. The BSC has two column affinities $z/2$ and the Z-channel has just one nonzero affinity $z$. Hence~\eqref{eq:compare} is equivalent to
+\begin{equation}\label{eq:hyper}
+ H(v+d)>\tfrac12\big(H(v-u)+H(v+u)\big).
+\end{equation}
+
+For $1<\beta<2$, put $\delta=2-\beta$ and $f(y)=\sech^\delta(\alpha y)$. We show that $H$ is an increasing concave function of $f$. Direct differentiation yields $H''-H=-Cf$, $C=(1-\alpha)2^\beta$. Both functions vanish at both infinities, since the leading $e^{|y|}$ cancels and $2\alpha>1$. Consequently $H=(C/2)e^{-|\cdot|}*f$, as is seen by differentiating the convolution and excluding the homogeneous terms $e^{\pm y}$. For $y>0$,
+\[
+ -H'(y)=\tfrac C2\int_0^\infty e^{-t}\big(f(y-t)-f(y+t)\big)\,dt.
+\]
+Write $Y=\tanh(\alpha y)$ and $U=\tanh(\alpha t)$. The difference is
+$f(y)f(t)[(1-YU)^{-\delta}-(1+YU)^{-\delta}]$. Divide by $-f'(y)=\alpha\delta Yf(y)$. For each $t>0$ the bracket divided by $Y$ has a convergent series in $Y^2$ with positive coefficients by the binomial expansion. Pointwise comparison in the finite integrals shows that $H'/f'$ is positive and increasing in $y$. As $f$ decreases, this proves the assertion, extended by continuity and evenness.
+
+Twice applying Jensen's inequality, first to $t^\delta$ and then to this function of $f$, reduces~\eqref{eq:hyper} to the same strict inequality for $\sech(\alpha y)$. Taking reciprocals and using the addition formulas, it suffices to show
+\[
+ \frac{\cosh(\alpha d)+V\sinh(\alpha d)}{\cosh(\alpha u)}
+ <1-V^2Y_0,\qquad Y_0=\tanh^2(\alpha u).
+\]
+Convexity of $\ln\cosh$ gives $\alpha d\le\tfrac12\ln\cosh(2\alpha u)$ since $2\alpha>1$. Substituting this upper bound gives at most $(1+VY_0)/\sqrt{1+Y_0}$ on the left. The function $(1-V^2 t)\sqrt{1+t}$ is strictly concave on $[0,1]$, by differentiation. It dominates $1+Vt$ at both ends because $0\le V\le1-1/\sqrt2$. Thus it strictly dominates this line at $0<Y_0<1$.
+
+At $\rho=1$ the sums agree by equal affinities. Decreasing $p$ can only increase $E_0$ because the noisier BSC results from a further independent flip, and the column function $(\sum_iP_ic_i^\alpha)^{1/\alpha}$ is superadditive. Indeed, normalize the columns to value one and apply concavity of $t^\alpha$ with weights proportional to their original values. Columns of value zero can be ignored. Homogeneity and summation over outputs give the stated direction.
+
+Dividing the comparison at $w_\rho$ by $\rho$ and passing to zero gives $I(w_0,B_p)\ge C_Z$. The Z-channel information derivative at $1/2$ is $(1-b)\ln(1+b)+b\ln b<0$ by $\ln t<t-1$ for $t\ne1$. The BSC optimum is uniform by symmetry and strict concavity. Its positive rows cannot produce a zero in just one row by postprocessing. Conversely, to obtain $B_p$ from $Z_b$ the probabilities of mapping outputs zero and one to one must be $p$ and $(1-p-bp)/(1-b)$. The latter exceeds one since $p/(1-p)\le e^{-2u}<\sech^2u=b$.
+
+\section{Coding and Converse Bounds}\label{sec:high}
+\subsection{The fixed-composition dual}
+For each endpoint channel let $G(w,\rho;W)=\min_V(D_P+\rho I_P)$. Then
+\begin{equation}\label{eq:dual}
+ \rc=\max_{0\le\rho\le1}(G-\rho R),\qquad
+ \spb=\sup_{\rho\ge0}(G-\rho R).
+\end{equation}
+Indeed $D_P,I_P$ are convex in $V$ by the log-sum inequality. The function $g(t)=\min_{I_P\le t}D_P$ is convex, nonincreasing and finite on $t\ge0$ since constant output zero is supported. At $R>0$ a supporting slope $-\rho$ gives the second identity. For the first, $\rc=\min_{t\ge0}\{g(t)+[t-R]_+\}$ by introducing a bound $t$ on $I_P$. If a minimizer is at $R$, a supporting slope lies in $[-1,0]$. If strictly above, use slope $-1$, and if strictly below, $g$ is constant from that point onward so use zero. In each case $g(t)\ge g(t_*)-\rho(t-t_*)$ at the chosen minimizer $t_*$ and $\rho(t_*-R)=[t_*-R]_+$. This proves the lower bound on the dual, and the opposite follows by testing feasible rows. Compactness gives the primal minima. Continuity in $w$ for $\spb$ follows by taking convergent minimizing subsequences for lower semicontinuity and mixing toward constant zero to make the information constraint strict for upper semicontinuity. Continuity for $\rc$ is immediate.
+
+For $\rho>0$, writing $I_P=\min_Q\sum_i P_iD(V_i\|Q)$ (the excess equals $D(PV\|Q)$) gives
+\[
+ G=\min_Q-\beta\sum_{i:P_i>0}P_i\ln\sum_y W_i(y)^\alpha Q(y)^{1-\alpha}.
+\]
+Indeed the optimizing row is proportional to the summand by nonnegativity of divergence, and zero normalizer gives infinite cost. We have
+\begin{equation}\label{eq:bound}
+ E_0(w,\rho;W)\le G(w,\rho;W)\le\max_{w'}E_0(w',\rho;W).
+\end{equation}
+For the left inequality apply Jensen to $-\ln$ and then H\"older to bound the averaged inner sum by $\exp(-E_0/\beta)$. For the right, take a minimizing input $P'$ for the Gallager sum $L=\sum_y c_y^\beta$, $c_y=\sum_iP'_iW_i(y)^\alpha$. Differentiation toward each symbol gives $\sum_yW_i(y)^\alpha c_y^{\beta-1}\ge L$. Test $Q(y)=c_y^\beta/L$. At zero both bounds are zero.
+
+Equations~\eqref{eq:dual}--\eqref{eq:bound} and the comparison at $w_\rho$ give the asserted $E_{\rm rc}$ by testing the optimizing order on both channels and using $Z_b$ alone for the upper bound. For $R\ge t_Z$, concavity of $A$ excludes improvement from orders above one in the optimized Z-channel sphere-packing bound, so $S\le E_{\rm rc}$.
+
+\subsection{A list converse}
+For a code with $M$ messages and list size at most $L$, suppose $n^{-1}\ln(M/L)\to R>0$. Keep a largest weight class of size $N\ge M/(n+1)$, at cost at most $n+1$ in each average error. On a subsequence realizing the upper exponent of worst error, pass to convergent types $P_n'\to P$. Fix a state $W$ and supported $V$ with $I_P<R$. Choose $\epsilon>0$ with $I_P+2\epsilon<R$ and smooth $PV$ slightly toward uniform to obtain positive $Q$ with $\sum_i P_iD(V_i\|Q)<I_P+\epsilon$. Under $V^n$ given each retained word, the normalized log likelihood ratio against $Q^n$ has mean tending to this last sum and variance $O(1/n)$ uniformly. The average list success below threshold $I_P+2\epsilon$ is at most $e^{n(I_P+2\epsilon)}L/N=o(1)$ by summing under $Q^n$. Above it the probability vanishes by Chebyshev's inequality. Similarly the normalized log likelihood ratio against $W^n$ concentrates at $D_P$, since its increments on the support are bounded. Thus the retained average error under $W^n$ is at least $(1-o(1))e^{-n(D_P+\epsilon)}$. Let $\epsilon\downarrow0$ and approximate boundary rows by mixing toward constant zero. The common limiting type gives the bound $S(R)$ for $L=1$ and the corresponding optimized single-state bound for lists on $Z_b$.
+
+\subsection{One decoder}
+On a constant-weight code, choose the closest word in Hamming distance with ties broken by message order. This maximizes likelihood on $B_p$. On $Z_b$ every word containing the received support has the same positive likelihood, and these are precisely the nearest words whenever such a word exists. Removing any channel flip cannot reduce the distance advantage of the transmitted word over any competitor. Coupling flips by independent uniform random variables therefore extends each conditional error bound to all cleaner states in the same family.
+
+Draw $M=2M_n(R)$ independent words uniformly at weight $nw_n$, $w_n\to w$. Gallager's argument~\cite{Gallager} gives, for $0<\rho\le1$,
+\[
+ \EE P_e(W)\le(M-1)^\rho\sum_{y^n}(\EE W^n(y^n|X^n)^\alpha)^\beta
+ \le(n+1)^\beta(M-1)^\rho e^{-n E_0(w_n,\rho;W)}.
+\]
+On an error the sum of competing likelihood ratios to power $\alpha$ is at least one. Raise the sum to $\rho$, average competitors by concavity, then average the transmitted word using $1-\alpha\rho=\alpha$. Conditioning independent Bernoulli letters on their modal weight costs at most $n+1$ in the inner expectation. Select a realization with summed endpoint errors at most their summed mean. Retain the half with smallest summed conditional errors, bounding the maximum by twice that mean sum. Removing competitors preserves correct decisions. Choosing $w=w_\rho$ proves achievability, including $a-R$ at order one. Because $A'(0+)=C_Z$, every rate below $C_Z$ achieves positive exponent. Above $C_Z$, take $C_Z<R_0<R$. The classes of size below $e^{nR_0}$ carry at most $(n+1)e^{nR_0}/M_n(R)=o(1)$ of the messages. On the larger classes the list argument with $L=1$ and $V=Z_b$ gives vanishing success uniformly, since a violating sequence would have a convergent subsequence of types with information at most $C_Z<R_0$. This proves the capacity claim and completes Theorem~\ref{thm:high}.
+
+For any constant-weight code the geometric mean bound on each likelihood comparison gives $P_e(W)\le2F_z(\cC)$ at either endpoint, by multiplying row affinities at differing positions. Hence
+\begin{equation}\label{eq:chain}
+ F_\pm(R,z)\le E_\pm(R)\le E_{Z,\pm}(R).
+\end{equation}
+Indeed puncture an energy minimizer of length $m$ to $n=m-\lceil\sqrt m\rceil$, then keep a largest remaining weight class. Since puncturing removes at most $m-n$ disagreements from each pair and the class retains at least a fraction $1/(n+1)$, this costs a factor at most $(n+1)z^{-(m-n)}$ in energy per message, leaving at least $2M_n(R)$ messages eventually. Uniform sampling down to that size multiplies expected energy by $(2M_n(R)-1)/(N-1)\le1$ from size $N$. Apply the pair bound and retain half as above. The length map hits every large integer and $n/m\to1$. This transfers a lower limit using all lengths and an upper limit along an attaining subsequence. One may minimize worst endpoint maximal error among constant-weight codes with this decoder at each length to realize both bounds simultaneously.
+
+\section{Low Rates and the Equality Set}\label{sec:low}
+Assume $z\ge7/9$, so $0<x\le1/8$. The following two estimates supply the converse. The first controls the overlap of pairwise error events. The second forces sufficient total pair weight at $r$ by a Krawtchouk polynomial argument in the tradition of Kalai and Linial~\cite{KL}. It also follows from the matched BSC converse in Table~\ref{tab:scope} and~\eqref{eq:chain} by taking $p=p_*$. We give a direct proof to keep the low-rate argument independent of that converse.
+
+\begin{lemma}\label{lem:reverse}
+For $0<R\le r$, $E_{Z,\pm}(R)\le F_\pm(R,z)$.
+\end{lemma}
+\begin{lemma}\label{lem:energy}
+At $R=r$, $F_+(r,z)\le a-r$.
+\end{lemma}
+
+Appendices~\ref{app:reveal} and~\ref{app:lp} prove these lemmas. Together with~\eqref{eq:chain} and order-one coding they prove~\eqref{eq:full} through $r$. We record the elementary estimates from Appendix~\ref{app:scalar}:
+\begin{equation}\label{eq:scalar}
+ r<0.207x,\quad 2x\le d<2.011x,\quad
+ r<x/2\le t_B<t_Z,\qquad (a-r)/T>0.182 .
+\end{equation}
+
+For $r<R<t_Z$, split off a suffix of length $m$ with $m/n\to(t_Z-R)/(t_Z-r)$, and set $L=M_m(r)-1$. For any received prefix, at most $L$ messages can have conditional suffix error strictly below $P_{Z,m}(r)$. Otherwise $L+1$ of them would give a better suffix code by using that prefix in the decoder. Using these exceptional messages as the prefix list and averaging shows that $P_{Z,n}(R)$ is at least the product of $P_{Z,m}(r)$ and the optimal prefix list error, the splitting inequality of~\cite{SGB}. Since $\ln(M_n(R)/L)/(n-m)\to t_Z$, the prefix exponent is at most $a-t_Z$ by the list converse. The suffix exponent tends to $a-r$. Their length-weighted average gives $E_{Z,+}(R)\le a-R$, matching order-one coding.
+
+To find all contacts with $S$, first take $r<R<t_Z$. At uniform input the Z-channel gives $E_0=a$ and $\partial_\rho E_0=t_Z$ at one, so an order just above one gives $E_0-\rho R>a-R$. If $p<p_*$ the BSC already beats the line at one by its smaller affinity. At $p=p_*$, symmetry and convexity of the sum give
+\[
+ \max_w E_0(w,\rho;B_{p_*})=E_0(1/2,\rho;B_{p_*})
+ =d-\beta\ln\cosh(u/\beta).
+\]
+Its second derivative is $-u^2\sech^2(u/\beta)/\beta^3<0$. Its value and derivative at one are $a$ and $t_B$, since $\tanh(u/2)=\sqrt{x}$ and $\ln2-h((1-\tanh y)/2)=y\tanh y-\ln\cosh y$. Except at $R=t_B$ a nearby order therefore beats $a-R$ in this state too. The two orders may differ at the same input in~\eqref{eq:dual}. At $R=t_B$ the optimized BSC sphere-packing bound equals $a-t_B$ by~\eqref{eq:bound}, proving equality there.
+
+For $0<R\le r$, use order two and uniform input. The Z-channel sum satisfies
+\[
+ (2+3e^{-2d/3}+3e^{-4d/3})/8\le1-3d/4+5d^2/12
+\]
+by $e^{-v}\le1-v+v^2/2$ for $v\ge0$. Hence $E_0\ge3d/4-5d^2/12>0.62d$. The matched BSC gives $d-3\ln\cosh(u/3)\ge d-u^2/6>0.62d$. Indeed $u<0.8$ since $\cosh(0.8)>9/7$, and integrating $t-t^3/3\le\tanh t\le t$ gives $u^2/2-u^4/12\le d\le u^2/2$ (differentiate the lower inequality using $\tanh t\le t$). Cleaner BSCs only improve this bound. Thus $S>0.62d-2R$. On the other hand any code of size $N\ge2$ satisfies
+\begin{equation}\label{eq:jensen}
+ F_z(\cC)\ge \tfrac{N-1}{2}z^{nN/(2(N-1))}
+\end{equation}
+by Jensen's inequality, since at most $N^2/4$ unordered pairs disagree in each column. Thus $E_+=F_+\le d/2-R$. As $R\le r<0.1035d$, this proves the strict gap and completes Theorem~\ref{thm:low}.
+
+\section{Conclusion}
+The isolated equality occurs because the matched BSC bounds the exponent at its own critical rate, while the Z-channel forces the same line to continue beyond that rate. Even a strict decrease in the BSC crossover probability removes the contact. The exact optimization of the binary pair sum below $r$, existence of its limiting exponent there, and the extension of the low-rate converse to smaller $b$ remain open here.
+
+\appendices
+\section{Scalar Estimates}\label{app:scalar}
+Since $\tau(q)=x^2/(2+2\sqrt{1-x^2})\le0.252x^2$, the inequality $h(y)\le y(1-\ln y)$ gives $r/x\le0.252x(1-\ln(0.252x^2))<0.207$. The middle expression increases up to $1/8$. The first four alternating terms for $\ln(1+x)$ give $a/x\ge1-x/2+x^2/3-x^3/4>0.942$, and
+$2\le d/x\le2+2x^2/(3(1-x^2))<2.011$ by the series for $\ln((1+x)/(1-x))$. These yield the last inequality of~\eqref{eq:scalar}. Integrating the series for $\tfrac12\ln((1+y)/(1-y))$ gives
+\[
+ t_B=\sum_{j\ge1}\frac{x^j}{2j(2j-1)}\in[x/2,x/(2(1-x))],
+ \qquad \frac{x}{2(1-x)}<\frac{x\ln2}{1+x}\le t_Z .
+\]
+
+For the proof of Lemma~\ref{lem:reverse}, set $\lambda=9/5$, $A_0=1-e^{-\lambda}$, $D_0=\lambda-1-\ln\lambda$, and
+\[
+ c=D_0\int_0^1 e^{-\lambda(1-y)-Ty}\,dy,\qquad
+ J(s)=s-2s\sqrt{A_0 c}+c(1-s).
+\]
+Then $0.834<A_0<0.835$ and $0.070<c<0.099$. Indeed $c$ increases with $b$, and the integral is $(b-e^{-\lambda})/(\lambda-T)$. At $b=49/81$ use $T>0.50$ for the lower bound and at $b=1$ use $T=0$ for the upper. Thus $J$ increases since $4(0.835)(0.099)<(1-0.099)^2$. Also $J(1/4)<0.182$ by convexity in $c$, since at $c=0.070,0.099$ one has $4(1/4+3c/4-0.182)^2<0.834c$. Fix $0<\eta<1/4$ with $TJ(1/4+\eta)<a-r$ by~\eqref{eq:scalar}.
+
+All displayed decimals are exact. Put $L(y)=\sum_{j=0}^{30}y^j/j!$ and $U(y)=L(y)+2y^{31}/31!$, enclosing $e^y$ for $0\le y\le6$ by a geometric tail. The rational comparisons used above are
+\[
+\begin{gathered}
+ 0.252L(5.54)>64,\quad U(0.69)<2,\quad U(1)^2<8,\quad U(0.50)<81/49,\\
+ 0.165U(1.8)<1<0.166L(1.8),\qquad U(0.587)<1.8<L(0.588).
+\end{gathered}
+\]
+
+\section{Reversing the Pair Bound}\label{app:reveal}
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:reverse}]
+In an optimal Z-channel code retain a largest weight class, and break maximum-likelihood ties uniformly on this class. The sum of retained conditional errors cannot increase under optimal redecoding. Ambiguity means another word contains the received support. It costs at least one half in conditional error given that output. The average ambiguity is therefore at most $2(n+1)P_{Z,n}(R)$. Keeping the half with smallest ambiguity (rounding up) gives a code of size $N\ge M_n(R)/(2(n+1))$ and weight $nw$ with maximal ambiguity at most
+\[
+ \epsilon_n=4(n+1)P_{Z,n}(R)\le e^{-nE},\qquad TJ(1/4+\eta)<E<a-r
+\]
+for all large $n$, by order-one coding. Thus the words are distinct, $0<w<1$, and $w$ stays away from both endpoints since $N\le e^{nh(w)}$.
+
+Call the neighbors of a given word at a fixed distance a shell. At normalized half-distance $s=d_H/(2n)$ a single neighbor causes ambiguity with probability $b^{ns}$. We show that every shell with $s\le1/4+\eta$ has count times this probability at most $\epsilon_n e^{\sqrt n}$ eventually. Otherwise choose, on a violating subsequence, the smallest violating $s$ over all centers. At a witnessing center of support $I$ keep
+$K=\lceil\epsilon_n e^{\sqrt n} b^{-ns}\rceil$ neighbors. Then
+\[
+ \epsilon_n e^{\sqrt n}\le K b^{ns}\le\epsilon_n(e^{\sqrt n}+1)
+\]
+since even one neighbor has probability at most $\epsilon_n$.
+
+Choose a support $U$ uniformly from those neighbors and reveal the elements of $I\cap U$ at independent exponential times of rate one. Write $Y_u$ for the elements seen by time $u$ and $L_u$ for the number of selected neighbors containing $Y_u$. The posterior is uniform over that list even given the times, since all intersections have size $n(w-s)$. At time $T=-\ln b$ the law of $Y_T$ given $U$ is the output from $I$ conditioned on compatibility with $U$. Thus its mixture density relative to the unconditional output is $L_T/(Kb^{ns})$, giving
+\[
+ \EE(1/L_u)\le\EE(1/L_T)
+ =\frac{\Pr_I(\text{some selected rival is compatible})}{K b^{ns}}
+ \le e^{-\sqrt n},\qquad 0\le u\le T .
+\]
+
+Put $f(u)=\EE\ln(K/L_u)/(nT)$. Given the history, draw two independent posterior samples. Conditional on the first, their normalized half-distance falls below
+$s-\ln(K/L_u)/(nT)-n^{-1/2}$ with probability at most
+$1/L_u+(n+1)e^{-T\sqrt n}$. The diagonal gives the first term. At each positive shorter distance $s'$ the shell about the first sample contains at most $\epsilon_n e^{\sqrt n}b^{-ns'}\le K b^{n(s-s')}$ words by minimality. Divide by $L_u$ and sum below the threshold. The threshold is at most $1/2$. Even when it is negative, the conditional mean is at least the threshold minus half the exceptional probability. Averaging and using $\EE(1/L_u)\le e^{-\sqrt n}$ gives a mean normalized half-distance at least $s-f(u)-o(1)$ uniformly in $u$.
+
+Write $r_j$ for posterior inclusion probabilities. The conditional mean distance in these units is $n^{-1}\sum_j r_j(1-r_j)$. Outside $I$ the mass is $ns$, so this part is at most $s-s^2/(1-w)$ by Cauchy--Schwarz. Therefore
+\[
+ n^{-1}\EE\sum_{j\in I}r_j(1-r_j)\ge s^2/(1-w)-f(u)-o(1).
+\]
+At fixed $n$, each unrevealed $j\in I$ arrives at conditional rate $r_j$ by memorylessness and then multiplies list size by $r_j$. Two or more arrivals over a time increment $\Delta$ have probability $O(n^2\Delta^2)$, so
+\[
+ Tf'(u)=n^{-1}\EE\sum_{j\in I\setminus Y_u}-r_j\ln r_j .
+\]
+The expected unrevealed inclusion mass is $n(w-s)e^{-u}$, and revealed elements contribute zero variance. Multiply the tangent inequality $-\ln y\ge\lambda(1-y)-D_0$ by $y$ and extend to zero by continuity. Summing over unrevealed coordinates gives
+\[
+ Tf'+\lambda f\ge\lambda s^2/(1-w)-D_0(w-s)e^{-u}-o(1).
+\]
+Integrating with factor $e^{\lambda u/T}$ and $f(0)=0$, we obtain
+\[
+ s-E/T+o(1)\ge\frac{\ln K}{nT}\ge f(T)
+ \ge\frac{A_0s^2}{1-w}-c(w-s)-o(1)\ge s-J(s)-o(1).
+\]
+The last step uses $A_0s^2/(1-w)+c(1-w)\ge2s\sqrt{A_0c}$. This contradicts the choice of $E$.
+
+Summing the short shells costs only a polynomial factor. Longer distances contribute at most $Nz^{n(1/2+2\eta)}$ per word, exponentially negligible relative to~\eqref{eq:jensen}. The long shells therefore contribute $o(F_z)$, and $F_z$ on the retained code is at most $P_{Z,n}(R)e^{o(n)}$. Puncture to $m=n-\lceil\sqrt n\rceil$ and sample down to $M_m(R)$ as in~\eqref{eq:chain}. Indeed $N/M_m(R)\to\infty$, and the energy increases by at most $z^{-(n-m)}=e^{o(n)}$ for a suitable sample. Since the shorter lengths hit every sufficiently large integer, all lengths give $F_-\ge E_{Z,-}$ and an attaining subsequence gives $F_+\ge E_{Z,+}$.
+\end{IEEEproof}
+
+\section{A Distance Polynomial at the Threshold}\label{app:lp}
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:energy}]
+Choose $q<v<1/2$ and $\tau(v)<s<\tau(q)$. For a difference vector $y$ of weight $i$, sum the Walsh characters $\chi_S(y)=(-1)^{\sum_{k\in S}y_k}$ of degree $j$ to obtain
+$K_j(i)=[X^j](1-X)^i(1+X)^{n-i}$.
+Form $G$ from the last $\ell=\lfloor\sqrt n\rfloor$ normalized polynomials $K_j/\sqrt{\binom nj}$ ending at degree $\lfloor ns\rfloor$, with successive coefficients $\sin(\pi k/(\ell+1))$, $1\le k\le\ell$.
+
+Multiplication by $n-2i=\sum_j\chi_{\{j\}}$ flips one element of the character index. Counting additions and removals gives adjacent matrix entries $\sqrt{(j+1)(n-j)}$ between degrees $j,j+1$ and zero elsewhere. On the selected band these entries are at least $n(\sqrt{s(1-s)}-o(1))$. The sum of adjacent sine coefficients, with zeros at the two ends outside the band, equals the central coefficient times $2\cos(\pi/(\ell+1))$. Since $2\sqrt{s(1-s)}>1-2v$, the coefficients of $(nv-i)G$ dominate those of $\gamma nG$ for some fixed $\gamma>0$ and all large $n$, including outside the band.
+
+Products of characters are characters, so $P(i)=(nv-i)G(i)^2$ has nonnegative Walsh coefficients. Its constant coefficient is at least $\gamma n\|G\|_2^2$ by orthogonality under the uniform law. Each character sums over ordered codeword differences to a square. Thus the sum of $P$ is at least $\gamma n\|G\|_2^2 M_n(r)^2$. The diagonal is negligible since $P(0)\le e^{nh(s)+o(n)}=o(M_n(r))$, using $K_j(0)=\binom nj$ and $h(s)<r$.
+
+For $i\le nv$ use Cauchy's coefficient bound on the circle of radius $l=\sqrt{\tau(v)/(1-\tau(v))}$. The maximum modulus is at angle zero since the derivative of the log modulus in $\cos\theta$ has sign
+$(n-2i)(1+l^2)-2nl\cos\theta\ge0$, using $2l/(1+l^2)=1-2v$. Throughout the band $\binom nj=e^{nh(s)+o(n)}$ by Stirling's formula. Consequently
+\[
+ \frac{P(i)}{z^i}\le e^{o(n)}(1+l)^{2n}l^{-2ns}e^{-nh(s)}
+ \left(\frac{(1-l)^2}{z(1+l)^2}\right)^i .
+\]
+The parenthesis is $v/((1-v)z)>1$. Bound the right side at $i=nv$ and use $P(i)\le0$ beyond $nv$. Comparing the ordered off-diagonal sum with $2M_n(r)F_z$ times this upper bound yields
+\[
+ F_+(r,z)\le 2\ln(1+l)-2s\ln l-h(s)+v\ln\frac{v}{(1-v)z}-r .
+\]
+Let $s\downarrow\tau(v)$. Since $(1+l)^2=2(1-v)/(1-\tau(v))$, the right side becomes $\ln2-h(v)+dv-r$. Finally let $v\downarrow q$ and use $h(q)=\ln(1+z)+dq$.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. An independent AI referee cross-checked the arguments. Lean~4 verification is pending. No separate human peer review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

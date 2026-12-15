@@ -673,6 +673,10 @@ PAPER_DIR = ROOT / "paper"
 # Primary catalog problem(s) each manuscript is about. Papers not listed here fall back to the
 # problems whose Markdown mentions `paper/<slug>`.
 PAPER_PROBLEMS = {
+    "perfect-code-radicals": ["perfect-codes-non-prime-power"],
+    "deletion-substitution-loss": ["substitution-deletion-channel"],
+    "unrestricted-pairwise-group-testing": ["adaptive-group-testing-linear-regime"],
+    "compound-bsc-z-reliability": ["compound-dmc-reliability-function"],
     "polygonal-gaussian-support": ["amplitude-constrained-mimo-awgn"],
     "mrd-agreement-process": ["mrd-code-covering-radius"],
     "pauli-hashing-gap": ["bb84-channel-quantum-capacity"],

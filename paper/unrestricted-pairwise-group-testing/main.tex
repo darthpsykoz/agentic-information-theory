@@ -1,0 +1,367 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Unrestricted Optimality of Pairwise Group Testing},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Adaptive group testing, decision trees, entropy, zero-error search}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{example}{Example}
+
+\title{Unrestricted Optimality of\\Pairwise Group Testing}
+
+\author{G\"okhan Mergen%
+\thanks{\raggedright G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+AI agents assisted with preparation and independent review. Interval arithmetic certifies the scalar inequalities. Lean~4 verification is pending.
+Companion page at \url{https://www.gokhanmergen.com/agentic-information-theory/papers/unrestricted-pairwise-group-testing.html}.
+Supplementary material at \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Optimality of Pairwise Group Testing}{Optimality of Pairwise Group Testing}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Suppose each of $n$ items is independently defective with probability $p$, and each noiseless test reports whether a chosen pool contains a defective item. We minimize the expected number of adaptive tests needed to identify every item without error. We prove that the classical pairwise procedure is optimal for every population size if and only if $1-1/\sqrt{2}\le p\le(3-\sqrt{5})/2$. This extends the known optimality interval for nested testing to arbitrary decision trees with overlapping pools. We also characterize all optimal queries. In the interior one may form new pairs before resolving earlier positive pairs, but one may never mix members of distinct unresolved pairs in a test. At the lower endpoint a final group of three offers an additional choice. The converse assigns values to disjoint blocks using their conditional supports given all other items. A correction preserved in expectation under pair operations then recovers the oscillatory term in the exact finite mean. Certified interval arithmetic establishes the scalar inequalities in the converse.
+\end{abstract}
+\begin{IEEEkeywords}
+Adaptive group testing, decision trees, entropy, zero-error search.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{fter} a pair of items tests positive, must we resolve that pair immediately? We could test a second pair, or pool one member of the first pair with a new item. These choices illustrate the distinction between nested search, which continues inside a positive group until it finds a defective, and unrestricted adaptive search. We show that postponing resolution can be optimal even when mixing items from different groups incurs a strict cost.
+
+Throughout, items are independently defective with common probability $p\in(0,1)$. We require exact identification and minimize the expected number of noiseless OR tests. Put
+\begin{equation}\label{eq:params}
+ R=1-\frac1{\sqrt 2},\qquad U=\frac{3-\sqrt5}{2},\qquad
+ q=1-p,\qquad c=\frac{2-q^2}{1+q},\qquad K=\frac{1-c}{1+q}.
+\end{equation}
+Ungar's cutoff theorem~\cite{Ungar} gives individual testing for $p\ge U$. Yao and Hwang~\cite{YH} identified $[R,U]$ as the interval of optimality of pairwise testing for every population size among nested procedures. The mean of the pairwise procedure was also obtained by Yao and Hwang~\cite{YH}. Its finite correction to $nc$ is $K(1-(-q)^n)$~\cite[author version, Cor.~2.1]{CS}. The question is whether a more general decision tree can improve it.
+
+In the formulation of \v{C}i\v{z}ikovien\.{e} and Skorniakov~\cite[author version, Sec.~3]{CS}, Yao and Hwang conjectured global optimality on $[p_0,U]$ for some $p_0\in[R,U]$. The choice $p_0=U$ would allow a single tie at the cutoff. We prove optimality on the entire interval by taking $p_0=R$, and show that no smaller lower endpoint works for every population size. This is the homogeneous question also described in~\cite[author version, Comment~1(b)]{MS}. The result for unequal probabilities in~\cite[author version, Th.~2]{MS} concerns order-preserving nested procedures. Table~\ref{tab:prior} compares the scopes.
+
+\begin{table}[!t]
+\caption{Optimal procedures for every population size}\label{tab:prior}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Probabilities & Competitors & Optimal procedure\\
+\midrule
+$p\ge U$ & Unrestricted & Individual~\cite{Ungar}\\
+$p\in[R,U]$ & Nested & Pairwise~\cite{YH}\\
+$R<p_1\le\cdots\le p_n<U$ & Nested, preserving order & Generalized pairwise~\cite{MS}\\
+$p\in[R,U]$ & Unrestricted & Pairwise (this work)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The difficulty is that successive overlapping positive tests can produce a complicated posterior. Even the marginal law of an item can change after a test that misses it. We instead condition on every other item and measure how often the support has shrunk. A test missing the item preserves this quantity in expectation. The same principle applies to a known positive pair. It yields a lower bound valid at every history, giving $nc$ at the root. Recovering the exact mean requires a second step. We identify a function preserved in expectation when forming or resolving a pair, then extend the bound to states with one positive triple. This extension captures the tie at $R$.
+
+Section~\ref{sec:model} gives the precise result. Section~\ref{sec:general} develops the converse for arbitrary histories. Section~\ref{sec:exact} recovers the finite correction and identifies the equality cases. The Appendix gives the scalar certificate.
+
+\section{Model and Main Result}\label{sec:model}
+Write $X_i=1$ for a defective item and $X_i=0$ otherwise. At each step a procedure tests a subset of $[n]$, selected using previous answers and possibly private randomness independent of the input. The answer is the OR of the selected bits. We write $T_n^*(p)$ for the minimum expected test count over procedures terminating almost surely with the correct vector.
+
+An item is \emph{fresh} if its current law is Bernoulli$(p)$ and it is independent of all other items given the history. A \emph{positive block} in the schedules below consists of independent prior bits conditioned on their OR being one, independent of all other blocks and fresh items. A pair or triple refers to a block of the corresponding size.
+
+The classical pairwise procedure tests two fresh items. If the answer is negative, both are resolved. If positive, it tests one member alone. A zero identifies the other member as defective, while a one returns that member to the fresh items. The procedure repeats, testing a final single item if necessary. Its expected cost $P_n$ satisfies
+\begin{equation}\label{eq:rec}
+ P_0=0,\qquad P_1=1,\qquad P_n=2-q^2+pP_{n-1}+qP_{n-2}\quad(n\ge2).
+\end{equation}
+Indeed, only a defective first member leaves one of the two items unresolved. Substitution gives $P_n=nc+K(1-(-q)^n)$ for all $n\ge0$.
+
+\begin{theorem}\label{thm:main}
+For fixed $p$, the pairwise procedure minimizes expected cost for every $n\ge1$ if and only if $R\le p\le U$. On this interval,
+\begin{equation}\label{eq:main}
+ T_n^*(p)=nc+K(1-(-q)^n),\qquad
+ \lim_{n\to\infty}T_n^*(p)/n=c>h_2(p),
+\end{equation}
+where $h_2$ is binary entropy in bits. For $p\in[R,U]$, ignoring known zeros in pools, a tree is optimal exactly when it stops upon identification and obeys these rules at all reachable nodes.
+\begin{enumerate}
+\item Test any two fresh items, or test either member of any positive pair alone. Both choices are available whenever feasible.
+\item Test a fresh item alone if it is the only unresolved item. At $U$ one may test any fresh item alone at any time.
+\item At $R$, if precisely three unresolved items remain and all three are fresh, one may test the three together. If positive, test any one of them alone and continue by the preceding rules.
+\end{enumerate}
+For randomized procedures this description holds for almost every fixed random seed.
+\end{theorem}
+
+For instance, with four items we may test both disjoint pairs before resolving either positive pair. This schedule differs from immediate resolution on a positive-probability event. The theorem describes the nodes of optimal trees started at the product prior. It makes no classification of the best continuation after an arbitrary suboptimal prefix.
+
+\subsection{Reduction and sharpness of the interval}
+There are finitely many inputs, each with positive probability. Thus almost every seed gives a terminating, correct deterministic procedure on all inputs. Any query with a determined answer can be contracted, saving a test whenever reached. Remove known zeros from queries. Every remaining split strictly decreases the number of supported inputs on either branch, so the reduced trees have bounded depth and there are finitely many of them. A minimum exists. Averaging shows that randomization attains it exactly when almost every seed attains it.
+
+For $p>U$, $P_2=2-q^2+p>2$. On three items, consider the triple option of the theorem followed by ordinary pairwise testing. A positive triple followed by a negative singleton leaves a positive pair, requiring $1+1/(1+q)$ further tests on average. A positive singleton leaves two fresh items. Thus the cost is
+\begin{equation}\label{eq:triple}
+ C_3=1+(1-q^3)+pP_2+(q-q^3)\left(1+\frac1{1+q}\right),
+ \qquad C_3-P_3=q(1-2q^2).
+\end{equation}
+This is a strict improvement for $p<R$. Henceforth assume $p\in[R,U]$, so $W=1-c=(1+q)K\ge0$.
+
+\section{A Converse for Arbitrary Histories}\label{sec:general}
+Fix a deterministic tree and a reachable history. After each test remove coordinates seen in negative pools. The remaining law is product Bernoulli conditioned on an increasing set, the intersection of the remaining positive constraints. Keep any forced ones. With the entire complement of a coordinate fixed, its conditional zero probability is either $q$ or zero, since changing a zero to a one preserves feasibility. Averaging gives an upper bound $q$ even after fixing any subset of the complement to feasible values. In particular, for a pool of size $k$ the negative probability $y$ satisfies $y\le q^k$ by successive conditioning.
+
+Write $H$ for the entropy in bits of the current vector and $Z$ for its number of zeros. Define
+\[
+ g(y)=1-h_2(y),\qquad L_k(y)=g(y)+kty,\qquad
+ u=\frac q{1+q}.
+\]
+Here $t\ge0$ will be fixed for each $p$. The entropy drops by $h_2(y)$ in expectation, since the answer is a function of the vector and the coordinates removed are then known. The expected zero count drops by $ky$. Thus one test plus the expected new value of $H-t\mathbb E Z$, less its old value, equals $L_k(y)$. We use this surplus to account for the constraints on efficient future tests.
+
+\subsection{Conditional supports}
+Mark disjoint singletons and pairs. Any singleton is eligible. A pair is eligible whenever its OR is known positive, even if it is dependent on other items. Its reference support is $\{01,10,11\}$, and that of a singleton is $\{0,1\}$. Fixing the entire complement of a mark gives a nonempty conditional support, called its fibre, for each feasible complement. Within each fibre the conditional weights are proportional to the original product weights. Let $e$ be the posterior probability over the complement that this fibre is a proper subset of the reference support.
+
+Give singletons value $B-Me$ and pairs value $D-Ne$, where
+\begin{equation}\label{eq:bases}
+ B=c-h_2(p)+tq,\qquad D=L_1(u)+(1-u)B.
+\end{equation}
+Let $V$ be the maximum total value of a disjoint collection, including the empty choice. For the parameters of Table~\ref{tab:parameters}, $0\le tq<B<D<.07$, $M>B$ and $N>D$. Lemma~\ref{lem:cert} in the Appendix proves the strict scalar inequalities used below by certified interval arithmetic. All finite decimals are exact rationals.
+
+A mark missed by a test retains its value in expectation. Indeed, its complement determines the answer, so the fibre for a given complement is unchanged. Any removed coordinates of the complement can be restored as zeros. Averaging the proper-fibre indicator over the two posteriors recovers $e$. This remains true if the posterior marginals change greatly.
+
+For independent fresh items and isolated positive pairs the natural marks have $e=0$. The bases make both pair operations exact. A positive pair has endpoint zero probability $u$, giving the second identity in~\eqref{eq:bases} for resolving a pair. For creating a pair we have
+\begin{equation}\label{eq:creation}
+ L_2(q^2)+(1-q^2)D=2B.
+\end{equation}
+Indeed, revealing the pair OR, then a first bit on a positive OR, then the other bit if the first is one, gives
+$2h_2(p)=h_2(q^2)+(1-q^2)h_2(u)+p h_2(p)$.
+Substitute this and $(1+q)c=2-q^2$ into~\eqref{eq:bases}.
+
+\begin{lemma}\label{lem:general}
+At every history the minimum expected remaining cost is at least
+\begin{equation}\label{eq:potential}
+ \Phi=H-t\mathbb E Z+V.
+\end{equation}
+\end{lemma}
+\begin{IEEEproof}
+At a leaf all remaining items are forced ones by upward closure. Every mark has $e=1$, so $\Phi=0$. By induction on support size it suffices to prove, for every informative query,
+\begin{equation}\label{eq:local}
+ L_k(y)+\mathbb E V_{\rm next}-V\ge0.
+\end{equation}
+Choose a maximizing collection containing only positive-value marks. Keep missed marks, and propose replacements for those touched. We may discard a replacement when its value is negative. If no marks are touched, $L_k(y)\ge0$ suffices. For the other cases write
+$\ell_z(y)=g(z)+g'(z)(y-z)$, where $g'(z)=\log_2(z/(1-z))$. Convexity gives $g\ge\ell_z$.
+
+\emph{Testing a marked singleton.}
+We have $y=q(1-e)$. Drop the mark. The surplus is bounded below by
+\[
+ \ell_{\rho}(q)+tq-B+e\{M-q(g'(\rho)+t)\}\ge0.
+\]
+Here $\rho$ is specified in Table~\ref{tab:parameters}. When $\rho=q$, the constant term is $W\ge0$ analytically.
+
+\emph{Testing one member of a marked pair.}
+Given the complement, a proper fibre forces just the tested member, just its partner, or both. Denote the probabilities of these cases by $\alpha,\beta,\gamma$. Then $e=\alpha+\beta+\gamma$ and $y=u(1-e)+q\beta$. On a positive answer mark the partner as a singleton. Its expected contribution, including branch probability, is $(1-y)B-M(p\beta+\gamma)$, since a forced partner and a positive tested member occur together with probability $p\beta+\gamma$. In particular the tested bit still belongs to the complement of the new singleton and is fixed to one on this branch. Using $\ell_u$ and~\eqref{eq:bases} gives surplus at least
+\[
+ Ne-M(p\beta+\gamma)-J(y-u),\qquad J=B-t-g'(u).
+\]
+This is nonnegative by $J>0$, $N>(q-u)J+pM$ and $N+uJ>M$.
+
+\emph{Testing two items outside marked pairs.}
+Given their complement, the two-item support is either full, precisely the three nonzero words, or forces at least one item to one. Write $\sigma,\eta$ for the probabilities of the last two cases. Then $y=q^2(1-\sigma-\eta)$. Mark the pair on a positive answer for expected value $(1-y)D-N\eta$ before any discarding.
+
+If both items were marked, their old penalties sum to at least $M(2u\sigma+\eta)$. In the middle case each is forced precisely when its partner is zero, of conditional probability $u$. In the last case at least one is always forced. Taking the tangent at $q^2$ and using~\eqref{eq:creation} gives surplus at least
+\[
+ (A+2uM)\sigma+(A+M-N)\eta,\qquad A=q^2(D-2t-g'(q^2)).
+\]
+Both coefficients are positive.
+
+If just one was marked, its value is at most $B$. Since $\eta\le1-y/q^2$, it suffices that
+\begin{equation}\label{eq:corner}
+ \ell_z(y)+2ty+\max\{0,(1-y)D-N(1-y/q^2)\}>B .
+\end{equation}
+The affine branches meet at $x=q^2(N-D)/(N-Dq^2)\in(0,q^2)$. Table~\ref{tab:parameters} chooses $z$ so that
+$g'(z)+2t<0<g'(z)+2t+N/q^2-D$ and $\ell_z(x)+2tx>B$. Thus the minimum at $x$ suffices.
+
+\emph{Remaining tests of size two through four.}
+Drop all touched marks. A marked pair of positive value has $e<D/N$. A member's zero probability is at most $v=u+(q-u)D/N$, since a proper fibre gives at most $q$. When a pair is touched we can condition on this zero first, giving $y\le vq^{k-1}$. An informative pool cannot contain both members of a marked pair. For each row of Table~\ref{tab:discard} we have $y\le w$, $L'_k(w)<0$ and $L_k(w)>m$, where $m$ bounds the value dropped. Convexity gives $L_k(y)\ge L_k(w)$.
+
+\begin{table}[!t]
+\caption{Dropping marks at arbitrary histories}\label{tab:discard}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Marks touched & $k$ & $w$ & $m$\\
+\midrule
+At least one pair & 2 & $qv$ & $2D$\\
+At least one pair & 3 & $q^2v$ & $3D$\\
+Only singletons & 3 & $q^3$ & $3B$\\
+Any & 4 & $q^4$ & $4D$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Larger tests.}
+For $5\le k\le10$ drop all touched marks, using
+\begin{equation}\label{eq:large}
+ L_k(y)\ge g(q^k)> kD+W.
+\end{equation}
+Here $g$ decreases up to $1/2$ and $q^k<1/2$. For $k\ge11$ retain touched marks on positive answers only. For a mark with base $b_0$ and penalty coefficient $m_0$ the expected loss is at most $b_0 y+m_0q^{k-1}$. Indeed, on a complement with some other queried item positive the fibre does not change. On the exceptional complements all $k-1$ other queried items are zero, and the weighted increase in the proper-fibre indicator is bounded by their total probability. With $Q=.72>q$, the total loss is at most $k(.07Q^k+.46Q^{k-1})$. This decreases for $k\ge11$ since $12Q/11<1$, and
+\begin{equation}\label{eq:tail}
+ g(Q^{11})>11(.07Q^{11}+.46Q^{10})+W.
+\end{equation}
+Thus the surplus exceeds $W$ in both size ranges. This reasoning also works starting from any specified collection of positive-value marks, with its value in place of $V$ in~\eqref{eq:local}. This observation will be useful below.
+\end{IEEEproof}
+
+\section{The Finite Correction and All Optimal Queries}\label{sec:exact}
+At the root the lower bound~\eqref{eq:potential} gives $n(h_2(p)-tq+B)=nc$. For $p<U$ this misses a positive term even when only one item remains. A useful correction must be preserved in expectation under both pair operations. To see how, consider a state of $s$ fresh items, $r$ independent positive pairs and $j\in\{0,1\}$ positive triples, with all blocks independent. Ignore forced ones. Put
+\[
+ X(s,r)=\mathbf 1_{\{r=0\}}(-q)^s,\qquad
+ F_0(s,r)=K(1-X(s,r)).
+\]
+With no pairs this is the required correction. With a pair outstanding the sign oscillation disappears, because resolving the last pair returns one fresh item with probability $1/(1+q)$ and none with probability $u$.
+
+To handle the competitive three-item test near $R$, put
+\begin{equation}\label{eq:corrections}
+ \begin{aligned}
+ S&=L_3(q^3)-3B, & d&=K-\frac{S}{1-q^3},\\
+ f&=\frac{2Kq^3}{1-q^3}, & F_1(s,r)&=d+fX(s,r).
+ \end{aligned}
+\end{equation}
+These constants are chosen so a fresh triple tested from a state with $j=0$ transfers the bound exactly to its children. The cost of a suboptimal decision will then appear in the continuation.
+
+\begin{lemma}\label{lem:special}
+In these states every procedure has expected remaining cost at least
+\begin{equation}\label{eq:sharp}
+ H-t\mathbb E Z+sB+rD+F_j(s,r).
+\end{equation}
+For $j=1$ equality is possible only if $p=R$ and $s=r=0$.
+\end{lemma}
+\begin{IEEEproof}
+The first four terms are available from Lemma~\ref{lem:general}, marking all fresh items and pairs and leaving the triple unmarked. We can use this bound even when $F_1$ is negative. Induct on the number of supported words, proving the strictness assertion simultaneously. A leaf has $s=r=j=0$ and $F_0=0$.
+
+For a query, take the surplus in~\eqref{eq:local} with the specified marks, and with any proposed marks in the children. Add the expected corrections for children where we use~\eqref{eq:sharp} with their natural marks. It suffices to reach $F_j(s,r)$. In the other children use Lemma~\ref{lem:general}, even if overlapping constraints have destroyed the block structure.
+
+\emph{Pair operations.}
+Forming a pair changes $(s,r)$ to $(s-2,r)$ or $(s-2,r+1)$ with probabilities $q^2,1-q^2$. Resolving one changes it to $(s,r-1)$ or $(s+1,r-1)$ with probabilities $u,1-u$. In both transitions $\mathbb E X_{\rm next}=X$, by $q^2=(-q)^2$ and $u-q(1-u)=0$. The uncorrected surplus vanishes by~\eqref{eq:bases} and~\eqref{eq:creation}, so the corrected calculation is exact for both $j$. For $j=1$ the positive child has a pair or a fresh item respectively. Its bound is strict by induction, hence so is the parent bound.
+
+\emph{Testing three fresh items.}
+The uncorrected surplus is $S$ with no mark on a resulting triple. When $j=0$ we have
+\begin{equation}\label{eq:pass}
+ F_0(s,r)=S+q^3 F_0(s-3,r)+(1-q^3)F_1(s-3,r)
+\end{equation}
+by $X(s,r)=-q^3X(s-3,r)$ and~\eqref{eq:corrections}. The positive child gives strictness unless $p=R$, $s=3$ and $r=0$. When $j=1$, use only Lemma~\ref{lem:general} in both children. Since $s\ge3$, $X\le q^4$ and $S>d+fq^4\ge F_1$.
+
+\emph{Testing one member of the positive triple.}
+Let
+\[
+ a=\frac{q-q^3}{1-q^3},\qquad b=\frac{q^2-q^3}{1-q^3}
+\]
+be the probabilities that one specified member or two specified members are zero, respectively. A negative answer leaves a positive pair, and a positive answer leaves two fresh items. Including both successor corrections gives the surplus
+\[
+ L_1(a)+aD+2(1-a)B+K-(1-a)Kq^2 X .
+\]
+Subtract $F_1=d+fX$. The difference is minimized at $X=1$, where it equals
+\begin{equation}\label{eq:tie}
+ \frac{q(1-2q^2)}{1-q^3}.
+\end{equation}
+Indeed, $X=1$ means $s=r=0$. Start with three fresh items and apply~\eqref{eq:pass}. The negative child is a leaf, and the positive child is exactly this state. After testing a member of the triple the pair operations are exact, as is a final singleton since $F_0(1,0)=W=L_1(q)-B$. Thus the difference multiplied by $1-q^3$ is $C_3-P_3$ in~\eqref{eq:triple}, giving~\eqref{eq:tie}. This quantity is positive for $p>R$. At $R$, $K>0$ makes the slope in $X$ strictly negative, so equality requires $X=1$.
+
+\emph{A fresh singleton.}
+The certified bounds
+\begin{equation}\label{eq:limits}
+ S>0,\qquad S>d+fq^4,\qquad K>d+fq^2,\qquad W>d+f
+\end{equation}
+and $f\ge0$ imply $F_1<W$, and $F_1<K$ if $r>0$ or $s\ge1$. In fact $X\le q^2$ in the latter cases. Also $F_0\le W$, with $F_0=K$ if $r>0$. Testing a fresh singleton gives uncorrected surplus $L_1(q)-B=W$, enough even when discarding both successor corrections. For $p<U$ equality requires $j=0$, $s=1$ and $r=0$, since $X\ge-q$ with equality only there among states with $j=0$. At $U$, $F_0$ vanishes identically.
+
+\emph{All other queries.}
+Table~\ref{tab:mixed} gives strict inequalities for the remaining tests of size at most four. The middle column is a lower bound on the sum of $L_k(y)$ and the proposed successor gains from touched blocks. The right column bounds the value of the touched marks plus the required parent correction from above. We discard touched marks and successor corrections except in the indicated third row. There a negative answer, of probability $aq$, creates an independent positive pair and leaves no triple, so the gain is $D+F_0(s-1,r+1)=D+K$ on that branch.
+
+\begin{table}[!t]
+\caption{Strict inequalities for mixed and larger queries. In each row the middle entry exceeds the last.}\label{tab:mixed}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Query & Available & Required\\
+\midrule
+Two members of the triple & $g(b)$ & $W$\\
+One triple member and one pair member & $g(au)$ & $D+K$\\
+One triple member and one fresh item & $L_2(aq)+aq(D+K)$ & $B+K$\\
+One pair member and one fresh item & $L_2(uq)$ & $B+D+K$\\
+One member from each of two pairs & $g(u^2)$ & $2D+K$\\
+Three items touching a pair & $g(uq^2)$ & $3D+W$\\
+Three touching the triple but no pair & $g(aq^2)$ & $2B+W$\\
+Four touching no pair & $g(q^4)$ & $4B+W$\\
+Four touching a pair & $g(uq^3)$ & $4D+W$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the first row the two queried items belong to the same triple, so $y=b$. In the next four rows independence across blocks gives the displayed negative probabilities. For three or four items, condition first on a queried pair member being zero if present, or on a queried triple member being zero in the seventh row. The other zero probabilities are at most $q$ successively. These upper bounds on $y$ lie below $1/2$ since $u,a<q$ and $q^2\le1/2$, so monotonicity of $g$ suffices. A test containing an entire positive block is deterministic and was excluded. For $k\ge5$, the surplus already exceeds $W$ by~\eqref{eq:large} and~\eqref{eq:tail}. This exhausts the possibilities.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main}]
+At $(s,r,j)=(n,0,0)$, Lemma~\ref{lem:special} gives precisely $P_n$. Equation~\eqref{eq:rec} supplies attainment, and division by $n$ gives the limit. The strict entropy gap is $B-tq>0$. The two small populations in Section~\ref{sec:model} prove necessity.
+
+At each informative split both children have positive probability. Every strict surplus, or strict continuation bound in an exact transition, therefore excludes equality. Starting with $j=0$, the only remaining choices are the pair operations, the specified singleton tests, and the final triple at $R$. After a positive final triple only a singleton can attain equality, by Table~\ref{tab:mixed}. Conversely, each allowed transition is exact for~\eqref{eq:sharp} with its corrected children, including the singleton at $U$ and the triple sequence at $R$ by~\eqref{eq:tie}. Every schedule obeying the rules terminates because support size decreases. Induction from its leaves proves attainment.
+\end{IEEEproof}
+
+\section{Conclusion}
+On $[R,U]$ the freedom to interleave independent pair operations explains how distinct adaptive schedules can have precisely the same expected cost. A pool crossing two unresolved pairs always costs strictly more along an otherwise optimal history. The obstruction at $R$ comes from a three-item comparison. It determines the interval for simultaneous optimality at every population size, leaving open how far the limiting pairwise rate remains optimal below $R$.
+
+\appendix[Scalar Certificate]\label{app:cert}
+Table~\ref{tab:parameters} specifies the constants. At a shared endpoint either row works. The first and last intervals extend past $R$ and $U$ for the numerical checks only. Indeed $2(1-.29289)^2>1$ and $(1-.382)^2<.382$. In the table $x=q^2(N-D)/(N-Dq^2)$.
+\begin{table}[!t]
+\caption{Parameters and numbers of accepted closed intervals}\label{tab:parameters}
+\centering\small
+\begin{tabular}{@{}lcccccr@{}}
+\toprule
+$p$ & $t$ & $M$ & $N$ & $\rho$ & $z$ & Count\\
+\midrule
+$[.29289,.31]$ & .008 & .21 & $.211+.65(p-.2928)$ & .54 & $x$ & 105\\
+$[.31,.33]$ & .024 & .46 & .35 & .60 & $x$ & 15\\
+$[.33,.36]$ & 0 & .46 & .35 & .60 & $x$ & 24\\
+$[.36,.376]$ & 0 & .46 & .35 & .60 & .38 & 5\\
+$[.376,.382]$ & 0 & .46 & .35 & $q$ & .38 & 7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+\begin{lemma}[Proved by certified interval arithmetic]\label{lem:cert}
+For every row of Table~\ref{tab:parameters} the quantities below are positive.
+\begin{align*}
+ &B-tq,\quad D,\quad M-B,\quad N-D,\quad D-B,\quad .07-D,\\
+ &M-q(g'(\rho)+t),\quad J,\quad N-(q-u)J-pM,\quad N+uJ-M,\\
+ &A+2uM,\quad A+M-N,\quad -g'(z)-2t,\quad g'(z)+2t+N/q^2-D,\\
+ &\ell_z(x)+2tx-B.
+\end{align*}
+On the first four rows $\ell_\rho(q)+tq-B>0$ as well. For each row of Table~\ref{tab:discard}, $-L'_k(w)>0$ and $L_k(w)-m>0$. The strict scalar comparisons in~\eqref{eq:large} for $5\le k\le10$, in~\eqref{eq:tail}, in~\eqref{eq:limits}, and in all nine rows of Table~\ref{tab:mixed} hold.
+\end{lemma}
+\begin{IEEEproof}
+We give the arithmetic and subdivision rules to reproduce the calculation. Use inclusive intervals with integer endpoints in units of $10^{-18}$. Round each lower endpoint down and upper endpoint up. Add and subtract by endpoint arithmetic, multiply using the extrema of the four products, and evaluate nonnegative integer powers on nonnegative intervals at their endpoints. For division by a positive interval choose the divisor endpoint giving the smaller quotient at the lower numerator and the larger quotient at the upper numerator.
+
+Compute $\log_2 v$ at each positive endpoint by scaling $v$ by $2^m$ into $[1,2)$, dividing its natural logarithm by an enclosure of $\ln 2$, then subtracting $m$. For $1\le w\le2$ put $z_0=(w-1)/(w+1)$. Use
+\[
+ \ln w=2\sum_{i=0}^{19}\frac{z_0^{2i+1}}{2i+1}+\epsilon,\qquad
+ 0\le\epsilon\le\frac{2}{41\cdot3^{41}(1-1/9)}<10^{-18}.
+\]
+This follows by summing the geometric tail since $z_0\le1/3$. Enclose the initial power by rounding $z_0$ and advance each power by multiplying its bounds by the exact rational $z_0^2$ with outward rounding. Round the summands separately and add one upper unit. Use monotonicity for logarithms. For $g$ evaluate $1+y\log_2 y+(1-y)\log_2(1-y)$ at both endpoints, taking extrema and including zero as the minimum if the interval contains $1/2$. For $g'$ use the difference of the two logarithms.
+
+For each parameter row start with its full closed interval. Evaluate $B$ as $c-1+g(q)+tq$, $D$ as in~\eqref{eq:bases}, and the remaining expressions as displayed, always subtracting the smaller side of a claimed strict comparison from the larger. Accept the box if every resulting lower endpoint is positive. Otherwise split at the floor of the midpoint in integer units and retain the split point in both children. The calculation terminates with the counts shown in Table~\ref{tab:parameters}, testing 44 comparisons per accepted interval in the first four rows and 43 in the last. No equality at an irrational endpoint is inferred from rounding. In particular the missing singleton comparison on the last row follows on the desired domain from $W=(q^2-p)/(1+q)\ge0$.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+AI agents conducted this work under human direction. An independent AI referee cross-checked the arguments and the interval certificate. Lean~4 verification is pending. No separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

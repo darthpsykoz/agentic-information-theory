@@ -1,0 +1,278 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Radical Bounds for the Lloyd Roots of Perfect Two-Error-Correcting Codes},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Perfect codes, Lloyd polynomial, Hamming space, abc triples}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\rad}{rad}
+
+\title{Radical Bounds for the Lloyd Roots of Perfect Two-Error-Correcting Codes}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+AI research agents assisted in preparing this draft, and an independent AI referee checked the proofs and computation. Lean~4 verification is pending.
+Companion page at \url{https://www.gokhanmergen.com/agentic-information-theory/papers/perfect-code-radicals.html}.
+Supplementary material at \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Radical Bounds for Perfect Codes}{Radical Bounds for Perfect Codes}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+A perfect two-error-correcting code partitions a Hamming space into balls of radius two. We study the arithmetic restrictions that such a partition would impose on the two integral roots of the Lloyd polynomial. Divide the smaller root, the difference of the roots, and the larger root by their common divisor to obtain a primitive sum $a+b=c$. Write $P$ for the product of the distinct primes dividing $abc$. For every alphabet of size at least six and every such code with at least two codewords, we prove $c>P^{16/7}/800$ by elementary means. The argument first divides a quadratic identity by the square of the common divisor. Two resulting congruences restrict the primes in the roots and their difference. A further divisibility counts each prime at least five in the difference twice and yields the exponent $16/7$. An exhaustive integer calculation gives the complementary bound $c>P^{23/11}$, with no initial cutoff on the alphabet size or length. Neither argument assumes linearity of the code or a conjecture on primitive sums. The bounds give necessary conditions and leave the general existence question open.
+\end{abstract}
+\begin{IEEEkeywords}
+Perfect codes, Lloyd polynomial, Hamming space, radical of an integer, $abc$ triples.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{C}{an} a Hamming space over an alphabet of non-prime-power size be partitioned into balls of radius two with at least two centers? One difficulty is that even the alphabet size $q$ is unknown. For a fixed $q$, Cazorla Garc\'ia~\cite[Secs.~4--5]{Cazorla} tests candidate lengths from Diophantine equations against Lloyd's theorem. A route to varying $q$ starts with the two Lloyd roots $r<s$. Their difference $d=s-r$ satisfies the identity of Reuvers~\cite[Lemma~3.2.7(e)]{Reuvers}
+\begin{equation}\label{eq:reuvers}
+ q(d^2-1)=2(r+s-3).
+\end{equation}
+Sphere packing restricts the primes of $rs$ to those dividing $2q$. Bennett~\cite[Sec.~2]{Bennett} exploits the resulting pair of close integers with restricted prime factors.
+
+Sambale~\cite[Thm.~9]{Sambale} shows that every prime of $d$ divides $q$ as well. Put
+\[
+ g=\gcd(r,s),\qquad (a,b,c)=(r,d,s)/g,\qquad P=\rad(abc),
+\]
+where $\rad(m)$ denotes the product of the distinct primes dividing $m$. Then $a+b=c$ is a sum of pairwise coprime positive integers, and $P\le 2q$. Table~\ref{tab:comparison} compares bounds for this same sum. All codes considered have at least two centers.
+
+\begin{table}[t]
+\centering
+\caption{Strict lower bounds on the largest term of the primitive sum}\label{tab:comparison}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Alphabet condition & Lower bound on $c$\\
+\midrule
+Sambale~\cite[Thm.~15]{Sambale} & $q\ge10$ & $0.0018P^{3/2}$\\
+Sambale~\cite[p.~11]{Sambale} & $q\ge10$, $\gcd(q,6)=1$ & $0.046P^2$\\
+Theorem~\ref{thm:elementary}, elementary & $q\ge6$ & $\max\{P^{9/4}/520,P^{16/7}/800\}$\\
+Theorem~\ref{thm:unit}, computer-assisted & $q\ge6$ & $P^{23/11}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+How far do the known restrictions already go? With $k=4(n-2)/q^2$, the larger root exceeds $kq(q-1)/4$. Since $g\mid 5k+1$~\cite[proof of Thm.~12]{Sambale}, we have $k/g\ge1/6$. Together with $P\le2q$ this already gives $c/P^2>(1-1/q)/96>1/120$ for $q\ge6$. To improve the exponent beyond two, we must account for the possibility that $g$ absorbs most of the factor $k$. We show that, when $q<k^2$, two integers of size $O((k/g)^2)$ account for every prime in $P$ except possibly two and three. This gives exponent $9/4$. To do better, we retain a square of the product of the gap primes in a third divisibility and compare that product with $b$ itself.
+
+Section~\ref{sec:prelim} derives the required spectral conditions. Section~\ref{sec:elementary} proves the elementary bounds. Section~\ref{sec:unit} reduces the unit-constant bound to a finite calculation, detailed in the Appendix. The proofs use neither the numerical exclusions in~\cite{Sambale} nor any conjectural upper bound for $c$. They give no matching examples and do not exclude all primitive sums.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+Let $Q$ be a set of $q\ge6$ letters and $C\subseteq Q^n$ a code with $|C|\ge2$. Assume throughout that the closed balls of Hamming radius two centered on $C$ partition $Q^n$. Distinct centers have distance at least five, since otherwise a shortest path contains a word within two steps of both. Thus $n\ge5$. With $u=n(q-1)$ the ball size is
+\[
+ V=1+u+\binom n2(q-1)^2,\qquad |C|V=q^n.
+\]
+We give a spectral derivation of the facts used below, including the gap condition of~\cite[Thm.~9]{Sambale}.
+
+Let $A$ and $A_2$ be the matrices of the distance-one and distance-two relations, and $f$ the indicator of $C$. Counting two-step walks gives $A^2=uI+(q-2)A+2A_2$. Hence
+\[
+ (A^2+(4-q)A+(2-u)I)f=2(I+A+A_2)f=2\mathbf1.
+\]
+In each coordinate let $J$ be the all-ones matrix. The projections $J/q$ and $I-J/q$ split the coordinate space into constants and functions of mean zero. Sum the tensor products with exactly $i$ mean-zero factors to form $E_i$. These projections sum to the identity, $q^n E_i$ is integral, and $AE_i=(u-qi)E_i$ because the coordinate adjacency matrix $J-I$ has eigenvalues $q-1,-1$.
+
+For $i>0$ with $E_i f\ne0$, the index $i$ is therefore a zero of twice the radius-two Lloyd polynomial
+\[
+ L(i)=(u-qi)^2+(4-q)(u-qi)+2-u.
+\]
+Choose $z,w$ at distances one and two from the same center. Then $f(z)=f(w)=0$ while $(Af)(z)=1$ and $(Af)(w)=0$. If at most one nonconstant level occurred, $Af$ would be a linear combination of $f$ and $\mathbf1$. Thus $L$ has two distinct integral zeros $1\le r<s\le n$. Subtracting the values of $(A-(u-qs)I)f$ at $z,w$ gives
+\[
+ 1=qd\big((E_rf)(z)-(E_rf)(w)\big),\qquad d\mid q^{n-1}.
+\]
+This uses perfect coverage in addition to the arithmetic of the roots.
+
+The coefficients give $q^2rs=2V$ and $q(r+s-3)=2(q-1)(n-2)$. Substitution in $d^2=(r+s)^2-4rs$ gives~\eqref{eq:reuvers}. Thus $q^2(d^2-1)=4(q-1)(n-2)>0$. Since $\gcd(q^2,q-1)=1$, we obtain the parametrization of~\cite[Prop.~3]{Sambale}
+\begin{align}
+ k&=\frac{4(n-2)}{q^2}=\frac{d^2-1}{q-1}\in\mathbb Z_{>0},\label{eq:k}\\
+ 4r&=kq(q-1)+6-2d,\qquad 4s=kq(q-1)+6+2d.\label{eq:roots}
+\end{align}
+
+Every prime of $rs$ divides $2q$, and when $q$ is odd the product $rs$ is divisible by two exactly once. For any odd prime $p\mid rs$, reducing~\eqref{eq:roots} modulo $p\mid q$ gives $d\equiv\pm3$, hence $k\equiv-8\pmod p$. Each prime of $d$ divides $q$, so also divides $k-1$ by~\eqref{eq:k}. These restrictions agree with~\cite[Cor.~5 and discussion after Thm.~9]{Sambale}. In particular,
+\begin{equation}\label{eq:support}
+ P\le2q,\qquad P\le 2(k+8)b .
+\end{equation}
+Since $g\mid d$ and $g\mid4r=q(d^2-1)+6-2d$, we have $g\mid q-6$. Each prime of $g$ divides both $q$ and $q-6$, so $g=2^\alpha3^\beta$ for nonnegative integers $\alpha,\beta$.
+
+\section{Elementary Radical Bounds}\label{sec:elementary}
+\begin{theorem}\label{thm:elementary}
+For every code as in Section~\ref{sec:prelim}, its primitive sum satisfies
+\[
+ c>\max\{P^{9/4}/520,\ P^{16/7}/800\}.
+\]
+\end{theorem}
+
+Write $X$ for the product of the distinct primes at least five dividing $rs$, and $Y$ for the analogous product for $d$, using one for an empty product. Then
+\begin{equation}\label{eq:xy}
+ X\mid k+8,\quad Y\mid k-1,\quad \gcd(X,Y)=1,\quad
+ Y\mid b,\quad P\le6XY.
+\end{equation}
+Indeed, a prime common to $rs$ and $d$ divides $g$. When $k=1$, $Y\mid k-1$ is vacuous.
+
+\begin{lemma}\label{lem:targets}
+The numbers
+\[
+ h=\frac{5k+1}{g},\qquad j=\frac{q-25k-11}{g^2}
+\]
+are integers with $b^2=h^2+kj$. Moreover,
+\begin{equation}\label{eq:targets}
+ X\mid169j-21h^2,\quad Y\mid h^2+j,\quad
+ XY^2\mid D:=9q-(k-1)(k+8).
+\end{equation}
+\end{lemma}
+\begin{IEEEproof}
+Reduce $d^2=k(q-1)+1$ modulo $g$ using $q\equiv6$. This gives $g\mid5k+1$ and so $\gcd(g,k)=1$. The identity
+\[
+ d^2-(5k+1)^2=k(q-25k-11)
+\]
+now gives the asserted integrality and the equation for $b^2$.
+
+Modulo $X$ we have $q\equiv0$ and $k\equiv-8$. Thus $g^2j\equiv189$ and $gh\equiv-39$. Since $169\cdot189=21\cdot39^2$, we may cancel $g^2$ to obtain the first divisibility. The second follows by reducing $b^2=h^2+kj$ modulo $Y$. Finally $X\mid D$ directly, while
+\[
+ D=(k+8)d^2-(k-1)(k+9)q
+\]
+is divisible by $Y^2$ because $Y$ divides each of $d,k-1,q$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:elementary}]
+Put
+\[
+ t=k/g,\qquad \lambda=2q/P,\qquad W=20c/P^2.
+\]
+We have $\lambda\ge1$ and $t\ge1/6$ since $g\le5k+1$. From $4s>kq(q-1)$ and $d\le\sqrt{kq}$ we get
+\begin{equation}\label{eq:scale}
+ W>\max\left\{t\lambda^2,\ \lambda\,\frac{k}{k+8}\sqrt{q/k}\right\}.
+\end{equation}
+Indeed $W>5tq(q-1)/P^2$. Replacing $P$ by $2q/\lambda$ twice gives the first term. Using this substitution once and $P\le2(k+8)\sqrt{kq}/g$ for the other factor gives the second. In both cases $5(1-1/q)/4>1$.
+
+We prove
+\begin{equation}\label{eq:goal}
+ P<26^4W^4,\qquad P^2<40^7W^7 .
+\end{equation}
+Whenever $P\le11000W^2$, both follow immediately from $W>1/6$, since $11000\cdot6^2<26^4$ and $11000^2\cdot6^3<40^7$.
+
+\emph{Large alphabet, $q\ge k^2$.}
+Here $0<D\le9q$ since $(k-1)(k+8)<9k^2$. Thus $P^2\le36X D\le324Xq$, or $P\le162\lambda X$. If $k=1$, then $X\mid9$ forces $X=1$. Since $W>\lambda^2/6$ and $\lambda\ge1$, this gives $P\le162\lambda<5832W^2$. If $k=2$, then $Y=1$ and $X\mid10$ gives $X\le5$, so $P\le30<1080W^2$. For $k\ge3$, $X\le k+8\le4k$ and $W>\lambda\sqrt{k}/4$. Consequently $P\le648\lambda k<10368W^2$.
+
+\emph{Case of equality, $D=0$.}
+Now $q<k^2$ and $k>1$. The identity $9d^2-(k-1)^2(k+9)=kD$ shows that $m=3d/(k-1)$ has square $k+9$, so $m$ is a positive integer. As $g\mid5k+1$, we get
+\[
+ \gcd(g,k-1)\mid6,\qquad \gcd(g,m)\mid44
+\]
+by $5m^2=5k+45$. The latter gcd divides four since $g$ has no primes other than two and three. As $g\mid3d=(k-1)m$, we have $g/\gcd(g,k-1)\mid\gcd(g,m)$, giving $g\le24$. Therefore $P\le 2q<2k^2\le1152W^2$.
+
+\emph{Remaining range, $q<k^2$ and $D\ne0$.}
+Here $k\ge3$, $5t<h\le(16/3)t$, and
+\[
+ h^2<29t^2,\qquad -h^2/k<j<q/g^2<t^2.
+\]
+In particular $0<h^2+j<30t^2$. Also $169j-21h^2<0$, and its absolute value is less than $29(169/3+21)t^2<2300t^2$. Lemma~\ref{lem:targets} now yields
+\[
+ X<2300t^2,\qquad Y<30t^2.
+\]
+Thus $P<414000t^4<26^4W^4$.
+
+For the stronger exponent we bound $Y$ in two different ways. First, $|D|\le9k^2$ and $XY^2\mid D$ give
+\[
+ P^2\le36X|D|<36\cdot2300\cdot9\,t^2 k^2,\qquad P<864tk.
+\]
+Second, $Y\le b\le t\sqrt{q/k}$ implies $P<13800t^3\sqrt{q/k}$. Squaring and substituting $q=\lambda P/2$ gives $Pk<13800^2t^6\lambda/2$. Multiplying by $P/k<864t$ eliminates $k$ and yields
+\[
+ P^2<432\cdot13800^2\, t^7\lambda<40^7W^7 ,
+\]
+using~\eqref{eq:scale}. This proves~\eqref{eq:goal}. Taking fourth and seventh roots, respectively, and substituting $W=20c/P^2$ proves the theorem.
+\end{IEEEproof}
+
+\section{A Bound With Unit Constant}\label{sec:unit}
+
+\begin{theorem}\label{thm:unit}
+Under the same hypotheses, $c>P^{23/11}$.
+\end{theorem}
+
+The proof uses the following finite exclusion. We state the search domain separately to distinguish the exact computation from the reduction to bounded parameters.
+
+\begin{proposition}[Proved by exact integer computation]\label{prop:search}
+Let $T=460$, $U=920$, and let $B_k=U$ for $k\ge8$ and $B_k=4140$ otherwise. Take all positive integers $g,h,k,b$ with
+\begin{align*}
+ g&=2^\alpha3^\beta\le TU^2,\quad \alpha,\beta\in\mathbb Z_{\ge0},\\
+ h&\le2301,\qquad 5k=gh-1,\qquad k<Tg,\\
+ b&\le\min(TU,kB_k/g),\qquad b^2\equiv h^2\pmod k .
+\end{align*}
+Set $d=gb$, $q=1+(d^2-1)/k$ and $n=2+kq^2/4$. No choice satisfies all three conditions below.
+\begin{enumerate}
+\item $q,n$ are integers, $q\ge6$, and $\rad(d)$ divides both $q$ and $k-1$.
+\item $L$ has integral roots $1\le r<s\le n$ with $\gcd(r,s)=g$.
+\item $\rad(rs)\mid 2q$.
+\end{enumerate}
+\end{proposition}
+\begin{IEEEproof}
+The exhaustive calculation in the Appendix leaves $1612$ entries after the first two conditions. All fail the third.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:unit}]
+First we show $j\ne0$ for an actual code. Otherwise $q=25k+11$, $d=5k+1\ge6$, and $q=5d+6\ge36$. Equation~\eqref{eq:roots} gives $4s=d(qd-3)$. Every odd prime of $qd-3$ must divide $q$, so it must be three. If three occurs, then $3\mid q$ implies $3\mid d$, whence $9\mid qd$ and $3$ occurs only once in $qd-3$. For even $q$ this factor is odd. For odd $q$ there are at most three factors of two in $4s$, counted with multiplicity. This forces $qd-3\le24$, a contradiction.
+
+Suppose now that $c\le P^{23/11}$. Theorem~\ref{thm:elementary} gives $P^{15/77}<800$, hence $P^{1/11}<23$ because $800^7<23^{15}$. Thus $W\le20P^{1/11}<460$. By~\eqref{eq:scale},
+\[
+ t<T,\qquad \sqrt{q/k}<460(1+8/k)\le B_k .
+\]
+For $k\ge8$ the nonvanishing of $j$ yields
+\[
+ g^2\le |q-25k-11|\le\max(q,25k+11)\le U^2k<TU^2g.
+\]
+Also $b\le t\sqrt{q/k}<TU$. For $k\le7$ use $g\le5k+1\le36$ and $b<7\cdot4140<TU$. In either range $b\le kB_k/g$, and $h=5t+1/g<2301$. The congruence on $b$ follows from Lemma~\ref{lem:targets}. All three tests of Proposition~\ref{prop:search} follow from Section~\ref{sec:prelim}, a contradiction.
+\end{IEEEproof}
+
+\section{Conclusion}
+The primitive sum of the Lloyd roots and their difference would have quality $\log c/\log P>23/11$, with an asymptotic lower bound tending to $16/7$ as $P$ grows. The key divisibility comes from a difference of two terms, each divisible by the square of every gap prime at least five. The exhaustive search uses this argument to bound parameters only for a putative violation of the unit-constant inequality. Primitive sums of higher quality remain outside this exclusion. At radius one there is just one Lloyd root, so this construction of a primitive sum is unavailable.
+
+\appendix
+\section{Reproducing the Finite Exclusion}
+
+The supplementary Python implementation uses integer arithmetic throughout the enumeration. Table~\ref{tab:counts} records all loop counts, including the redundant endpoint $h=2301$.
+
+\begin{table}[ht]
+\centering
+\caption{Exhaustive enumeration in Proposition~\ref{prop:search}}\label{tab:counts}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Stage & Entries\\
+\midrule
+Pairs $(g,h)$ giving integral $1\le k<Tg$ & $129\,259$\\
+Triples $(g,h,b)$ satisfying the gap congruence and bounds & $5\,358\,779$\\
+After the alphabet, length, and gap tests & $16\,866$\\
+After the Lloyd root and gcd tests & $1\,612$\\
+After the root prime test & $0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Generate $g$ by multiplying successive powers of two by successive powers of three up to the stated limit. For each $h$ recover $k$ and test its range. Put $M=\min(TU,\lfloor kB_k/g\rfloor)$. Since $gh=5k+1$, $h$ is invertible modulo $k$. For $k\le10^8$, factor $k$ by trial division. The classes of $b$ are $h$ times the square roots of unity modulo $k$. For each odd prime power the roots are $\pm1$ since the gcd of two integers differing by two divides two. Modulo two there is one class, and modulo four both signs occur. Modulo $2^e$ for $e\ge3$, one of $v-1,v+1$ for an odd root $v$ is twice an odd number, so the other is divisible by $2^{e-1}$. Both signs and their translates by $2^{e-1}$ work. Combine the local classes by the Chinese remainder theorem, taking the unique class for $k=1$, and list all positive representatives up to $M$. For $k>10^8$ instead run through the integers $j$ with $1\le h^2+kj\le M^2$ and retain the positive integer square roots whenever the radicand is a square.
+
+Recover $d,q,n$ as in Proposition~\ref{prop:search}. Test divisibility of $\rad(x)$ into a positive integer $y$ by repeatedly dividing $x$ by $\gcd(x,y)$ until reaching one or a nonunit coprime to $y$. Skip the test against $k-1$ when $k=1$. For integral parameters passing the first condition put $Z=2(q-1)(n-2)+3q$. The discriminant identity $Z^2-8V=q^2d^2$ follows from~\eqref{eq:k}. Recover the roots as $(Z\pm\sqrt{Z^2-8V})/(2q)$ and apply the last two conditions. The final test checks only prime divisors, so no large power $q^n$ is required.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. An independent AI referee checked the proofs and reproduced the exact integer calculation for the finite exclusion. Lean~4 verification is pending. No separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
