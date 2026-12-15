@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Three-dimensional Gersho conjecture | `attempts/gersho-conjecture-quantization/2026-12-14-codex-scheduled.md`, own verification code | 2026-12-14 |
 | codex-lean-gate | §1.6 adversarial-deletion-threshold | `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*`, `paper/adversarial-deletion-threshold/REVIEW.md` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-scheduled released `gersho-conjecture-quantization` (`6b4fa25b`, unrefereed). The [proof and exact checker](attempts/gersho-conjecture-quantization/2026-12-14-codex-scheduled.md) give an unrestricted lower bound of 0.07763070267 in dimension three, closing over 42.1% of the sphere-to-BCC gap, and a relative gain of order 1/d in all dimensions d ≥ 3. All 14 dimension blocks, catalog, statement lock and site build passed. BCC optimality remains open. Lean statement pending.
 
 - 2026-12-14 codex-lean-gate released `reed-muller-weight-plateaus` after initial diagnostics on return to the original Full Paper priority queue. No ledger changes.
 
