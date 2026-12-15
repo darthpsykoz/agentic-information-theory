@@ -15,13 +15,18 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.TrimmingSimulato
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.OptimizedDeletionDerivatives
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.InformationRowMean
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.ReferenceInformationDensity
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.GlobalInformationConverse
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import Mathlib.Tactic
 
 /-! The finite aggregation step in the noisy group-testing converse. -/
 
 namespace InfoTheory.PaperProofs.NoisyGroupTestingThreshold
+
+open MeasureTheory Filter
+open scoped Topology
 
 noncomputable def threshold (θ p : ℝ) : ℝ :=
   sSup ((fun x => min (rowInformation p x / (1 - θ)) (rowDeletion θ p x)) ''
@@ -108,6 +113,151 @@ theorem aggregateConverse_verified {ι : Type*} (rows : Finset ι) (hrows : rows
   refine ⟨c, ?_⟩
   rintro _ ⟨y,hy,rfl⟩
   exact (min_le_right _ _).trans (hc ⟨y,hy,rfl⟩)
+
+private theorem threshold_pos {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) : 0 < threshold θ p := by
+  let x := Real.log 2
+  have hx : 0 < x := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  have hxc : x ∈ Set.Icc (Real.log 2) 1 :=
+    ⟨le_rfl, by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]⟩
+  have hI : 0 < rowInformation p x := by
+    have hbc (z : ℝ) : binaryEntropy z = Real.binEntropy z := by
+      simp only [binaryEntropy,Real.binEntropy,Real.log_inv]
+      ring
+    have hInner : p+(1-2*p)*Real.exp (-x) = 1/2 := by
+      dsimp [x]
+      rw [Real.exp_neg, Real.exp_log (by norm_num)]
+      ring
+    unfold rowInformation
+    rw [hInner,hbc,hbc]
+    apply sub_pos.mpr
+    exact Real.binEntropy_strictMonoOn ⟨hp.1.le, by simpa [one_div] using hp.2.le⟩
+      (by norm_num) hp.2
+  let q := Real.exp (-x)
+  have hq : q ∈ Set.Ioo (0 : ℝ) 1 :=
+    ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr (neg_neg_of_pos hx)⟩
+  have hg := tiltGain_half_pos hp
+  have hg' := tiltGain_mem_Ico hp (show (1/2 : ℝ) ∈ Set.Icc (0 : ℝ) (1/2) by norm_num)
+  have hLog : 0 < logMoment p (1/2) q := by
+    have hl : 0 < 1-q*tiltGain p (1/2) := sub_pos.mpr
+      ((mul_le_of_le_one_left hg.le hq.2.le).trans_lt hg'.2)
+    exact neg_pos.mpr (Real.log_neg hl (sub_lt_self (1 : ℝ) (mul_pos hq.1 hg)))
+  have hMoment := deletionTiltBudget_bounds hθ.1 hθ.2 hp
+    (fun _ : Fin 1 => ⟨q,⟨hq.1.le,hq.2.le⟩⟩) (s := 1/2) (by norm_num)
+  simp only [Fin.sum_univ_one] at hMoment
+  have hden : 0 < θ+(1/2)*(1-θ) := add_pos_of_pos_of_nonneg hθ.1
+    (mul_nonneg (by norm_num) (sub_nonneg.mpr hθ.2.le))
+  have hM : 0 < deletionTiltMaximum θ p q :=
+    (div_pos hLog hden).trans_le ((div_le_iff₀ hden).mpr (by rwa [mul_comm]))
+  have hF : 0 < rowDeletion θ p x := by
+    rw [rowDeletion_eq_mul_max hθ.1 hθ.2 hp.1 hp.2 hx.le]
+    exact mul_pos hx hM
+  have hbounded : BddAbove ((fun y => min (rowInformation p y/(1-θ)) (rowDeletion θ p y)) ''
+      Set.Icc (Real.log 2) 1) := by
+    obtain ⟨h,_,_⟩ := rowDeletion_concave hθ hp
+    obtain ⟨c,hc⟩ := isCompact_Icc.bddAbove_image h.continuousOn
+    refine ⟨c,?_⟩
+    rintro _ ⟨y,hy,rfl⟩
+    exact (min_le_right _ _).trans (hc ⟨y,hy,rfl⟩)
+  exact (lt_min (div_pos hI (sub_pos.mpr hθ.2)) hF).trans_le
+    (le_csSup hbounded ⟨x,hxc,rfl⟩)
+
+set_option maxHeartbeats 1200000 in
+/-- Theorem 1(1) for deterministic non-adaptive designs: exact recovery
+probability tends uniformly to zero below the printed threshold. -/
+theorem strongConverse_deterministic {θ p ε : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
+    {γ : ℝ} (hγ : 0 < γ) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ (T : ℕ) (pool : Fin T → Finset (Fin n))
+      (decoder : Finset (Fin n) → (Fin T → Bool) → ℝ),
+      let k := ⌊(n : ℝ)^θ⌋₊
+      (T : ℝ) ≤ (1-ε)*k*Real.log n/threshold θ p →
+      (∀ S y, 0 ≤ decoder S y) → (∀ y, ∑ S ∈ supports k, decoder S y = 1) →
+      originalDecoderSuccess p pool k decoder ≤ γ := by
+  let B := threshold θ p
+  let C := 1/B
+  let α := ε*(1-θ)/2
+  let δ := ε/2
+  have hB : 0 < B := threshold_pos hθ hp
+  have hC : 0 < C := div_pos one_pos hB
+  have hτ : 0 < 1-θ := sub_pos.mpr hθ.2
+  have hα : 0 < α := by dsimp [α]; positivity [hε.1]
+  have hδ : 0 < δ := by dsimp [δ]; positivity [hε.1]
+  have hγ' : 0 < γ/2 := by positivity
+  have hL := (Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))).eventually_ge_atTop 1
+  filter_upwards [trim_rows_reveal_hubs hθ hp hC.le (γ := γ) hγ',
+    modifiedDecoder_localDeletionEvidence_lower hθ hp hC (show 0 ≤ 4*C by positivity) hγ' hδ,
+    modifiedDecoder_globalInformation_lower hθ hp hC (show 0 ≤ 4*C by positivity) hγ' hα,
+    hL,eventually_ge_atTop (1 : ℕ)] with
+      n htrim hlocal hglobal hnL hn T pool decoder k hT hd hnorm
+  let L := Real.log n
+  change 1 ≤ L at hnL
+  have hL₀ : 0 < L := zero_lt_one.trans_le hnL
+  have hn₁ : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hk₀ : 0 < k := Nat.floor_pos.mpr (Real.one_le_rpow hn₁ hθ.1.le)
+  have hkpos : (0 : ℝ) < k := by exact_mod_cast hk₀
+  have hT' : (T : ℝ) ≤ C*k*L := by
+    change (T : ℝ) ≤ (1-ε)*(k : ℝ)*L/B at hT
+    calc
+      _ ≤ (1-ε)*(k : ℝ)*L/B := hT
+      _ ≤ (1 : ℝ)*(k : ℝ)*L/B := div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith [hε.1]) hkpos.le) hL₀.le) hB.le
+      _ = _ := by dsimp [C]; ring
+  by_contra hnot
+  have hStart : γ ≤ originalDecoderSuccess p pool k decoder := (lt_of_not_ge hnot).le
+  let D := ⌈L^4⌉₊
+  let cap := 4*(n : ℝ)*L/k
+  let H := trimmingHubs (trimLargeRows pool cap) D
+  let Q := eraseTrimmingHubs (trimLargeRows pool cap) H
+  obtain ⟨hHub,hRow,_,hQH,hDeg,_,decoderMod,hmd,hmnorm,hsuccess⟩ :=
+    htrim T pool decoder hT' hd hnorm hStart
+  have hs : γ/2 ≤ modifiedDecoderSuccess p H Q k decoderMod := by
+    change γ-γ/2 ≤ modifiedDecoderSuccess p H Q k decoderMod at hsuccess
+    linarith only [hsuccess]
+  have hi := hglobal T Q H decoderMod hT' hHub hRow hDeg hmd (fun _ => (hmnorm _).le) hs
+  have hf := hlocal T Q H decoderMod hT' hHub hRow hQH hDeg hmd (fun _ => (hmnorm _).le) hs
+  let z (j : Fin T) := normalizedPool n k (Q j).card
+  have hT₀ : 0 < T := by
+    by_contra hnT
+    have hzero : T = 0 := by omega
+    have hsum : ∑ j, rowDeletion θ p (z j) = 0 := by
+      haveI : IsEmpty (Fin T) := by rw [hzero]; infer_instance
+      exact Finset.sum_of_isEmpty _
+    change (1-δ)*(k : ℝ)*L ≤ ∑ j, rowDeletion θ p (z j) at hf
+    rw [hsum] at hf
+    exact (not_le_of_gt (mul_pos (mul_pos (by dsimp [δ]; linarith [hε.2]) hkpos) hL₀)) hf
+  have hmin : (1-δ)*(k : ℝ)*L ≤
+      min ((∑ j, rowInformation p (z j))/(1-θ)) (∑ j, rowDeletion θ p (z j)) := by
+    apply le_min _ hf
+    apply (le_div_iff₀ hτ).mpr
+    have he : (1-δ)*(k : ℝ)*L*(1-θ) = (1-θ-α)*(k : ℝ)*L := by dsimp [δ,α]; ring
+    rw [he]
+    exact hi
+  have hAgg := aggregateConverse_verified (Finset.univ : Finset (Fin T))
+    ⟨⟨0,hT₀⟩,Finset.mem_univ _⟩ z (fun _ _ => by dsimp [z, normalizedPool]; positivity) hθ hp
+  simp only [Finset.card_univ, Fintype.card_fin] at hAgg
+  have hHigh : (T : ℝ)*B ≤ (1-ε)*(k : ℝ)*L := (le_div_iff₀ hB).mp hT
+  have hLow : (1-δ)*(k : ℝ)*L ≤ (1-ε)*(k : ℝ)*L := hmin.trans (hAgg.trans hHigh)
+  have hg : 0 < (ε-δ)*(k : ℝ)*L := mul_pos (mul_pos (by dsimp [δ]; linarith [hε.1]) hkpos) hL₀
+  nlinarith only [hLow,hg]
+
+/-- The same uniform strong converse for randomized designs with a
+design-dependent randomized decoder. -/
+theorem strongConverse_randomized {θ p ε : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
+    {γ : ℝ} (hγ : 0 < γ) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ (T : ℕ)
+      (μ : MeasureTheory.Measure (Fin T → Finset (Fin n))) [MeasureTheory.IsProbabilityMeasure μ]
+      (decoder : (Fin T → Finset (Fin n)) → Finset (Fin n) → (Fin T → Bool) → ℝ),
+      let k := ⌊(n : ℝ)^θ⌋₊
+      (T : ℝ) ≤ (1-ε)*k*Real.log n/threshold θ p →
+      (∀ pool S y, 0 ≤ decoder pool S y) → (∀ pool y, ∑ S ∈ supports k, decoder pool S y = 1) →
+      (∫ pool, originalDecoderSuccess p pool k (decoder pool) ∂μ) ≤ γ := by
+  filter_upwards [strongConverse_deterministic hθ hp hε hγ] with n hn T μ hμ decoder k hT hd hnorm
+  calc
+    _ ≤ ∫ _pool, γ ∂μ := MeasureTheory.integral_mono MeasureTheory.Integrable.of_finite
+      MeasureTheory.Integrable.of_finite (fun pool => hn T pool (decoder pool) hT (hd pool) (hnorm pool))
+    _ = _ := by rw [MeasureTheory.integral_const, MeasureTheory.probReal_univ, one_smul]
 
 open Lean Elab Command in
 run_cmd do
