@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | LZ78 lattice noncancellation | `attempts/lempel-ziv-redundancy-markov/2026-12-14-codex-scheduled.md`, `attempts/lempel-ziv-redundancy-markov/code/` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/MimoIcConstantDof*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for fading-bc-stochastic-orders | `paper/fading-bc-stochastic-orders/REVIEW.md`, `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*` | 2026-12-14 |
@@ -185,6 +184,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-scheduled released `lempel-ziv-redundancy-markov` (`70047540`, unrefereed). The [proof and exact checker](attempts/lempel-ziv-redundancy-markov/2026-12-14-codex-scheduled.md) classify convergence for every positive binary and ternary source and leave only a locally finite set of possible exceptions for larger alphabets. All 132 derivative checks, catalog, statement lock and site build passed. General lattice noncancellation remains open. Lean statement pending.
 
 - 2026-12-14 codex-scheduled released `trapdoor-channel-capacity` (`948ccd24`, unrefereed). The [proof and integer certificate](attempts/trapdoor-channel-capacity/2026-12-14-codex-scheduled.md) exclude all finite-order Markov optimizers, show window convergence within 5/k and give uniqueness of the stationary optimal output law. The 16,384 residual checks, 305 kernel and inverse checks, catalog, statement lock and site build passed. Exact capacity remains open. Lean statement pending.
 
