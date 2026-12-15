@@ -1,3 +1,8 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalEnergy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularLayerEntropyLower
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockConditionalEntropyLower
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalVarianceEntropyLower
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoOperationalNoise
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoDirectInterferenceDPI
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.VarianceEntropyLower
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedEntropyLower
@@ -637,7 +642,13 @@ run_cmd do
       ``vectorGaussian_coordinate_sq_integral, ``smoothedBlock_energy_le,
       ``bounded_density_ajn_entropy_lower,
       ``gaussianDensityCeiling_pos, ``varianceConditional_entropy_lower,
-      ``directRealObservation_probability, ``directInterferedObservation_information_le] do
+      ``directRealObservation_probability, ``directInterferedObservation_information_le,
+      ``mimoConditionalOutput_eq_noise,
+      ``varianceSmoothed_referenceEntropy_lower,
+      ``blockFlatten_gaussian_cost, ``smoothedBlock_referenceEntropy_lower,
+      ``triangular_input_entropy_lower,
+      ``realFrame_coordinate_sq_le, ``realFrame_energy_le, ``complexLinearMap_energy_le,
+      ``complexLinearMap_block_energy_le] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
