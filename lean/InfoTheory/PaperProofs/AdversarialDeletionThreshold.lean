@@ -296,6 +296,30 @@ theorem singleEndedCeiling {m D t : ℝ} (hm : m ∈ Set.Ioo (0 : ℝ) 1)
   exact ⟨hgn, mul_lt_mul_of_pos_right (by linarith) hn,
     hgn.trans_eq (by ring)⟩
 
+/-- Proposition 5 on balanced inputs. The sums of the two words' savings
+are controlled block by block. The usable gain is their smaller total. -/
+theorem singleEndedBlockCeiling {ι : Type*} [Fintype ι] {m D t n : ℝ}
+    (hm : m ∈ Set.Ioo (0 : ℝ) 1) (hD : 0 < D) (ht : 0 < t)
+    (hbudget : t + m*D ≤ (1 - m)/2) (hc : 0 < 1/2 - D/(2*t))
+    (hn : 0 < n) (width left right : ι → ℝ)
+    (hwidth : ∑ i, width i ≤ n/2)
+    (hblock : ∀ i, left i + right i ≤ m*D*width i) :
+    let gain := min (∑ i, left i) (∑ i, right i)
+    gain ≤ m*D*(n/2)/2 ∧
+    m*D*(n/2)/2 < ((3 - 2*Real.sqrt 2)/8)*n ∧
+    ((3 - 2*Real.sqrt 2)/8)*n < 0.02145*n ∧
+    gain < ((3/2 - Real.sqrt 2)*n)/4 := by
+  intro gain
+  have htotal := Finset.sum_le_sum (s := Finset.univ) (fun i _ => hblock i)
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum] at htotal
+  have hpair := htotal.trans (mul_le_mul_of_nonneg_left hwidth (mul_pos hm.1 hD).le)
+  have hg : gain ≤ m*D*(n/2)/2 := by
+    unfold gain
+    linarith [min_le_left (∑ i, left i) (∑ i, right i),
+      min_le_right (∑ i, left i) (∑ i, right i)]
+  obtain ⟨h1,h2,h3⟩ := (singleEndedCeiling hm hD ht hbudget hc).2.2 n hn _ le_rfl
+  exact ⟨hg,h1,h2,hg.trans_lt h3⟩
+
 /-- The exact margins used for the unique and fixed-list deletion thresholds. -/
 noncomputable def deletionMargin (j : ℕ) : ℝ :=
   if j = 2 then pairGain / 2 else listGain j / 2
@@ -640,6 +664,41 @@ theorem alphabet_zero (hq : 2 ≤ Fintype.card α) (hL : 1 ≤ L)
   obtain ⟨A,hA⟩ := alphabet_size α hq hL hδ.2 (Or.inl hδ.1)
   exact (zeroDeletionListRate_of_quasipolynomial α hL δ A hA).1
 
+/-- The endpoint convention in the paper. Rate at one is zero, and
+including zero cannot change the supremum of a subset of (0,1). -/
+theorem deletionListThreshold_eq_open (hq : 2 ≤ Fintype.card α) (hL : 1 ≤ L) :
+    deletionListThreshold α L = sSup {δ ∈ Set.Ioo (0 : ℝ) 1 | 0 < deletionListRate α L δ} := by
+  let S := {δ ∈ Set.Ioo (0 : ℝ) 1 | 0 < deletionListRate α L δ}
+  let T := {δ ∈ Set.Icc (0 : ℝ) 1 | 0 < deletionListRate α L δ}
+  have h1 : deletionListRate α L 1 = 0 :=
+    alphabet_zero α hq hL ⟨(alphabetCutoff_bounds hq hL).2, le_rfl⟩
+  have hs : BddAbove S := ⟨1,fun _ hx => hx.1.2.le⟩
+  have ht : BddAbove T := ⟨1,fun _ hx => hx.1.2⟩
+  have hsub : S ⊆ T := fun _ hx => ⟨⟨hx.1.1.le,hx.1.2.le⟩,hx.2⟩
+  have hzero : 0 ≤ sSup S := by
+    by_cases h : S.Nonempty
+    · obtain ⟨x,hx⟩ := h
+      exact hx.1.1.le.trans (le_csSup hs hx)
+    · rw [Set.not_nonempty_iff_eq_empty.mp h, Real.sSup_empty]
+  change sSup T = sSup S
+  by_cases h : T.Nonempty
+  · refine le_antisymm (csSup_le h ?_) ?_
+    · intro x hx
+      rcases hx.1.1.eq_or_lt with hz | hz
+      · exact hz ▸ hzero
+      have hx1 : x < 1 := hx.1.2.lt_of_ne fun e => by
+        have he := hx.2
+        rw [e,h1] at he
+        exact lt_irrefl _ he
+      exact le_csSup hs (show x ∈ S from ⟨⟨hz,hx1⟩,hx.2⟩)
+    · by_cases h' : S.Nonempty
+      · exact csSup_le_csSup ht h' hsub
+      · obtain ⟨x,hx⟩ := h
+        rw [Set.not_nonempty_iff_eq_empty.mp h', Real.sSup_empty]
+        exact hx.1.1.trans (le_csSup ht hx)
+  · rw [Set.not_nonempty_iff_eq_empty.mp h,
+        Set.not_nonempty_iff_eq_empty.mp (fun hs => h (hs.mono hsub))]
+
 theorem alphabet_unique (hq : 2 ≤ Fintype.card α) :
     deletionListThreshold α 1 ≤ 1 - (191-4*Real.sqrt 5)/(178*Fintype.card α) := by
   have h := deletionListThreshold_le_of_zero_above α
@@ -763,7 +822,8 @@ run_cmd do
       ``nestedResidual_counts, ``nestedTokenDemandCount, ``thresholdTokenDemandCount,
       ``nestedTokenDemandSandwich, ``thresholdTokenDemandSandwich,
       ``demandUnpairedAt_iff_label, ``mem_observedResidual_iff_label, ``removeCommonPrefix, ``slidingDeficit_eq_total, ``integerIntervalDeficitLipschitz,
-      ``listMarginAsymptotic, ``listParameters, ``singleEndedCeiling, ``pairGain_exact,
+      ``listMarginAsymptotic, ``listParameters, ``singleEndedCeiling, ``singleEndedBlockCeiling,
+      ``deletionListThreshold_eq_open, ``pairGain_exact,
       ``pairAlpha_exact,
       ``pairScalarBounds, ``pairCutoffBounds, ``pairCost_at_gain,
       ``pairCost_deriv_at_gain, ``pairCost_concave, ``pairCost_tangent,

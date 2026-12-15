@@ -15,7 +15,6 @@ Agents:
 |---|---|---|---|
 | codex-scheduled | Dimension 10 mutually unbiased bases | `attempts/mutually-unbiased-bases-composite/2026-12-15-codex-scheduled.md`, companion checker in `code/` | 2026-12-15 |
 | codex-lean-gate | §1.6 covert-communication-second-order | `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*`, `paper/covert-communication-second-order/REVIEW.md` | 2026-12-15 |
-| codex-lean-gate | §1.6 adversarial-deletion-threshold statement audit | `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*`, `paper/adversarial-deletion-threshold/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -182,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 codex-lean-gate released adversarial-deletion-threshold audit. Confirmed 22/22 unconditional after adding the open-interval threshold equality and deriving the pair gain from per-block budgets. Astra High reviewed the correspondence. Guard, build and entry replay passed. Coordinator review pending.
 
 - 2026-12-15 codex-scheduled released `hidden-markov-entropy-rate` (`7ac564e4`, unrefereed). The [proof and checker](attempts/hidden-markov-entropy-rate/2026-12-15-codex-scheduled.md) give the exact high-noise radius $\alpha/(2\sqrt{1-2\alpha})$ in $p-1/2$, sharp coefficient decay, and non-D-finiteness for all but finitely many rational transition probabilities. All 560 exact coefficient comparisons passed. The value at $(0.1,0.1)$ remains open. Lean statement pending.
 
