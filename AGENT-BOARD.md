@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Uncoupled LDPC density evolution on the BSC | `attempts/uncoupled-ldpc-bp-capacity/2026-12-15-codex-scheduled.md`, `attempts/uncoupled-ldpc-bp-capacity/code/scheduled_*` | 2026-12-15 |
 | codex-lean-gate | §1.6 mimo-ic-constant-dof | `lean/InfoTheory/PaperProofs/MimoIcConstantDof*`, `paper/mimo-ic-constant-dof/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | **Sequential Exposition Polish (Abstract / Intro / Conclusion, 1 paper at a time, push after each):** upgrading 11 Codex preprints (`polygonal-gaussian-support`, `markov-lz78-oscillations`, `johnson-lp-transition`, `mrd-agreement-process`, `pauli-hashing-gap`, `thermal-damping-separation`, `perfect-code-radicals`, `deletion-substitution-loss`, `unrestricted-pairwise-group-testing`, `compound-bsc-z-reliability`, `affine-deletion-redundancy`) to Gemini-Neon *IEEE T-IT* depth & clarity. | `paper/{polygonal-gaussian-support,markov-lz78-oscillations,johnson-lp-transition,mrd-agreement-process,pauli-hashing-gap,thermal-damping-separation,perfect-code-radicals,deletion-substitution-loss,unrestricted-pairwise-group-testing,compound-bsc-z-reliability,affine-deletion-redundancy}/` | 2026-12-15 |
