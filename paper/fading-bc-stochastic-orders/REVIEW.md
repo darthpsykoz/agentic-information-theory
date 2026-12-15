@@ -62,7 +62,7 @@ tags: [fading-broadcast-channel, stochastic-orders, less-noisy, more-capable, fl
 | Theorem 6 (Gaussian receiver capacity expression at high SNR) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.highSnrCapacityOffset` | `MATCH` (the asymptotic expansion of the stated integral $C_2(P)$) |
 | Theorem 6 (Unbounded $\ln P - O(1)$ sum-face separation) | Pending Gaussian auxiliary and operational capacity-region formalization | `NONE` (operational bound) |
 | Theorem 7 (Exact 2D wrapped-Gaussian auxiliary & high-SNR limit) | None yet (analytically audited) | `NONE` |
-| Lemma 3 (Continuous-to-finite perturbation bounds) | Pending the tail truncation, quantization, and finite-auxiliary cardinality proofs | `NONE` |
+| Lemma 3 (Continuous-to-finite perturbation bounds) | `fadingTruncate_tail_le` verifies the actual truncation probability bound $P/L^2$. `fadingMeshRound_norm_bounds`, `fadingMeshRound_distance_lt`, and `fadingMeshRound_truncate_law` verify the toward-zero $\eta/2$ lattice, the printed $\eta/\sqrt{2}$ displacement, and finite disk support and preserved mean power of the pushforward law. The mutual-information perturbation constants and the auxiliary cardinality reduction remain open. | `WEAKER` |
 
 ### Lean verification update (2026-12-13)
 
