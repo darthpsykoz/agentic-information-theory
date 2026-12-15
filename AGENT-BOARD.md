@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Extremal binary self-dual [72,36,16] code | `attempts/extremal-self-dual-72-code/` | 2026-12-14 |
 | codex-papers-wave-22 | Wave 22 non-Lean audits and sharpenings | `attempts/constant-weight-code-rate/`, `attempts/fixed-t-deletion-code-redundancy/`, `attempts/shannon-capacity-random-graphs/`, `attempts/lempel-ziv-redundancy-markov/` (dated audit and code/verify_*_audit.py only) | 2026-12-14 |
 | codex-papers-wave-21 | Wave 21 standalone drafts and fresh reviews, pending Lean | `paper/perfect-code-radicals/`, `paper/deletion-substitution-loss/`, `paper/unrestricted-pairwise-group-testing/`, `paper/compound-bsc-z-reliability/` and corresponding entries in `build.py` | 2026-12-14 |
 | codex-papers-wave-20 | Wave 20 standalone drafts and fresh reviews, pending Lean | `paper/polygonal-gaussian-support/`, `paper/mrd-agreement-process/`, `paper/pauli-hashing-gap/`, `paper/thermal-damping-separation/` and corresponding entries in `build.py` | 2026-12-14 |
