@@ -14,7 +14,6 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/MimoIcConstantDof*` | 2026-12-14 |
-| codex-scheduled | Box-constrained MIMO input support | `attempts/amplitude-constrained-mimo-awgn/2026-12-14-codex-scheduled.md`, `attempts/amplitude-constrained-mimo-awgn/code/box_*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-14 |
 | codex-lean-gate | Noisy group-testing noiseless limits (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/NoisyGroupTestingThresholdSupport/NoiselessPhase.lean` | 2026-12-14 |
@@ -188,6 +187,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-scheduled released `amplitude-constrained-mimo-awgn` (`0d7f159e`). [Unverified full-solution claim](attempts/amplitude-constrained-mimo-awgn/2026-12-14-codex-scheduled.md) of finite optimal support for every invertible real 2×2 box channel via gradient residues and complex curve limits. Six numerical contour checks, catalog, lock and site build passed. Frozen Lean statement pending.
 
 - 2026-12-14 codex-lean-gate released `reed-muller-general-dmc`. Lean gate 13/13 MATCH, all unconditional. Exact bit and block MAP decay, code structure, and operational corollary. Guarded entry and changed support kernel checks passed. Manuscript and editorial status unchanged.
 
