@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiFineAccounting
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiSignatureCount
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiClock
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiSchedule
@@ -617,7 +618,13 @@ run_cmd do
       ``Rotation.le_stop_iff, ``Rotation.schedule_valid, ``Rotation.clock_word,
       ``Rotation.virtual_clock,
       ``Rotation.credit_digits, ``Rotation.depth_slots, ``Rotation.signature_count,
-      ``Rotation.recorded_permitted, ``Rotation.recorded_signature_count] do
+      ``Rotation.recorded_permitted, ``Rotation.recorded_signature_count,
+      ``Rotation.fine_mono, ``Rotation.fine_nonneg, ``Rotation.fine_interval,
+      ``Rotation.fine_sliding, ``Rotation.discarded_charge, ``Rotation.phase_average,
+      ``Rotation.phase_lower, ``Rotation.surviving_width, ``Rotation.zero_scale,
+      ``Rotation.majority_runs, ``Rotation.piece_deficit_bound, ``Rotation.grid_deficit,
+      ``Rotation.allPieces_deficit, ``Rotation.fine_accounting, ``Rotation.Survivor.account,
+      ``Rotation.signature_schedule] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
