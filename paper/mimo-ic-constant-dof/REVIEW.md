@@ -148,7 +148,9 @@ python3 certify_hull.py --r1 6    # former Corollary 4 (WSJ d*, M <= 6); superse
 
 `usersOutputJoint_additive`, `nested_vectorGaussian_eq_flat` and `usersGaussian_map_le_volume` express the projected user noise as a surjective image of an independent Gaussian vector and bound its density. `usersSmoothedOutput_joint_bound` and `usersSmoothedOutput_conditionalKL_ne_top` then prove the required domination and finite output conditional KL.
 
-`conditionalTranslate_referenceEntropy` and `conditional_shift_coarsen_entropy` handle a shift determined by the conditioning variables and a measurable function of those variables at the receiver. `ajn_smoothed_shifted_layer` in `ShiftedAjnLayer` includes both changes and needs no additional KL or density assumptions. `conditional_block_chain` in `ConditionalBlockChain` proves the finite-time chain rule with the actual prefix at each time, assuming finite block KL and integrable costs. The listed supports and entry passed kernel replay.
+`conditionalTranslate_referenceEntropy` and `conditional_shift_coarsen_entropy` handle a shift determined by the conditioning variables and a measurable function of those variables at the receiver. `ajn_smoothed_shifted_layer` in `ShiftedAjnLayer` includes both changes and needs no additional KL or density assumptions. `conditional_block_chain` in `ConditionalBlockChain` proves the finite-time chain rule with the actual prefix at each time, assuming finite block KL and integrable costs.
+
+`smoothedBlockJoint_past_factor` in `SmoothedBlockPast` separates the independent noise at the current time from the noisy observation history. `receiverBlock_past_eq` in `BlockReceiver` identifies the corresponding history and observation at the receiver, including measurable shifts. `blockUnflatten_gaussian` and `smoothedBlockJoint_conditionalKL_ne_top` verify the input block KL condition under finite coordinate moments and positive variance. The listed supports and entry passed kernel replay.
 
 ### Proposition 2 verification details
 

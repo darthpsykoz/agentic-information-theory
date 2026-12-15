@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedBlockKL
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockFlatten
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockReceiver
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedBlockPast
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ShiftedAjnLayer
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.UsersSmoothedOutputKL
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.UsersSmoothedOutputBound
@@ -471,7 +475,12 @@ run_cmd do
       ``conditional_block_prefix_kl_finite, ``conditional_block_chain,
       ``additiveJoint_fst, ``usersSmoothedOutput_joint_bound,
       ``usersSmoothedOutput_conditionalKL_ne_top,
-      ``conditionalTranslate_coordinate_sq, ``ajn_smoothed_shifted_layer] do
+      ``conditionalTranslate_coordinate_sq, ``ajn_smoothed_shifted_layer,
+      ``smoothedBlockJoint_probability, ``latentPastJoint_probability, ``product_noise_split,
+      ``smoothedBlockJoint_past_factor, ``latentPastJoint_coordinate_sq_integrable,
+      ``receiverBlock_past_eq,
+      ``blockUnflatten_apply, ``blockUnflatten_add, ``blockUnflatten_gaussian,
+      ``blockFlatten_apply, ``smoothedBlockJoint_unflatten, ``smoothedBlockJoint_conditionalKL_ne_top] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
