@@ -1,3 +1,10 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalCrossMarginal
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalCrossLaw
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReverseHullCard
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.FlagFrameSpanning
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerFrameReconstruction
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.FlagFrames
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReverseHullFlag
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalTriangularShift
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalFlagGeometry
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalTriangular
@@ -552,7 +559,14 @@ run_cmd do
       ``layerSynthesizeLinear, ``physicalCrossLayerMap, ``physicalHigherLayerShift,
       ``fin_sum_prefix_of_later_zero, ``physicalCrossLayerMap_apply, ``physicalCross_expansion,
       ``realFrame_eq_zero_of_lower, ``physicalCrossLayerMap_eq_zero_of_flag, ``physicalCrossLayerMap_diagonal_geometry,
-      ``physicalCross_eq_triangular, ``physicalHigherLayerShift_measurable, ``physicalHigherLayerShift_sq_integrable] do
+      ``physicalCross_eq_triangular, ``physicalHigherLayerShift_measurable, ``physicalHigherLayerShift_sq_integrable,
+      ``topFirstEdgeFlag_of_hull_flag,
+      ``flag_transmit_layers_orthogonal, ``flag_transmit_frame_orthonormal,
+      ``layerFrameCoordinate_complex, ``layerFrame_reconstruct,
+      ``flag_transmit_frame_span_of_card,
+      ``reverse_hull_frame_card,
+      ``physicalNoisyInputLaw_probability, ``physicalNoisyInputLaw_map_coordinates, ``physicalCrossOutputLaw_eq_triangular,
+      ``physicalCrossOutputLaw_snd_eq_triangular] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

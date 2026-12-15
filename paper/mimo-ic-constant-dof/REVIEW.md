@@ -128,6 +128,8 @@ python3 certify_hull.py --r1 6    # former Corollary 4 (WSJ d*, M <= 6); superse
 
 ### Lemma 4 verification details
 
+`topFirstEdgeFlag_of_hull_flag` reverses the hull order so each prefix consists of the higher layers. `flag_transmit_frame_orthonormal`, `reverse_hull_frame_card` and `flag_transmit_frame_span_of_card` give an orthonormal family of exactly M vectors spanning the transmit space. `layerFrame_reconstruct` recovers every complex input from these coordinates. `physicalCrossOutputLaw_eq_triangular` and `physicalCrossOutputLaw_snd_eq_triangular` identify the joint law and the output marginal of the projected sum over users $i\ne j$ under independent Gaussian smoothing. The entry and supports passed kernel replay.
+
 `MimoIcConstantDofSupport.ConditionalSmoothing` identifies the Gaussian-smoothed conditional law via `smoothedJoint_condKernel`. `ConditionalSmoothingDensity` gives `smoothedConditional_eq_withDensity` and `smoothedConditionalDensity_le`. `ConditionalSmoothingMoment` proves `smoothedConditional_coordinate_sq_ae`.
 
 `smoothedConditional_ajn_integrable` in `ConditionalSmoothingAjn` proves integrability of g and g log(1+g) for the conditional density g. `usersJoint_condKernel` and `usersOutputJoint_condKernel` in `ConditionalUsers` prove conditional independence of arbitrary independent user pairs and identify the output conditional law after a measurable map. `ConditionalSmoothingVariance` and `ConditionalSmoothingVarianceMoment` give `varianceSmoothedJoint_condKernel`, `varianceSmoothedDensity_le`, `varianceConditional_coordinate_sq_ae` and `varianceConditional_ajn_integrable` for independent Gaussian smoothing with any positive variance.
