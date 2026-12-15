@@ -20,6 +20,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentAffi
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BesselComputability
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.RationalQuadrature
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.ComputableSpectrum
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.CosineWitnessApproximation
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDual
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.JordanEnvelope
@@ -3275,6 +3276,7 @@ run_cmd do
       ``subunitBesselSpan_subset_rational_closure, ``exists_entropyApproximation_rational_affine,
       ``exists_planarFourierWitness_near, ``computableSpectrumInverse_six_derivatives,
       ``computableSpectrumInverse_abs_le_sixth, ``computableSpectrumInverse_tail,
+      ``exists_smoothCosineWitness_near_strict,
       ``besselKernel_c0, ``entropyTarget_c0, ``entropyKernelIntegrand,
       ``entropyKernelConstant, ``entropyKernelIntegrand_integrable, ``bessel_entropy_kernel_identity,
       ``bessel_entropy_kernel_split, ``bernstein_hat_weight, ``bernstein_weight_tail,

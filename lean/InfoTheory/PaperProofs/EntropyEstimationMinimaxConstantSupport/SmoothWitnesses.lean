@@ -2212,7 +2212,8 @@ theorem exists_planarFourierWitness_near (σ : SignedMeasure ℂ) {b : ℝ} (hb 
       (∀ ξ : ℂ, ‖ξ‖ ≤ b' → planarWitnessFourier τ ξ = 0) ∧
       (∀ ξ : ℂ, B < ‖ξ‖ → planarWitnessFourier τ ξ = 0) ∧
       τ.totalVariation univ ≤ σ.totalVariation univ ∧
-      (P → (∫ z, ‖z‖^2 ∂τ.totalVariation) < M) ∧
+      (P → Integrable (fun z : ℂ => ‖z‖^2) τ.totalVariation ∧
+        (∫ z, ‖z‖^2 ∂τ.totalVariation) < M) ∧
       |(∫ᵛ z, f z ∂<•τ) - (∫ᵛ z, f z ∂<•σ)| < η := by
   classical
   let e := planarWitnessSmallScale
@@ -2289,7 +2290,10 @@ theorem exists_planarFourierWitness_near (σ : SignedMeasure ℂ) {b : ℝ} (hb 
   · intro hp
     have hl := planarWitnessConvolution_scaled_secondMoment_le S K δ hSi
       planarWitnessBandKernel_secondMoment planarWitnessBandKernel_centered
-    exact hl.trans_lt (show m + δ^2 * K₂ * V < M from (ite_eq_left hp : M' = M) ▸ hkb)
+    obtain ⟨hκcenter,hκmoment,_⟩ := planarWitnessScaleKernel_moments K δ
+      planarWitnessBandKernel_secondMoment planarWitnessBandKernel_centered
+    have hi := (planarWitnessConvolution_secondMoment_le S κ hSi hκmoment hκcenter).1
+    exact ⟨hi, hl.trans_lt (show m + δ^2 * K₂ * V < M from (ite_eq_left hp : M' = M) ▸ hkb)⟩
   · change dist (∫ᵛ z, f z ∂<•S) (∫ᵛ z, f z ∂<•σ) < η/2 at hn
     change dist (∫ᵛ z, f z ∂<•τ) (∫ᵛ z, f z ∂<•S) < η/2 at hk
     rw [← Real.dist_eq]
@@ -2324,7 +2328,7 @@ theorem exists_planarSmoothWitness_near (σ : SignedMeasure ℂ) {b : ℝ} (hb :
     exact ⟨le_of_not_gt (fun h => hξ (hlow ξ h.le)),
       le_of_not_gt (fun h => hξ (hhigh ξ h))⟩
   obtain ⟨g, hg, hRg⟩ := planarWitnessFourier_schwartz_density τ (hrot hR) hsd hc
-  exact ⟨τ, g, L, U, hL, hU, hg, hRg, hsd, hlow, hhigh, hnorm, hm', hd⟩
+  exact ⟨τ, g, L, U, hL, hU, hg, hRg, hsd, hlow, hhigh, hnorm, fun hp => (hm' hp).2, hd⟩
 
 private theorem signedWitness_pairing_vector (σ : SignedMeasure ℝ≥0)
     {f : ℝ≥0 → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ y, ‖f y‖ ≤ C) :
