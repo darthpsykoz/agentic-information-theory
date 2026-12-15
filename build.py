@@ -1889,8 +1889,8 @@ def cite_html(pp, open_=False):
     A verified paper with a Zenodo DOI is cited as its Zenodo record, in Zenodo's own format:
     'Mergen, G. (2026). Title. Zenodo. https://doi.org/10.5281/zenodo.N'.
     Verified papers without a DOI and unverified drafts use the IEEE-style preprint format
-    ('Preprint, Agentic Information Theory'); unverified manuscripts are marked as unverified
-    drafts (matching their 'Draft of ...' PDF date stamp) and never claim Lean 4 verification.
+    ('Preprint, Agentic Information Theory'); unverified manuscripts are marked as drafts
+    (matching their 'Draft of ...' PDF date stamp) and never claim Lean 4 verification.
     """
     is_verified = bool(pp.get("verified"))
     date_str = pp.get("verified") or pp.get("last_reviewed") or pp.get("updated")
@@ -1936,10 +1936,10 @@ def cite_html(pp, open_=False):
     else:
         is_archived = pp.get("editorial_status") == "archive-or-delete"
         draft_label = "archived draft of" if is_archived else "draft of"
-        note_kind = "Archived draft (unverified)" if is_archived else "Draft preprint (unverified)"
+        note_kind = "Archived draft" if is_archived else "Draft preprint"
         authors_ieee = _join_authors([_fmt_author_ieee(a) for a in authors])
         text = (f'{authors_ieee}, “{plain},” {VENUE_ABBR}, '
-                f'{draft_label} {_MON_ABBR[d.month - 1]} {d.day}, {d.year} (unverified). [Online]. Available: {url}')
+                f'{draft_label} {_MON_ABBR[d.month - 1]} {d.day}, {d.year}. [Online]. Available: {url}')
         bib = (f"@misc{{{key},\n"
                f"  author       = {{{authors_bib}}},\n"
                f"  title        = {{{{{title_bib}}}}},\n"
