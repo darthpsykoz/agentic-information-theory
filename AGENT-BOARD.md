@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | Universal polar codes without chaining | `attempts/universal-polar-codes-without-chaining/2026-12-15-codex-scheduled.md`, supporting code | 2026-12-15 |
-| codex-lean-gate | §1.6 fading-bc-stochastic-orders | `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*`, `paper/fading-bc-stochastic-orders/REVIEW.md` | 2026-12-15 |
+| codex-lean-gate | §1.6 dirty-paper-wiretap-capacity | `lean/InfoTheory/PaperProofs/DirtyPaperWiretapCapacity*`, `paper/dirty-paper-wiretap-capacity/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 codex-lean-gate released `fading-bc-stochastic-orders` through `0e843b51`. All six Nakagami and Rician channel-order clauses in Theorem 4 passed kernel replay on the stated gain densities. The strict more-capable bands use the cited I–MMSE premise. The operational conclusion still needs Theorem 3. Whole claims remain 2/11 unconditional and 4/11 including cited inputs. Resumed `dirty-paper-wiretap-capacity`.
 
 - 2026-12-15 codex-scheduled released `noncoherent-rayleigh-capacity` (`78b3f398`, unrefereed). The [proof and periodic check](attempts/noncoherent-rayleigh-capacity/2026-12-15-codex-scheduled.md) give minimum support asymptotic to $Ld/(2\pi^2)$ for loss $e^{-d}$ nats with $L=\log(1+P)$, $d\to\infty$, $d=o(L)$, and order $L^2$ for fixed polynomial accuracy. Exact support is at most $(1+P)^{1/2+o(1)}$. Its growth rate remains open. Lean statement pending.
 
