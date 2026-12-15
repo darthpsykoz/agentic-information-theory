@@ -1,0 +1,386 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={The Hashing Gap of Low-Noise Qubit Pauli Channels},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Pauli channels, quantum capacity, coherent information, relative entropy}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\hash}{R_{\mathrm{hash}}}
+\newcommand{\one}{\mathbf{1}}
+\title{The Hashing Gap of Low-Noise Qubit Pauli Channels}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+AI research agents assisted in preparing this draft. An independent AI referee cross-checked the arguments. Lean~4 verification is pending.
+The companion page is \url{https://www.gokhanmergen.com/agentic-information-theory/papers/pauli-hashing-gap.html}.
+The public archive is \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{The Hashing Gap of Pauli Channels}{The Hashing Gap of Pauli Channels}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+How much can joint inputs increase the quantum communication rate of a weakly noisy Pauli channel above the hashing rate? We bound this gain uniformly over all block lengths. For independent bit and phase flips of probability $q$, the correction is at most $\exp[-(1/4-o(1))\ln(1/q)/q]$ nats per use as $q$ tends to zero. The same bound holds for arbitrary qubit Pauli noise when $q$ denotes the total error probability. We compare the entropy deficits at the receiver and the environment in the presence of arbitrary quantum side information. A quadratic estimate for relative entropy isolates the effect of widely separated eigenvalues of the reference state. Positivity bounds the total weight of the entries that can favor the environment, independently of the reference dimension. A separable two-qubit example attains the leading logarithmic constant of this local comparison. For independent flips we also prove that the maximally mixed state uniquely maximizes coherent information through $Kq^{-3/2}\ln(1/q)$ uses for every fixed $0<K<1/8$ at sufficiently small noise. Whether the regularized gain is strictly positive at arbitrarily low noise remains open.
+\end{abstract}
+\begin{IEEEkeywords}
+Pauli channels, quantum capacity, coherent information, relative entropy, hashing bound.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{t} low noise, the maximally mixed input to a qubit Pauli channel already gives a rate close to one qubit per use. Its coherent information, the hashing rate, depends only on the entropy of the Pauli error. The difficulty in improving the converse is that an input on many qubits can correlate the errors' quantum records in the environment. Even a proof of optimality for every fixed number of uses at sufficiently low noise would leave open how quickly the permissible noise level shrinks with block length.
+
+Consider independent bit and phase flips, each of probability $q$, also called the BB84 or $XZ$ channel. Write $h$ for binary entropy in nats. Leditzky, Leung, and Smith~\cite{LLS} approximate the complementary channel by processing the receiver output. Their extended analysis~\cite{Extended} bounds the diamond norm error by $16q^2+32q^{5/2}+O(q^3)$. The ensuing continuity estimate incurs a cost of order $q^2\ln(1/q)$. The expression in their Corollary~18 uses the identification of the one-use optimum with $\ln 2-2h(q)$, described just before that corollary as suggested by numerics. Kianvash, Fanizza, and Giovannetti~\cite{Flags} instead optimize a degradable extension over auxiliary flag states.
+
+\begin{table}[t]
+\caption{Upper corrections to BB84 hashing in nats per use. The first row uses the one-use identification discussed in the text.}
+\label{tab:comparison}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Method & Correction & Range\\
+\midrule
+Approximate degradation~\cite{Extended} & $32q^2\ln(1/q)+O(q^2)$ & $q\downarrow0$\\
+One-use flags~\cite{Flags} & $(4+o(1))q^2\ln(1/q)$ & $q\downarrow0$\\
+Recovery, Proposition~\ref{prop:recover} & $2\ln(1+e^{-A})$ & $0<q<1/2$\\
+Spectral comparison, Theorem~\ref{thm:bound} & $4d e^{-1-(a-5)/d}$ & $0<q\le10^{-3}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:comparison} uses $a=\ln((1-q)/q)$, $d=4q+q^2$ and $A=(1-2\sqrt{q(1-q)})^2/(8q)$. The second row gives our asymptotic evaluation of the one-use optimization in~\cite[Prop.~5.1]{Flags}. The comparison in Appendix~\ref{app:flags} uses the opposite signs imposed on two flag amplitudes by anticommutation of $X$ and $Z$. It covers all complex flags satisfying the cited sufficient conditions, including the smaller family in~\cite[Fig.~3]{Flags}. We draw no conclusion about arbitrary degradable extensions or joint flags across uses.
+
+Our approach bounds the entropy difference directly. Replacing one receiver output at a time by an environment output reduces the problem to one input qubit coupled to an arbitrary reference. A first estimate based on recoverability gives exponential decay in $1/q$. To gain a further factor $\ln(1/q)$ in the exponent, we retain the dependence on each ratio of reference eigenvalues. In our estimate, an entry can favor the environment only when the logarithm of the ratio reaches at least $(1/4-o(1))\ln(1/q)/q$. Such entries carry very little weight in any positive input. This explains why the correction is smaller than every power of $q$ even after regularization.
+
+Section~\ref{sec:model} sets up the replacement argument. Section~\ref{sec:bound} proves the spectral estimate for qubit Pauli noise. Section~\ref{sec:sharp} identifies its sharp local exponent, and Section~\ref{sec:block} proves exact optimality on growing blocks for independent flips. Appendix~\ref{app:recover} gives the separate recovery argument over the full interval in Table~\ref{tab:comparison}.
+
+\section{Model and Replacement of Outputs}\label{sec:model}
+Use natural logarithms and $0\ln0=0$. Write $S$ and $H$ for von Neumann and Shannon entropy. All spaces are finite dimensional. Label the Hermitian Paulis $(I,X,Z,Y)$ by $(00,10,01,11)$ in $\mathbb F_2^2$. For a probability law $p$, the isometry
+$V=\sum_i\sqrt{p_i}P_i\otimes|i\rangle$ gives the receiver $B$ and environment $E$ with
+\begin{equation}\label{eq:channels}
+ B(M)=\sum_i p_iP_iMP_i,\qquad
+ E(M)_{ij}=\sqrt{p_i p_j}\Tr(P_jP_iM).
+\end{equation}
+Thus $B(\pi)=\pi$ and $E(\pi)=\tau=\operatorname{diag}p$ for $\pi=I/2$. For $k\ne0$, $B(P_k)=\lambda_k P_k$ with $\lambda_k=2(p_0+p_k)-1$ by anticommutation. We use two noise conventions throughout.
+\begin{itemize}
+\item For BB84, $p=((1-q)^2,q(1-q),q(1-q),q^2)$. Then $\lambda_k=(1-2q)^{|k|}$ with $|k|$ the number of ones in the label.
+\item For general Pauli noise, $q=1-p_0$ and $p_k=q u_k$ for $k\ne0$, with $u$ any probability vector on the three errors.
+\end{itemize}
+
+For $n\ge1$ and an input state $\eta$, set $\beta=B^{\otimes n}(\eta)$ and $\epsilon=E^{\otimes n}(\eta)$. Define
+\[
+ I_c=S(\beta)-S(\epsilon),\quad Q_n=\max_\eta I_c/n,
+ \quad Q=\sup_{n\ge1} Q_n .
+\]
+The maximum exists by continuity and compactness. Product inputs make $nQ_n$ superadditive, and $Q_n\le\ln2$, so $Q_n$ tends to $Q$ by the superadditive limit lemma. We use the quantum coding theorem~\cite{Devetak} for the operational interpretation of $Q$ as unassisted quantum capacity in nats per use. Our inequalities concern this regularized expression directly.
+
+Write $D(V\Vert W)=\Tr V(\ln V-\ln W)$ on the support of $W$, assuming it contains the support of $V$. We use nonnegativity and monotonicity under partial trace~\cite{Frenkel}. Define
+\[
+ L_B=D(\beta\Vert\pi^{\otimes n}),\qquad
+ L_E=D(\epsilon\Vert\tau^{\otimes n}).
+\]
+The diagonal of $\epsilon$ is $p^{\otimes n}$. Hence with $\hash=\ln2-H(p)$ we have
+\begin{equation}\label{eq:gain}
+ G=I_c-n\hash=L_E-L_B .
+\end{equation}
+The input $\pi^{\otimes n}$ gives $G=0$.
+
+For a qubit coupled to a reference $R$ in a joint state $\rho$ with marginal $\sigma=\rho_R$, put
+\[
+ D_C=D((C\otimes\id_R)(\rho)\Vert C(\pi)\otimes\sigma),
+ \qquad C\in\{\id,B,E\}.
+\]
+We restrict $R$ to the support of $\sigma$ and $E$ to labels of positive probability. These restrictions preserve the states because a positive matrix vanishes on the kernel of any positive upper bound.
+
+\begin{lemma}\label{lem:chain}
+If $D_E-D_B+\gamma D_B\le U$ for all such states and finite references with fixed $\gamma\ge0$, then $G+\gamma L_B\le nU$ for every input.
+\end{lemma}
+\begin{IEEEproof}
+At step $i$ apply $E$ before site $i$ and $B$ after it, keeping these other outputs as $R$. For $C=B,E$ the divergence of the resulting full output from its product target equals $D_C$ plus the divergence of $\sigma$ from the target on $R$, by expanding the product logarithm. Thus the differences $D_E-D_B$ telescope to~\eqref{eq:gain}. Discarding $E_{<i}$ decreases each $D_B$ to $\ln2-S(B_i|B_{>i})$, where $S(A|B)=S(AB)-S(B)$. The latter terms sum to $L_B$, proving the assertion.
+\end{IEEEproof}
+
+\section{A Uniform Bound on the Hashing Gap}\label{sec:bound}
+\begin{theorem}\label{thm:bound}
+In either noise convention suppose $0<q\le10^{-3}$. Set
+\begin{equation}\label{eq:U}
+ a=\ln\frac{1-q}{q},\quad d=4q+q^2,\quad
+ Y_*=\frac{a-5}{d},\quad U=4d e^{-1-Y_*}.
+\end{equation}
+In the general convention one may replace $d$ by $4q(1-\min_k u_k)+q^2$, with the minimum over nonidentity labels. For every finite reference and every input, respectively,
+\begin{equation}\label{eq:pair}
+ D_E-(1-q^2)D_B\le U,\qquad G+q^2 L_B\le nU .
+\end{equation}
+In particular $0\le Q_n-\hash\le Q-\hash\le U$.
+\end{theorem}
+
+We need an estimate whose leading term keeps the exact coefficient of a logarithmic eigenvalue ratio. An error proportional to the whole leading term would change the exponent in~\eqref{eq:U}. The following estimate controls the error with a different quadratic form.
+
+\begin{lemma}\label{lem:hess}
+Let $W>0$ and $V=W+J$ be states with $V\le4W$. In an eigenbasis of $W$, with eigenvalues $w_i$, define
+\[
+ \mathcal H_W(J)=\sum_{ij}|J_{ij}|^2
+ \frac{\ln w_i-\ln w_j}{w_i-w_j},\qquad
+ \mathcal T_W(J)=\sum_{ij}\frac{2|J_{ij}|^2}{w_i+w_j},
+\]
+using $1/w_i$ for equal eigenvalues. Suppressing arguments,
+\begin{equation}\label{eq:hess}
+ \frac{\mathcal H}{2}-\frac{\ln4}{4}\mathcal T
+ \le D(V\Vert W)\le
+ \frac{\mathcal H}{2}+\frac{\ln2+3/2}{4}\mathcal T .
+\end{equation}
+\end{lemma}
+\begin{IEEEproof}
+Write $F_\pm(t)=\Tr(\pm J-tW)_+$ for the sum of positive eigenvalues. The integral representation of Frenkel~\cite{Frenkel} and its quadratic counterpart give
+\begin{align}
+ D(V\Vert W)&=\int_0^3\frac{F_+(t)}{1+t}\,dt+
+              \int_0^1\frac{F_-(t)}{1-t}\,dt,\label{eq:frenkel}\\
+ \mathcal H/2&=\int_0^3 F_+(t)\,dt+\int_0^1 F_-(t)\,dt.\nonumber
+\end{align}
+For completeness, put $Z_s=(W+sI)^{-1/2}J(W+sI)^{-1/2}$. The integral over $s>0$ of $\Tr[Z_s-\ln(I+Z_s)]$ is $D(V\Vert W)$. Indeed, up to cutoff $M$ the linear term integrates to $\Tr J[\ln(W+MI)-\ln W]$, tending to $-\Tr J\ln W$. The log determinant term is the integral of $\Tr[\ln(V+sI)-\ln(W+sI)]$. Using the primitive $x\ln x-x$ on eigenvalues gives the limit $-\Tr V\ln V+\Tr W\ln W$, as the traces agree. This also covers singular $V$. Likewise $\int_0^\infty\Tr Z_s^2\,ds=\mathcal H$ by partial fractions. By congruence, the number of eigenvalues of $\pm Z_s$ above $t>0$ equals the number of eigenvalues of $\pm J-tW$ above $ts$. Its integral in $s$ equals $F_\pm(t)/t$. Integrate the scalar derivatives $t/(1\pm t)$ for the two signs of the logarithmic expression, or $t$ for the half square, and interchange nonnegative integrals. The bounds $-W\le J\le3W$ give the indicated endpoints.
+
+For the positive spectral projection $P$ of $\pm J-tW$, Cauchy--Schwarz with weights $(w_i+w_j)/2$ gives
+$|\Tr PJ|\le\sqrt{\mathcal T\Tr WP}$ since $P^2=P$. Maximizing $\sqrt{\mathcal T x}-tx$ over $x\ge0$ gives $F_\pm(t)\le\mathcal T/(4t)$. Also $F_-$ is convex as a supremum over projections of affine functions, with $F_-(1)=0$. Interpolating from $1/2$ gives $F_-(t)\le\mathcal T(1-t)$ for $1/2\le t\le1$. On subtracting $\mathcal H/2$ from~\eqref{eq:frenkel}, the first integral loses at most $\mathcal T\int_0^3 dt/[4(1+t)]$. The second gains at most $\mathcal T(\ln2/4+\int_{1/2}^1 t\,dt)$. These estimates give~\eqref{eq:hess}.
+\end{IEEEproof}
+
+\subsection{Proof of Theorem~\ref{thm:bound}}
+Diagonalize $\sigma=\operatorname{diag}(s_j)$ and expand
+\[
+ \rho=\tfrac12\left(I\otimes\sigma+\sum_{k\ne0}P_k\otimes J_k\right).
+\]
+The average of the four Pauli conjugates is $\pi\otimes\sigma$, so $\rho\le4\pi\otimes\sigma$. This inequality persists after either channel, allowing Lemma~\ref{lem:hess} to be applied at both outputs. Measuring $P_k$ gives positive matrices $(\sigma\pm J_k)/2$. Thus
+$K_k=\sigma^{-1/2}J_k\sigma^{-1/2}$ is a Hermitian contraction.
+
+Fix $s_j\le s_l$ and put $y=\ln(s_l/s_j)$. Define
+\[
+ g(z)=z/(1-e^{-z}),\qquad g(0)=1,\qquad f(z)=2/(1+e^{-z}).
+\]
+For each ordered pair the coefficients of $|(J_k)_{jl}|^2/s_l$ in $(\mathcal H,\mathcal T)$ at the two outputs are
+\begin{align}
+ B:\quad &\lambda_k^2 (g(y),f(y)),\nonumber\\
+ E:\quad &(g_E,f_E)=
+ \sum_{i:\,p_i p_{i+k}>0}p_i(g,f)\left(y+\ln\frac{p_{i+k}}{p_i}\right).
+ \label{eq:pairweights}
+\end{align}
+Indeed, at the receiver the block of the deviation at $(j,l)$ is $\sum_{k\ne0}\lambda_k(J_k)_{jl}P_k/2$. Orthogonality in trace cancels cross terms, and the factor $1/2$ in its squared norm cancels against the scale of $s_j/2,s_l/2$. At the environment only the pair of labels $i,i+k$ contributes for mode $k$, with deviation $\sqrt{p_i p_{i+k}}(J_k)_{jl}$ up to phase by~\eqref{eq:channels}. The comparison eigenvalues are $p_i s_j,p_{i+k}s_l$. The reverse orientation gives the same contribution by Hermiticity, interchanging error labels as well.
+
+The function $g$ is increasing by $e^z\ge1+z$, and $g(z)-g(-z)=z$ then shows it is 1-Lipschitz. In particular $g(z)\le1+z_+$. We have $f(z)\le g(z)$ by the arithmetic and logarithmic mean inequality, and $f(z)\le2\min(1,e^z)$.
+
+Take $w=|k|$ for BB84 and $w=1$ for general noise. Write $b_k=(1-q^2)\lambda_k^2$. In both conventions
+\begin{align}
+ g_E&\le g(y-wa)+0.028,\quad f_E\le2(e^{y-wa}+0.002),\label{eq:shift}\\
+ b_k&\ge0.991,\qquad 1-b_k\le wd .\nonumber
+\end{align}
+For BB84 the shift in~\eqref{eq:pairweights} is distributed as $-wa+2aN$ with $N$ binomial of parameters $w,q$. Use $\Pr(N>0)\le2q$ and $2awq\le4q\ln(1/q)<0.028$. For general noise the identity term, when present, shifts by at most $-a$, and all other terms have total mass at most $q$. Their excess in $g_E$ above the corresponding weights times $g(y-a)$ is at most
+\[
+ qa+\sum_{i\ne0}p_i\ln(1/p_i)\le q(a+\ln(3/q))<0.028 .
+\]
+Here $q\ln(c/q)$ increases on our interval for $c\ge1$. Zero probabilities contribute zero. Finally $\lambda_k=1-2q(1-u_k)$ in the general case. The two bounds on $b_k$ follow by Bernoulli's inequality and $(1-10^{-6})(1-0.002)^4>0.991$.
+
+By Lemma~\ref{lem:hess} and $\ln2<0.70$, the coefficient in the upper estimate for $D_E-(1-q^2)D_B$ is at most
+\[
+ C=\tfrac12g_E+0.55f_E-b_k(\tfrac12g(y)-0.35f(y)).
+\]
+We check that $2C\le wd(y-Y_*)_+$.
+\begin{itemize}
+\item If $0\le y\le3.7$, then $wa-y>3.2$ since $\ln999>6.9$. Using $e^{3.2}>24$, the two positive terms sum to at most
+\[
+ \tfrac12(3.2/23+0.028)+1.1(1/24+0.002)<0.991\cdot0.15.
+\]
+The subtracted term is at least $0.991\cdot0.15$ by $f\le g$ and $g(y)\ge1$.
+\item If $3.7\le y\le wa$, use $f_E\le g_E$, $g(y)\ge y$ and $f(y)\le2$ to obtain $C\le1.05\cdot1.028-0.991(3.7/2-0.70)<0$.
+\item If $y\ge wa$, use~\eqref{eq:shift} and $f_E,f(y)\le2$. Then
+\[
+ 2C\le(1-b_k)y-wa+1+0.028+2.2+1.4\le wd(y-Y_*).
+\]
+\end{itemize}
+The decisive summability estimate is
+\[
+ |(J_k)_{jl}|^2/s_l=s_l e^{-y}|(K_k)_{jl}|^2,\qquad
+ \sum_j |(K_k)_{jl}|^2\le1.
+\]
+Since $e^{-y}(y-Y_*)_+\le e^{-1-Y_*}$, summing first in $j$ and then with weights $s_l$ costs at most $wd e^{-1-Y_*}/2$ per orientation. Including both orientations only overcounts nonnegative bounds at ties. Summing over $k$ uses $\sum w\le4$. This proves the local inequality, and Lemma~\ref{lem:chain} gives the rest.\hfill$\square$
+
+\section{Sharpness of the Local Comparison}\label{sec:sharp}
+The reference in Lemma~\ref{lem:chain} consists of actual channel outputs. We determine the leading exponent of the largest local gain when the reference can be any finite system. Write $\Delta=\sup_{\rho,R}(D_E-D_B)$ over that relaxation.
+
+\begin{theorem}\label{thm:sharp}
+For BB84 let $\kappa=1/4$. For general Pauli noise with fixed $u_k>0$ for every $k\ne0$, let $\kappa=1/[4(1-\min_k u_k)]$ over nonidentity labels. Then
+\[
+ \lim_{q\downarrow0}\frac{q\ln\Delta}{\ln(1/q)}=-\kappa,\qquad
+ \limsup_{q\downarrow0}\frac{q\ln(Q-\hash)}{\ln(1/q)}\le-\kappa,
+\]
+with $\ln0=-\infty$. The first limit is unchanged upon restricting to separable states with a qubit reference.
+\end{theorem}
+\begin{IEEEproof}
+The upper bounds follow from~\eqref{eq:U}--\eqref{eq:pair} since $a/\ln(1/q)\to1$ and $q/d\to\kappa$ with the indicated choice of $d$.
+
+Choose the two eigenstates of $P_k$ with equal probabilities and correlate their signs with the reference vectors $\sqrt{1-t}|0\rangle\pm\sqrt t|1\rangle$, $0<t<1/2$. The marginal $\sigma$ has eigenvalues $1-t,t$. Set $z=1-\lambda_k^2$ and define $x\le1/2$ by $x(1-x)=t(1-t)z$. At the receiver the two equally likely $P_k$ sectors have reference matrices with diagonal $(1-t,t)$ and off-diagonal $\pm\lambda_k\sqrt{t(1-t)}$. Thus $D_B=h(t)-h(x)$.
+
+At the environment let $(U_k)_{ij}=\Tr(P_jP_iP_k)/2$. This Hermitian phased permutation translates labels by $k$. The input's off-diagonal reference block is $\sqrt{t(1-t)}P_k/2$, so the environment-reference state is $MM^\dagger$ for
+\[
+ M=\begin{pmatrix}\sqrt{1-t}\sqrt\tau\\ \sqrt t\sqrt\tau U_k\end{pmatrix}.
+\]
+The nonzero eigenvalues are those of $M^\dagger M$, which is diagonal with law $(1-t)p+tp'$ for $p'_i=p_{i+k}$. Consequently
+\begin{align}
+ D_E-D_B&=h(x)+H(p)-H((1-t)p+tp')\nonumber\\
+ &\ge t(1-t)z\ln(1/t)-tD(p'\Vert p).\label{eq:obstruction}
+\end{align}
+Here $t(1-t)z\le x\le t$ and the entropy tangent at the full-support law $p$ has directional derivative $D(p'\Vert p)$ since $H(p')=H(p)$.
+
+For BB84 choose $P_k=X$. Then $z=4q(1-q)$ and $D(p'\Vert p)=(1-2q)a$. For general noise choose $k$ minimizing $u_k$. Then $z\sim4q(1-u_k)$ and $D(p'\Vert p)=\ln(1/q)+O(1)$, since the mass $1-q$ moves to coordinate $k$ and the ratios among nonidentity masses are fixed. In either case write $D'=D(p'\Vert p)$ and take $t=\exp[-(1+\delta)D'/z]$ for fixed $\delta>0$. For small enough $q$,~\eqref{eq:obstruction} is at least $t\delta D'/2$. Taking logarithms gives a scaled lower limit at least $-(1+\delta)\kappa$. Let $\delta\downarrow0$.
+\end{IEEEproof}
+
+For each fixed $0<q<1/2$ in BB84,~\eqref{eq:obstruction} is positive for sufficiently small $t$. Thus an exact comparison with arbitrary references fails even for separable inputs. The local witness need not arise from the other channel outputs of a block. Even a positive term in a replacement sequence need not give a positive sum.
+
+\section{Exact Optimality on Growing Blocks}\label{sec:block}
+\begin{theorem}\label{thm:block}
+For BB84 with $0<q\le10^{-3}$ take $U$ from~\eqref{eq:U} and $r=2\sqrt{q(1-q)}/(1-2q)^2$. If
+\begin{equation}\label{eq:criterion}
+ 2\sqrt r+\frac{\sqrt{nU(1+r)^n/q^2}}{\ln2}<1,
+\end{equation}
+then $\pi^{\otimes n}$ uniquely maximizes coherent information. For each fixed $0<K<1/8$ this holds simultaneously for $1\le n\le Kq^{-3/2}\ln(1/q)$ at sufficiently small $q$.
+\end{theorem}
+\begin{IEEEproof}
+Theorem~\ref{thm:bound} forces $L_B\le nU/q^2$ whenever $G\ge0$. To exclude even tiny improvements we compare the two deficits multiplicatively near the uniform output.
+
+For a Hermitian matrix $M$ and a Pauli string $P_k$ write $M_k=\Tr(P_kM)$ and let $w(k)$ count ones in all $2n$ label bits. First,
+\begin{equation}\label{eq:weighted}
+ L_E\le\sum_{k\ne0}r^{w(k)}\beta_k^2 .
+\end{equation}
+Indeed $D(V\Vert W)\le\mathcal H_W(V-W)$ for arbitrary states with $W>0$. To see this put $J=V-W$, $W_t=W+tJ$, $R_t(s)=(W_t+sI)^{-1}$. For $t<1$ the second derivative of $D(W_t\Vert W)$ is
+$\int_0^\infty\Tr[J R_t(s)J R_t(s)]\,ds$
+by differentiating the logarithm's resolvent integral. This differentiation is justified on compact subintervals of $[0,1)$ by the positive lower bound on $W_t$ and quadratic decay in $s$. Replacing $W_t$ by $(1-t)W$ increases the integrand because the quadratic form has matrix $R_t(s)^{\mathsf T}\otimes R_t(s)$, increasing in the positive inverse factor. Rescaling $s$ bounds the derivative of order two by $\mathcal H_W(J)/(1-t)$. The initial value and slope vanish, so integration with weight $1-t$ and continuity at $1$ prove the bound. Cauchy--Schwarz on the two scalar resolvents bounds the divided difference by $1/\sqrt{w_iw_j}$.
+
+Apply this estimate to $\epsilon,\tau^{\otimes n}$. With product error probabilities denoted by $p_i$, the terms at label difference $k\ne0$ contribute at most
+$\eta_k^2\sum_i\sqrt{p_i p_{i+k}}=\eta_k^2(2\sqrt{q(1-q)})^{w(k)}$
+by factorization over bits. The diagonal vanishes in the deviation, and $\beta_k=(1-2q)^{w(k)}\eta_k$. This proves~\eqref{eq:weighted}.
+
+Let $N=2^n$, clip the eigenvalues of $\beta$ at $2/N$ to form $C$, and write $T=\beta-C\ge0$. For $F(x)=x\ln x-x+1$ on $x\ge0$,
+\[
+ (\min(x,2)-1)^2\le4F(x),\qquad (x-2)_+\ln2\le F(x).
+\]
+Use $F''(x)\ge1/2$ up to $2$, continuity at zero, and $F'(x)\ge\ln2$ above $2$. Since $L_B=\Tr F(N\beta)/N$ and $r<1$ under~\eqref{eq:criterion}, Pauli orthogonality gives
+\[
+ \sum_{k\ne0}r^{w(k)}C_k^2\le rN\Tr[(C-I/N)^2]\le4rL_B,
+ \qquad\Tr T\le L_B/\ln2 .
+\]
+For any state $\omega$, retain each site independently with probability $r$ in a random subset $A$. Since $w(k)$ dominates support size, Pauli orthogonality on the marginal gives
+\[
+ \sum_k r^{w(k)}\omega_k^2
+ \le\mathbb E\sum_{\operatorname{supp} k\subseteq A}\omega_k^2
+ =\mathbb E\,2^{|A|}\Tr(\omega_A^2)\le(1+r)^n.
+\]
+Apply this to $T/\Tr T$ when nonzero. The triangle inequality in the weighted Euclidean norm yields
+\[
+ \sqrt{L_E}\le 2\sqrt{rL_B}+(1+r)^{n/2}L_B/\ln2 .
+\]
+If $G\ge0$ and $L_B>0$, division by $\sqrt{L_B}$ contradicts~\eqref{eq:criterion}. Hence $L_B=0$, forcing $\beta=I/N$ by strict positivity of $F$ off $1$. All nonconstant input coefficients vanish by invertibility of the multipliers.
+
+Finally $r\sim2\sqrt q$. In the asserted range,
+\[
+ \ln\big(nU(1+r)^n/q^2\big)
+ \le(-1/4+2K+o(1))\ln(1/q)/q ,
+\]
+using $\ln(1+r)\le r$ and $\ln(n/q^2)=O(\ln(1/q))$. This proves the simultaneous assertion.
+\end{IEEEproof}
+
+\subsection{Certified examples}
+At $q=10^{-3}$ the criterion holds through $7200$ uses and $U/\ln2<10^{-209}$ bits per use. At $q=10^{-4}$ the corresponding numbers are $525000$ and $10^{-4574}$. These scalar inequalities were proved by certified rational interval arithmetic. They imply the respective bounds on the regularized gain via Theorem~\ref{thm:bound}. The left side of~\eqref{eq:criterion} increases with $n$.
+
+The calculation uses $(n,m)=(7200,209)$ or $(525000,4574)$ at the respective $q$. We use upper square roots $\overline{\sqrt x}=(1+\lfloor10^{12}\sqrt{x}\rfloor)/10^{12}$ computed by integer square root. This gives $\bar r=\overline{\sqrt{4q(1-q)}}/(1-2q)^2$, then $b=0.69(1-2\overline{\sqrt{\bar r}})>0$ using the same rule. The two tests are
+\begin{align*}
+ \ln(4d/0.69)+m\ln10 &<1+Y_*,\\
+ \ln(4dn/q^2)+n\ln(1+\bar r)&<1+Y_*+2\ln b .
+\end{align*}
+We compare upper endpoints on the left with lower endpoints on the right, using $\ln2>0.69$. For each logarithm we reduce its argument to $2^j y$ with $1\le y<2$. We enclose $\ln y$ by $\sum_{i=1}^{60}z^i/i$ and that sum plus $z^{61}/(61(1-z))$, $z=1-1/y$. We enclose $\ln2$ with $z=1/2$, reversing endpoints for negative multipliers. The same series checks the elementary logarithmic constants in Section~\ref{sec:bound}.
+
+\section{Conclusion}
+The regularized coherent information differs from hashing by less than any positive power of the noise as the noise tends to zero. The sharp local exponent describes the cost of allowing arbitrary side information in a single replacement. To decide equality at fixed positive low noise one would need additional control, for example on which reference spectra and correlations can arise across successive replacements. The term $(1+r)^{n/2}$ in the finite-block argument prevents taking that argument directly to infinite length.
+
+\appendices
+\section{A Recovery Bound for Independent Flips}\label{app:recover}
+A complementary estimate works beyond the interval of Theorem~\ref{thm:bound}. It uses only the displacement under two Pauli conjugations and explains how an exponential gain over a continuity estimate can arise without resolving the spectrum.
+
+\begin{proposition}\label{prop:recover}
+For BB84 with $0<q<1/2$ put $c=2\sqrt{q(1-q)}$ and $A=(1-c)^2/(8q)$. For every $s\ge0$,
+\[
+ G+2qsL_B\le2n(1+s)\ln(1+e^{-A/(1+s)}).
+\]
+In particular $Q-\hash\le2\ln(1+e^{-A})$.
+\end{proposition}
+\begin{IEEEproof}
+Use root fidelity $F(\omega,\nu)=\|\sqrt\omega\sqrt\nu\|_1$ and purified distance $P=\sqrt{1-F^2}$. We use its triangle inequality, contraction under channels and the characterization of $F$ as maximum purification overlap~\cite{TCR}. Suppress reference identities and let $d_0=\max_{U=X,Z}P(\rho,U\rho U)$.
+
+For $0\le u\le1/2$ mix $\omega$ and $U\omega U$ with probabilities $1-u,u$. The entropy increase is at most $h(uP(\omega,U\omega U)^2)$. Indeed, the increase is the Holevo information, the average divergence from the mixture. Purifying the two states to overlap $F$ can only increase this quantity by data processing. The pure-state mixture has smaller eigenvalue $x$ on their two-dimensional span satisfying $x(1-x)=u(1-u)P^2$ by its determinant, with $x=0$ if the states coincide. Thus $x\le u$ and $x\le uP^2$. Applying this twice is valid because the first mixture commutes with the second conjugation and contracts distance. At $u=q$ this implements $B$ and at $u=1/2$ the full twirl. Therefore
+\[
+ D_{\id}-D_B\le2h(qd_0^2),\qquad
+ D_B\le D_{\id}\le2h(d_0^2/2)\le h(qd_0^2)/q,
+\]
+using entropy concavity for mixing and binary concavity from zero.
+
+We invoke the universal recovery inequality of Junge et al.~\cite{Junge} for $\rho,\pi\otimes\sigma$ and $E\otimes\id_R$. It bounds $D_{\id}-D_E$ below by a probability average of $-2\ln F(\rho,T_t\rho)$, where $T_t$ is the channel followed by rotated Petz recovery. With $t$ half the integration variable, the reference powers cancel, leaving
+\[
+ T_t(M)=\tfrac12 E^*(\tau^{-1/2+it}E(M)\tau^{-1/2-it})
+\]
+on the qubit and the identity on $R$. Since $E^*(|i\rangle\langle j|)=\sqrt{p_i p_j}P_iP_j$,~\eqref{eq:channels} gives
+\[
+ T_t(P_k)=P_k\sum_i\sqrt{p_i p_{i+k}}(p_i/p_{i+k})^{it}
+         =P_k(c\cos(ta))^{|k|},
+ \qquad a=\ln((1-q)/q).
+\]
+Indeed the Pauli phases cancel at $j=i+k$, each unchanged bit sums to one and each changed bit contributes $c\cos(ta)$. Thus $T_t$ implements independent flips with probability $u=(1-c\cos(ta))/2$.
+
+Each flip mixture contracts the distance between $\omega$ and its own conjugate by a factor at most $|1-2u|$. Take optimal purifications and mix their projectors with weights $(1-u,u)$ and $(u,1-u)$ respectively. For the resulting matrices $M,N$ on their span the squared fidelity is $\Tr MN+2\sqrt{\det M\det N}$ by the two singular values, padding by zero if needed. Substituting the weights gives $1-(1-2u)^2(1-F^2)$, and discarding the purification registers cannot reduce fidelity. The other flip commutes with the conjugation and also contracts distance weakly. For $U$ attaining $d_0$, the triangle inequality through $T_t\rho,UT_t(\rho)U$ now gives
+$d_0\le2P(\rho,T_t\rho)+cd_0$. Since $-2\ln F\ge1-F^2$, the recovery inequality yields $D_{\id}-D_E\ge(1-c)^2d_0^2/4$. With $x=qd_0^2$ this proves
+\[
+ D_E-D_B+2qsD_B\le2(1+s)h(x)-2Ax
+ \le2(1+s)\ln(1+e^{-A/(1+s)}),
+\]
+by maximizing over $[0,1]$ at $x=(1+e^{A/(1+s)})^{-1}$. Apply Lemma~\ref{lem:chain}.
+\end{IEEEproof}
+
+\section{Cost of One-Use Flags}\label{app:flags}
+\emph{Comparison remark.} For BB84, the correction in~\cite[eqs.~(37)--(39)]{Flags} is the entropy of $F=\sum_i p_i|\phi_i\rangle\langle\phi_i|$. In the order $0,X,Z,Y$, set $M_{ij}=\sqrt{p_i}\langle j|\phi_i\rangle$ for unit flags in $\mathbb C^4$. Orthogonality to the projected subspaces in the cited constraints gives $M_{ij}=M_{ji}$ for commuting pairs and $M_{ij}=-M_{ji}$ for anticommuting pairs. These linear constraints and the unit norms define a compact set, nonempty by choosing orthogonal basis flags. Continuity of entropy guarantees a minimizer.
+
+Write $t=1-\lambda_{\max}(F)$, so $h(t)\le S(F)\le h(t)+t\ln3$ by grouping the three remaining eigenvalues. For small $q$ put $b=q/(1-q)$ and use the feasible flags
+\[
+ \phi_0=(\sqrt{1-2q-b^2},\sqrt q,\sqrt q,b),\qquad
+ \phi_i=\sqrt{1-q}\,|0\rangle+\sqrt q\,|i\rangle\quad(i=X,Z),
+ \qquad \phi_Y=|0\rangle .
+\]
+For $i=X,Z$ the overlap with $\phi_0$ equals $\sqrt{(1-q)(1-2q-b^2)}+q=1-q/2+O(q^2)$. Thus $t\le1-\langle\phi_0|F|\phi_0\rangle\le2q^2+O(q^3)$, giving the desired upper estimate.
+
+For minimizing flags, $1-\Tr F^2\le S(F)=o(q)$. Expanding the purity gives $1-\Tr F^2=\sum_{ij}p_i p_j(1-|\langle\phi_i|\phi_j\rangle|^2)$, so both $X,Z$ flags approach $\phi_0$ up to phase. Also $\sum_{i\ne0}|M_{0i}|^2=\sum_{i\ne0}|M_{i0}|^2\le1-p_0$, so $\phi_0$ approaches $|0\rangle$ up to phase. Hence $|M_{0i}|^2\sim q$ for $i=X,Z$.
+By Cauchy--Binet, the sum of squared moduli of all two-row, two-column minors of $M$ equals $(1-\Tr F^2)/2\le t$, since $M^\dagger M=F^{\mathsf T}$. Taking rows $0,X$ and columns $0,Z$, then interchanging rows and columns, gives
+\[
+ t\ge |M_{00}M_{XZ}-M_{0X}M_{0Z}|^2+
+      |-M_{00}M_{XZ}-M_{0X}M_{0Z}|^2
+ \ge 2|M_{0X}M_{0Z}|^2\sim 2q^2 .
+\]
+Since $t\le 1-p_0$ by testing $\phi_0$, monotonicity of $h$ near zero gives the matching lower estimate $(4+o(1))q^2\ln(1/q)$.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. An independent AI referee reviewed the manuscript and reran the finite arithmetic checks. Lean~4 verification remains pending. No separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,420 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs,array}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Separating One-Use Coherent Information from Quantum Capacity under Thermal Damping},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Quantum capacity, generalized amplitude damping, coherent information, superadditivity}
+}
+
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{example}{Example}
+
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\ic}{I_{\mathrm c}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\hb}{H_{\mathrm b}}
+\newcommand{\gs}{\gamma^*}
+\newcommand{\ket}[1]{|#1\rangle}
+
+\title{Separating One-Use Coherent Information from Quantum Capacity under Thermal Damping}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+AI research agents prepared this draft and an independent AI referee cross-checked it. Lean~4 verification is pending.
+The companion page is \url{https://www.gokhanmergen.com/agentic-information-theory/papers/thermal-damping-separation.html}.
+Supplementary materials are archived at \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+\markboth{Quantum Capacity under Thermal Damping}{Quantum Capacity under Thermal Damping}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+Can a qubit undergoing generalized amplitude damping transmit quantum information when every one-use input has nonpositive coherent information? We prove that for every bath excitation probability $0<p\le 1/2$ this occurs on a damping interval of width greater than $0.033p(1-p)$. For one use, the joint spectrum of a purifying reference and the receiver factors into two binary laws. This gives an entropy integral whose integrand changes sign only once below half damping. A comparison based on that sign change proves the previously proposed diagonal restriction analytically and orders the one-use optima along curves of varying damping and temperature. For many uses, we compare how quickly the receiver and the environment distinguish two repeated pure states. A finite estimate certifies positivity at damping $0.45$ and bath population $0.1$ with 1700 uses. At fixed damping strictly between zero and one, increasing the bath population strictly decreases every positive finite-block optimum. The first zero at each finite blocklength also decreases strictly and lies below half damping. The regularized threshold is continuous and nonincreasing. Its exact value remains open.
+\end{abstract}
+\begin{IEEEkeywords}
+Coherent information, generalized amplitude damping, quantum capacity, quantum hypothesis testing, superadditivity.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{ qubit} that relaxes toward a bath with excited-state population $p$ loses a fraction $g$ of its excess population per use. At $g=1/2$ the environment can simulate the receiver, and unassisted quantum transmission becomes impossible~\cite{ksw}. At what point does a single use cease to witness positive capacity? We show that this happens strictly earlier for every $0<p\le 1/2$. Our question concerns the maximum of \emph{forward} coherent information. Pure inputs always give zero, so excluding positive values requires a bound valid arbitrarily near the boundary of the input state space.
+
+\subsection{Earlier results and the obstacle to a uniform bound}
+Garc\'ia-Patr\'on \emph{et al.}~\cite{gp} already asserted that optimizing over input populations suffices. Their extended analysis proposes a spectral formula and uses a numerical check to classify additional stationary points in the coherence variable~\cite[Appendix, Eqs.~(29) and (36), Fig.~8]{gpLong}. Bausch and Leditzky~\cite[Sec.~4.1]{bl} used this restriction as a benchmark. They describe superadditivity for interior bath populations and give numerical comparisons with weighted repetitions and neural network codes at five populations. Our aim is to prove a uniform width for the region where even the best one-use value vanishes. Phase covariance alone cannot justify the averaging step. For example, at half damping dephasing a coherent pure input lowers its coherent information strictly, as we show below. The diagonal argument based on concavity in~\cite[Eq.~(204)]{ksw} concerns \emph{reverse} coherent information.
+
+Bhalerao and Leditzky~\cite{pi} found that nonorthogonal repetitions improve the numerically observed thresholds for five bath populations. Their code uses approximately opposite transverse Bloch components at nearly equal heights. We analyze the exact symmetry suggested by their construction. We need both a test that works even as the letters become nearly parallel and a converse for all one-use inputs at the same channel parameters. Table~\ref{tab:comparison} distinguishes the scope of the resulting guarantee from that of the numerical comparisons.
+
+\begin{table}[t]
+\caption{Comparisons for bath population $p$ and damping $g$. The quoted code points are examples.}
+\label{tab:comparison}
+\centering\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.235\linewidth}>{\raggedright\arraybackslash}p{.305\linewidth}>{\raggedright\arraybackslash}p{.385\linewidth}@{}}
+\toprule
+Source & Parameters & Conclusion or reported observation\\
+\midrule
+Khatri \emph{et al.}~\cite{ksw} & All $p$, $g\ge 1/2$ & Zero capacity by antidegradability\\
+Bausch and Leditzky~\cite{bl} & $p=0.1,0.2,0.3,0.4,0.5$ & Neural codes at lengths $3,4,5$, including $g=0.44035$ at $p=0.1$\\
+Bhalerao and Leditzky~\cite{pi} & Same five baths, e.g., $(p,g)=(0.1,0.44035)$ & Numerical separation, with a nine-use example at the indicated point\\
+This work & Every $0<p\le 1/2$ & Separation on an interval wider than $0.033p(1-p)$, with a finite example at $(0.1,0.45)$ and positivity also at $(0.1,0.46)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results and proof strategy}
+Write $\gamma_n(p)$ for the first zero of the optimized coherent information at blocklength $n$ and $\gs(p)$ for that of capacity. The main result is
+\begin{equation}\label{eq:gap}
+ \gs(p)-\gamma_1(p)\ \ge\ 4(2/5-g_0)p(1-p)>0.033p(1-p),
+\end{equation}
+where $g_0=\gamma_1(1/2)$. The coefficient $4(2/5-g_0)$ is sharp for the pair of comparison curves used here. We make no optimality claim for the true gap. At $p=1/2$ our sufficient condition reaches $g<2/5$. Independent bit and phase errors with probability $q$ have Bloch multipliers $1-2q,(1-2q)^2,1-2q$. Permuting axes gives the symmetric damping channel with $g=4q(1-q)$. Fern and Whaley~\cite{fw} report $q=0.1127458434$ for a $5$ by $77$ repetition code and a Monte Carlo estimate near $0.112806$ after further concatenation of a $5$ by $84$ code. Both exceed the value $(1-\sqrt{3/5})/2$ corresponding to $g=2/5$. More recent preprints report $q=0.118371$ at length 30 from a numerical search~\cite[Sec.~4.2]{symmetry} and positive coherent information at $q=0.1198803$ at length 40 from an interval calculation~\cite[Appendix~A.11]{epi}. These pointwise reports serve only as comparisons. Our emphasis is the interval guaranteed simultaneously at all baths.
+
+Section~\ref{sec:notation} defines the channel and thresholds. Section~\ref{sec:finite} proves strict temperature ordering at each finite length. The key is to keep a classical flag for each use in a mixture of two channels. An alternating sum over the flags rules out equality in strong subadditivity for any mixed input. We also show why optimizers cannot approach purity at a finite-block threshold. Section~\ref{sec:one} proves a different ordering when damping varies with the bath. A binary factorization of the joint spectrum reduces the converse to comparing two scalar quantities. Section~\ref{sec:rep} gives the finite repetition estimate. Section~\ref{sec:gap} combines the two comparisons to prove~\eqref{eq:gap}.
+
+\section{Preliminaries and Notation}\label{sec:notation}
+We use natural logarithms, von Neumann entropy $H(\rho)=-\tr\rho\ln\rho$ and binary entropy $\hb(x)=-x\ln x-(1-x)\ln(1-x)$, with $0\ln0=0$. Conditional entropy means $H(A|B)=H(AB)-H(B)$. Following~\cite[Eqs.~(70)--(73)]{ksw}, write $\A_{g,p}$ for the generalized amplitude damping channel with Kraus operators
+\begin{align*}
+ E_0&=\sqrt{1-p}\operatorname{diag}(1,\sqrt\eta),&
+ E_1&=\sqrt a\,\ket0\langle1|,\\
+ E_2&=\sqrt p\operatorname{diag}(\sqrt\eta,1),&
+ E_3&=\sqrt c\,\ket1\langle0|,
+\end{align*}
+where $\eta=1-g$, $a=g(1-p)$, $c=gp$, $b=1-a$, $d=1-c$. For input excited population $x$ and off-diagonal entry $u$, the corresponding output entries are $c+\eta x$ and $\sqrt\eta\,u$. We allow $0\le g,p\le1$ in compositions. Throughout the results $0<p\le 1/2$, with the symmetric endpoint included. Put
+\[
+ P=p(1-p),\qquad h=ac=g^2P,\qquad k=1-2g .
+\]
+The unnormalized Choi matrix, with input index first, is
+\begin{equation}\label{eq:choi}
+ J=\begin{pmatrix}
+ d&0&0&\sqrt\eta\\0&c&0&0\\0&0&a&0\\\sqrt\eta&0&0&b
+ \end{pmatrix}.
+\end{equation}
+The corner determinant is $db-\eta=h$. Hence $J$ is positive definite for $0<g<1$ in our bath range.
+
+Given a channel $N$ and a purification $\psi_{RA}$ of $\rho$, let $\omega_{RB}=(\id_R\otimes N)(\psi)$ and $\ic(\rho,N)=-H(R|B)_\omega$. For an isometric dilation with environment $E$ this is $H(B)-H(E)$. We use the quantum coding theorem~\cite{devetak} in the form
+\begin{equation}\label{eq:regularize}
+ Q_n(g,p)=\frac1n\max_\rho\ic(\rho,\A_{g,p}^{\otimes n}),\qquad
+ Q(g,p)=\lim_{n\to\infty}Q_n(g,p)=\sup_{n\ge1}Q_n(g,p).
+\end{equation}
+Here the input ranges over all $n$-qubit states. The last equality follows by superadditivity of $nQ_n$ using product inputs and $Q_n\le\ln 2$. Pure inputs give zero. The finite maxima are continuous by compactness and continuity, using canonical purifications obtained with the positive matrix square root.
+
+Strong subadditivity implies output data processing for $\ic$, since discarding a subsystem can only increase $H(R|B)$. At fixed bath, retentions multiply under composition~\cite[Eq.~(85)]{ksw}. Thus all the functions in~\eqref{eq:regularize} are nonincreasing in $g$. At $g=0$ they equal $\ln2$. For $g\ge1/2$, antidegradability~\cite[Prop.~2]{ksw} also holds for each tensor power. Processing $E$ to $B$ bounds $\ic$ by its negative. Define
+\[
+ \gamma_n(p)=\min\{g:Q_n(g,p)=0\},\qquad
+ \gs(p)=\inf\{g:Q(g,p)=0\}.
+\]
+We have $0<\gamma_n(p)\le1/2$ and $\gs(p)=\sup_n\gamma_n(p)$, since $Q$ vanishes exactly when all $Q_n$ vanish. In particular $Q$ vanishes at this supremum.
+
+\section{Strict Ordering at Fixed Damping}\label{sec:finite}
+
+\begin{theorem}\label{thm:finite}
+Suppose $0<p<q\le1/2$ and $0<g<1$. For every $n\ge1$,
+\[
+ Q_n(g,p)\ge Q_n(g,q),\qquad
+ 0<\gamma_n(q)<\gamma_n(p)<1/2.
+\]
+The first inequality is strict if $Q_n(g,q)>0$. Also $Q(g,p)\ge Q(g,q)$. For $\Gamma=\gamma_n$ or $\Gamma=\gs$, with $\ell(t)=\ln(t/(1-t))$,
+\begin{equation}\label{eq:modulus}
+ 0\le \ell(\Gamma(p))-\ell(\Gamma(q))\le\ln(q/p).
+\end{equation}
+In particular both thresholds are continuous on $(0,1/2]$.
+\end{theorem}
+
+We first establish the boundary property needed to deduce a strict inequality between first zeros. Strict comparison at positive values alone would allow both curves to reach zero simultaneously.
+
+\begin{lemma}\label{lem:mixed}
+At $g=\gamma_n(p)$ some mixed input has coherent information zero.
+\end{lemma}
+\begin{IEEEproof}
+Fix $n,p$ and a closed neighborhood of $\gamma_n(p)$ in $(0,1)$. Write $D_n=2^n$, $N=\A_{g,p}^{\otimes n}$. The Choi matrix of $N$ is positive definite uniformly on this neighborhood by~\eqref{eq:choi} and compactness. Thus $N-\epsilon\mathcal D$ is completely positive for some $\epsilon>0$, where $\mathcal D(Y)=\tr(Y)I/D_n$. Indeed the Choi matrix of $\mathcal D$ is $I/D_n$. Consequently
+\[
+ \omega_{RB}\ \ge\ \epsilon\rho_R\otimes I/D_n .
+\]
+Take a reference of dimension $D_n$ in a Schmidt basis, and write $1-r$ for the largest eigenvalue of the input. Suppose $0<r<1/2$. Let $\sigma$ be the output for its leading eigenvector. The corresponding principal block of $\omega$ is $(1-r)\sigma$. Interlacing shows that the largest $D_n$ eigenvalues of $\omega$ dominate the ordered eigenvalues of this block coordinatewise, with total excess at most $r$. Their distance in sum of absolute differences from the eigenvalues of $\sigma$ is therefore at most $2r$. The remaining eigenvalues have mass at most $r$ and at least $\epsilon r$ by eigenvalue monotonicity in the displayed operator bound. Each is at most $r$.
+
+The leading eigenvalues and those of $\sigma,\omega_B$ are bounded below by $\epsilon/(2D_n)$. On this range $-t\ln t$ has bounded derivative. Since $\|\omega_B-\sigma\|_1\le2r$, the eigenvalue perturbation bound in operator norm gives
+\[
+ H(\omega_B)=H(\sigma)+O(r),\qquad
+ H(\omega)\ge H(\sigma)-O(r)+\epsilon r\ln(1/r).
+\]
+All constants are uniform in the neighborhood at fixed $n,p$. Thus sufficiently near purity every mixed input gives strictly negative coherent information. Along a sequence of dampings tending to $\gamma_n(p)$ from below the optimizers have positive values. A convergent subsequence has a mixed limit, of value zero by continuity.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:finite}]
+Let $X,Z$ denote the Pauli bit and phase flips. Set $N_0=\A_{g,p}$ and $N_1(Y)=X N_0(XYX)X=\A_{g,1-p}(Y)$. Then
+\[
+ \A_{g,q}=(1-w)N_0+wN_1,\qquad w=(q-p)/(1-2p)\in(0,1/2].
+\]
+For an arbitrary input purification $\psi$, use a classical flag $F$ with independent Bernoulli coordinates of parameter $w$ to record the branch
+\[
+ \tau_s=(\id_R\otimes N_{s_1}\otimes\cdots\otimes N_{s_n})(\psi),
+ \qquad s\in\{0,1\}^n.
+\]
+Write $B$ for the entire output block. The flagged value $-H(R|BF)$ averages the branch values. Each is at most $nQ_n(g,p)$ by input and output bit flips. Forgetting $F$ loses $I(R:F|B)=H(R|B)-H(R|BF)\ge0$. Maximizing and taking suprema gives the weak comparisons.
+
+We claim that the loss is positive for every mixed input. If equality held, the equality theorem for strong subadditivity of Hayden, Jozsa, Petz, and Winter~\cite{hjpw}, applied in the order $R,B,F$, would give $B=\bigoplus_j L_j\otimes M_j$ and
+\[
+ \tau_s=\bigoplus_j A_j^{RL_j}\otimes B_{js}^{M_j}.
+\]
+Indeed projecting the flagged state onto $s$ affects only the factor containing $F$. Its probability is positive, so the fixed states $A_j$ are independent of $s$, and the positive operators $B_{js}$ absorb all weights.
+
+The single-site difference is $(N_0-N_1)(Y)=g(1-2p)\tr(Y)Z$. Multilinearity gives
+\begin{equation}\label{eq:alternating}
+ T=\sum_s(-1)^{|s|}\tau_s=[g(1-2p)]^n\rho_R\otimes Z^{\otimes n},
+\end{equation}
+where $|s|$ is Hamming weight. In the direct sum, block $j$ of $T$ is $A_j\otimes C_j$ for $C_j=\sum_s(-1)^{|s|}B_{js}$. Since $\tr_R T$ is invertible, no $C_j$ vanishes. Comparing $T$ with $\rho_R\otimes\tr_R T$ and cancelling each $C_j$ yields $A_j=\rho_R\otimes\tr_R A_j$. Thus every branch is a product across $R:B$. The map $N_0$ is invertible as a linear map since its three Bloch multipliers are $\sqrt\eta,\sqrt\eta,\eta$. Inverting the all-zero branch gives $\psi=\rho_R\otimes\rho_A$, contradicting purity of a purification of a mixed state.
+
+A positive optimum at bath $q$ therefore gives a strict comparison. At $g=\gamma_n(q)$, Lemma~\ref{lem:mixed} gives a mixed input of value zero, hence a strictly positive flagged value. This implies $\gamma_n(p)>\gamma_n(q)$. Comparing $p$ with $p/2$ gives $\gamma_n(p)<1/2$.
+
+Finally, follow $\A_{g,q}$ by $\A_{t,0}$ with
+\[
+ t=\frac{g(q-p)}{p+g(q-p)},\qquad g'=\frac{gq}{p+g(q-p)}.
+\]
+The result is $\A_{g',p}$ because $1-g'=(1-t)(1-g)$ and $g'p=(1-t)gq$. At $g=\gamma_n(q)$, data processing gives $\gamma_n(p)\le g'$. Since $\ell(g')=\ell(g)+\ln(q/p)$ we get~\eqref{eq:modulus}. Taking suprema proves the same bound for $\gs$.
+\end{IEEEproof}
+
+\section{A One-Use Comparison with Varying Damping}\label{sec:one}
+For $0<g<1/2$ introduce a parameter and its inverse at fixed $p$,
+\[
+ K=\frac{1-2g}{g^2P},\qquad g_K(p)=\frac{1}{1+\sqrt{1+KP}} .
+\]
+The reason to hold $K$ fixed is that it fixes the sign change of an entropy integrand. Increasing $p$ now \emph{decreases} $g$, and the order of the one-use values reverses.
+
+\begin{theorem}\label{thm:one}
+For $0<g<1$ a diagonal input attains $Q_1(g,p)$, and every maximizer is diagonal when $Q_1(g,p)>0$. For fixed $K>0$, $Q_1(g_K(p),p)$ is nondecreasing in $p$ and strictly increases from any positive value. With $u=g_K(1/2)$ and $q=(1-\sqrt{1-u})/2$,
+\begin{equation}\label{eq:sym}
+ Q_1(g_K(p),p)\le Q_1(u,1/2)=\max\{0,\ln2-2\hb(q)\}.
+\end{equation}
+Let $q_0\in(0,1/2)$ solve $2\hb(q_0)=\ln2$, and set $g_0=4q_0(1-q_0)$, $K_0=4(1-2g_0)/g_0^2$. The rescaled cutoff
+\[
+ K_{\rm cut}(p)=\frac{1-2\gamma_1(p)}{\gamma_1(p)^2 P}
+\]
+is continuous and strictly decreasing, with $K_{\rm cut}(1/2)=K_0$ and $\gamma_1(1/2)=g_0$. Thus $0<K\le K_0$ forces $Q_1=0$ at every bath, and this common cutoff is sharp.
+\end{theorem}
+
+\subsection{Why two binary laws appear}
+Let $x=\rho_{11}$, $r=\det\rho$, $z=hr$, and
+\begin{equation}\label{eq:D}
+ D=\det\A_{g,p}(\rho)=\eta r+gP+g\eta(x-p)^2.
+\end{equation}
+This follows by subtracting $\eta|\rho_{01}|^2$ from $(c+\eta x)(1-c-\eta x)$. Consider a mixed input, so $r>0$. For one use the joint state $W$ on reference and receiver satisfies
+\begin{equation}\label{eq:quartic}
+ \det(tI+W)=t^4+t^3+(D-kr-2z)t^2+zt+z^2
+\end{equation}
+as verified in Appendix~\ref{app:quartic}. Dividing by $t^2$ gives a monic quadratic in $t+z/t$. Its two roots each yield a quadratic factor in $t$ with constant term $z$. Thus the four strictly positive eigenvalues of $W$ pair into two pairs of product $z$, counting multiplicities even at a double root.
+
+Place the two pairs on opposite diagonals of a two-by-two probability table. Its determinant vanishes, so its rows and columns define independent binary variables. Let $d_i$ be the product of the two probabilities in marginal $i$. Either diagonal product equals $d_1d_2$. Comparing $\tr W^2=(1-2d_1)(1-2d_2)$ with~\eqref{eq:quartic} gives
+\[
+ d_1d_2=z,\qquad d_1+d_2=D-kr.
+\]
+For a binary law of probability product $v$ the entropy is
+\[
+ F(v)=\int_0^\infty \ln(1+v/s)\,dt,\qquad s=t(t+1).
+\]
+Indeed $s+v=(t+\lambda)(t+1-\lambda)$ for its probabilities $\lambda,1-\lambda$. Integrate the two logarithms and subtract the corresponding expression for $\lambda=0$. The upper boundary terms cancel in the limit and the lower boundary gives $\hb(\lambda)$. It follows that
+\begin{equation}\label{eq:integral}
+ \ic=F(D)-F(d_1)-F(d_2)
+ =\int_0^\infty f\left(\frac{z(K-1/s)}{s+D}\right)\,dt,\qquad f(w)=-\ln(1-w).
+\end{equation}
+Here $K=k/h$ may also be nonpositive. Indeed $1-w=(s+d_1)(s+d_2)/(s(s+D))>0$ for the displayed argument. The integrand is $O(1+|\ln t|)$ at zero and $O(t^{-2})$ at infinity. When $K\le0$ every mixed input has strictly negative value.
+
+\subsection{A comparison across the sign change}
+For two mixed inputs, possibly on different channels at the same $K>0$, suppose
+\[
+ D'\ge D,\qquad z'/D'\ge z/D .
+\]
+The argument $w$ of $f$ is multiplied by $m(s)=(z'/z)(s+D)/(s+D')$, nondecreasing and at least one. By strict convexity and $f(0)=0$, $f(mw)\ge m f(w)$, also for negative $w$. Since $f(w)$ has the sign of $s-1/K$,
+\begin{equation}\label{eq:compare}
+ \ic'\ge m(1/K)\ic .
+\end{equation}
+Indeed $m(s)f(w)\ge m(1/K)f(w)$ pointwise. If either coordinate inequality is strict, $m(s)>1$ for $s>0$ and strict convexity gives strict inequality in~\eqref{eq:compare}.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:one}]
+At fixed $x$, deleting a nonzero coherence increases $r$. By~\eqref{eq:D}, both $D$ and $hr/D$ then increase strictly. Hence every mixed nondiagonal input of nonnegative value improves under dephasing. Diagonal pure inputs attain zero, which also treats $K\le0$.
+
+For the rest of the proof take $K>0$, so $g<1/2$. For mixed diagonal inputs let $t=x/(1-x)$, $t_0=\sqrt{cd/(ab)}$, $v=\ln(t/t_0)$ and $y=c+\eta x$. We have
+\begin{equation}\label{eq:odds}
+ D=y(1-y),\qquad
+ D/z=2+\eta/h+2\sqrt{1+\eta/h}\cosh v .
+\end{equation}
+In fact $D/[x(1-x)]=cd/t+ab t+\eta+2h$ and $abcd=h(\eta+h)$. At $v=0$ the output odds $(c+bt)/(d+at)$ equal $\sqrt{bc/(ad)}\le1$. As $v$ increases, $y$ increases to $b>1/2$. It suffices to use the interval from $v=0$ to the unique $v$ giving $y=1/2$. Clipping $v$ to this interval increases $D$ and $z/D$ weakly and preserves nonnegative values by~\eqref{eq:compare}. Since $m(1/K)\ge1$, clipping cannot lower a positive value.
+
+Now increase $p$ at fixed $K$. The quantities $g$ and $a$ decrease strictly, while $c$ increases strictly. Indeed with $R=\sqrt{1+KP}$ one has $dc/dp=(2R+2+Kp)/(2R(1+R)^2)$. Since $a,c<1/2$, $t_0$ increases. At fixed $v$ both $x$ and $y=(1-x)c+xb$ increase. Also $\eta/h=K(1-g)/(1-2g)$ decreases strictly. If the new $y$ exceeds $1/2$, decrease $v$ toward zero until $y=1/2$. By~\eqref{eq:odds} the final $D$ is at least its original value and $z/D$ is strictly larger. Thus every nonnegative mixed witness yields a strictly better witness at the new bath. This proves the asserted value ordering.
+
+At symmetry the clipped interval consists of $v=0$, hence $x=1/2$. Then $D=1/4$ and $d_1=d_2=u/4$, proving~\eqref{eq:sym}. Strict increase of $\hb$ on $(0,1/2)$ and $g=4q(1-q)$ there identify $g_0$ and $K_0$. At the first zero for any bath, Lemma~\ref{lem:mixed} supplies a mixed witness. It must be diagonal, since otherwise dephasing would produce a positive value there. Increasing the bath at its fixed $K$ gives a positive value, which requires $K>K_{\rm cut}$ at the new bath because $g_K$ decreases strictly in $K$. This proves strict ordering of $K_{\rm cut}$. Continuity follows from Theorem~\ref{thm:finite}.
+\end{IEEEproof}
+
+\section{A Finite Repetition Bound}\label{sec:rep}
+Choose $0<x<1$, let $\ket{\phi_\pm}=\sqrt{1-x}\ket0\pm\sqrt x\ket1$ and write $\phi_\pm$ for the corresponding projectors. The input
+\[
+ \rho_n=\tfrac12(\phi_+^{\otimes n}+\phi_-^{\otimes n})
+\]
+repeats a single equiprobable binary label $U$. For the receiver and the environment let $\sigma_{R,\pm}$ be the corresponding one-use outputs and define the affinity
+\[
+ A_R=\tr\sqrt{\sigma_{R,+}}\sqrt{\sigma_{R,-}},\qquad R\in\{B,E\}.
+\]
+Here $E$ records the Kraus index coherently. The affinities lie in $[0,1]$ by positivity and Cauchy--Schwarz. Our goal is to show that, when $A_B<A_E$, the receiver's uncertainty eventually decays faster than the environment's uncertainty.
+
+\begin{theorem}\label{thm:rep}
+For $0<g<1$ and positive even $n$,
+\begin{equation}\label{eq:rep}
+ \ic(\rho_n,\A_{g,p}^{\otimes n})\ \ge\ \frac{A_E^n}{16\sqrt n}-A_B^n .
+\end{equation}
+Writing $S=\sqrt{gP+g\eta(x-p)^2}$, the affinities are
+\begin{equation}\label{eq:affinities}
+ A_B=1-\frac{4x(1-x)\eta}{1+2S},\qquad
+ A_E=1-\frac{4x(1-x)(g+2h/S)}{1+2S}.
+\end{equation}
+In particular $Q(g,p)>0$ whenever $(1-2g)\sqrt{a(1-a)}>2h$.
+\end{theorem}
+\begin{IEEEproof}
+The conditional joint outputs on $B^nE^n$ are pure, so
+\[
+ \ic=H(U|E^n)-H(U|B^n).
+\]
+The calculation of~\eqref{eq:affinities} appears in Appendix~\ref{app:affinity}. We prove~\eqref{eq:rep} directly, bounding the receiver's conditional entropy without first performing a measurement.
+
+\emph{Receiver.} Write $\rho_\pm=\sigma_{B,\pm}^{\otimes n}$, $\omega=\operatorname{diag}(\rho_+,\rho_-)/2$ and $\sigma=(\rho_++\rho_-)/2$. Let $(\lambda_i,u_i)$ and $(\mu_j,v_j)$ be eigenpairs for $\omega$ and $I_U\otimes\sigma$. Jensen's inequality for $\ln$ with probabilities $\lambda_i|\langle u_i,v_j\rangle|^2$ applied to $\sqrt{\mu_j/\lambda_i}$ gives
+\begin{align*}
+ H(U|B^n)
+ &=\sum_{ij}\lambda_i|\langle u_i,v_j\rangle|^2\ln(\mu_j/\lambda_i)\\
+ &\le 2\ln\tr\sqrt{\omega}\sqrt{I_U\otimes\sigma}
+ \le\ln(1+A_B^n)\le A_B^n.
+\end{align*}
+Only positive weights enter, and the mixture guarantees support inclusion. The second inequality uses the Hilbert--Schmidt pairing of $(\sqrt{\rho_+}+\sqrt{\rho_-})/\sqrt2$ and $\sqrt\sigma$, of squared norms $1+A_B^n$ and one.
+
+\emph{Environment.} Write $\xi_\pm=\sigma_{E,\pm}^{\otimes n}/2$, $\zeta=\xi_++\xi_-$ and let $e$ be the minimum probability of error in guessing $U$. Put $T=\xi_-+(\xi_+-\xi_-)_+$, where the subscript denotes the positive part. Then $T\ge\xi_\pm$ and $\tr T=1-e$, since the projection on the positive part maximizes $\tr M(\xi_+-\xi_-)$ over $0\le M\le I$. Operator monotonicity of the logarithm and nonnegativity of relative entropy give
+\[
+ H(U|E^n)\ge \tr\zeta(\ln\zeta-\ln T)\ge-\ln\tr T\ge e .
+\]
+For the first inequality use $\operatorname{diag}(\xi_+,\xi_-)\le I_U\otimes T$ and for the second compare $\zeta$ to $T/\tr T$. Singularities are handled by adding $\epsilon I$ to both sides of the operator inequality and taking $\epsilon\downarrow0$ on the occupied supports.
+
+The two environment states are conjugate by the involution $V=\operatorname{diag}(1,-1,1,-1)$, as follows by commuting the input phase flip through the Kraus operators. Choose matching eigenbases $v_i,Vv_i$ with eigenvalues $\lambda_i$. Use the classical distributions of~\cite{ansv}
+\[
+ \pi_{ij}=\lambda_i|\langle v_i,Vv_j\rangle|^2,\qquad
+ \nu_{ij}=\pi_{ji}=\lambda_j|\langle v_i,Vv_j\rangle|^2.
+\]
+Their testing comparison gives
+\begin{equation}\label{eq:classical}
+ e\ge\tfrac14\sum\min(\pi^{\otimes n},\nu^{\otimes n}).
+\end{equation}
+For completeness, for the two product eigenbases write $u,v$ for vectors with eigenvalues $\lambda,\mu$ of the normalized states. Split $\langle u,v\rangle$ using the optimal projection $M$ deciding $+$ and $I-M$. Multiply its squared modulus by $\min(\lambda,\mu)$ and bound the result by
+\[
+ 2\mu|\langle u,Mv\rangle|^2+2\lambda|\langle u,(I-M)v\rangle|^2.
+\]
+Summing gives $4e$ by completeness and the equal priors.
+
+Suppose $A_E>0$, as otherwise the desired lower bound on $H(U|E^n)$ is trivial. The symmetric law $\sqrt{\pi_{ij}\nu_{ij}}/A_E$ is normalized by spectral expansion. It uses only the two positive eigenvalue indices $0,1$, since the joint output for each letter is pure and its receiver determinant is $S^2>0$. For $n$ independent samples, on the event $\sum(i-j)=0$ the two product probabilities coincide, even for equal eigenvalues. There their minimum equals $A_E^n$ times the product probability under the symmetric law.
+
+Under this law the increment $i-j$ has characteristic function $1-\alpha(1-\cos\theta)$ for some $\alpha\in[0,1]$. Its $n$th power is nonnegative for even $n$. Fourier inversion therefore lower bounds the probability of a zero sum by
+\[
+ \frac{1}{2\pi}\int_{-1/\sqrt n}^{1/\sqrt n}(1-n\theta^2/2)\,d\theta
+ =\frac{5}{6\pi\sqrt n}>\frac{1}{4\sqrt n},
+\]
+using $1-\cos\theta\le\theta^2/2$ and Bernoulli's inequality on the retained interval. Equation~\eqref{eq:classical} proves~\eqref{eq:rep}.
+
+Finally $A_E>A_B$ holds exactly when $kS>2h$. As $x$ tends to one, $S$ tends to $\sqrt{a(1-a)}$. The strict hypothesis gives a fixed interior $x$ with the desired ordering. The endpoint itself would give identical projectors. For that fixed $x$, the right side of~\eqref{eq:rep} becomes positive at a finite even length, proving the capacity claim by~\eqref{eq:regularize}.
+\end{IEEEproof}
+
+\section{Uniform Separation and a Finite Example}\label{sec:gap}
+\begin{theorem}\label{thm:gap}
+For every $0<p\le1/2$,
+\[
+ \gamma_1(p)\le g_{K_0}(p)<g_5(p)\le\gs(p)\le1/2.
+\]
+The first inequality is strict for $p<1/2$. On $g_{K_0}(p)\le g<g_5(p)$ one has $Q_1=0<Q$. The gap satisfies~\eqref{eq:gap}, and $\gs$ extends continuously to $p=0$ with value $1/2$.
+\end{theorem}
+\begin{IEEEproof}
+Theorem~\ref{thm:one} gives the first inequality with the indicated strictness. Appendix~\ref{app:cert} verifies $5.6479<K_0<5.6482$. At $g=g_5(p)$ we have $2/5\le g<1/2$ and $1/5\le a<1/2$. Hence $5\sqrt{a(1-a)}\ge2$. For smaller $g$,
+\[
+ K\sqrt{a(1-a)}=(1/g-2)\sqrt{(1-p)(1/g-1+p)}/P
+\]
+increases strictly as $g$ decreases. Theorem~\ref{thm:rep} gives positivity for $K>5$, as required. As $p\downarrow0$, $g_5(p)\to1/2$, giving the extension.
+
+For the width, differentiation gives
+\[
+ \frac{g_5(p)-g_{K_0}(p)}{P}
+ =\int_5^{K_0}\frac{dK}{2\sqrt{1+KP}(1+\sqrt{1+KP})^2}.
+\]
+This decreases strictly with $P$. Its minimum at $P=1/4$ is $4(2/5-g_0)$, which exceeds $33/1000$ by Appendix~\ref{app:cert}. This proves~\eqref{eq:gap}.
+\end{IEEEproof}
+
+\emph{Finite example.} Take $(p,g,x)=(1/10,9/20,9/10)$. Then $K=4000/729\in(5,K_0)$, so $Q_1=0$. At $n=1700$ the right side of~\eqref{eq:rep} divided by $n$ exceeds $2^{-287}$ nats per use, by the exact arithmetic in Appendix~\ref{app:cert}. This small lower bound certifies the sign without optimizing the length or rate.
+
+The pointwise test in Theorem~\ref{thm:rep} goes further. At $p=0.1$ and $g=0.46$ we have $a=0.414$, $\sqrt{a(1-a)}>0.49$ and $2h=0.038088<0.08\cdot0.49$. Thus $Q>0$ there, while $Q_1=0$ by monotonicity in $g$. This argument does not specify a blocklength.
+
+\section{Conclusion}
+The pair $(D,z/D)$ controls the comparison of one-use inputs by fixing how much weight each side of the sign change carries. For several uses, the competition between two binary discrimination tasks yields a positive rate beyond the one-use cutoff. The affinity test requires $KS>2$ and $S\le1/2$, so this particular test cannot reach $K\le4$. Conversely, the strict flag loss gives no uniform lower bound per use as the blocklength grows. If $\gs(p)=1/2$ at any positive bath, Theorem~\ref{thm:finite} implies that the smallest length witnessing positivity must diverge as $g$ approaches $1/2$ from below. Determining whether this occurs, or whether the regularized threshold itself decreases strictly with bath population, remains open.
+
+\appendices
+\section{Coefficients of the Joint Characteristic Polynomial}\label{app:quartic}
+The canonical purification gives $W=CJC$ with $C=\sqrt{\rho^T}\otimes I$. Thus $\det W=r^2h^2$. The inverse of~\eqref{eq:choi} satisfies
+\[
+ \tr_B J^{-1}=\operatorname{diag}(b/h+1/c,1/a+d/h)=I/h .
+\]
+Consequently $\det W\,\tr W^{-1}=z^2\tr((\rho^T)^{-1})/h=z$. The cubic coefficient is $\tr W=1$. For the quadratic coefficient multiply $JC^2$ by itself and take the trace to get
+\begin{align*}
+ \tr W^2={}&(1-x)^2(d^2+c^2)+x^2(a^2+b^2)\\
+ &+2|\rho_{01}|^2(ad+bc)+2\eta x(1-x).
+\end{align*}
+Substitution of $r=x(1-x)-|\rho_{01}|^2$ gives $(1-\tr W^2)/2=D-kr-2z$, as claimed.
+
+A check at the symmetric bath explains why we recomputed the spectrum. In the notation of the extended version~\cite[Eqs.~(15), (29)--(33)]{gpLong}, take $p=\alpha=\eta=1/2$ and $\theta=\pi/2$. The input is maximally mixed. Equation~(29) there, as printed, gives $(5,1,1,1)/8$, of purity $7/16$. Directly, $W=J/2$ has purity $9/16$ by~\eqref{eq:choi}, in agreement with the diagonal calculation in~\cite[Eqs.~(11)--(13)]{gp}. The discrepancy concerns the extended spectral formula. The diagonal restriction itself follows from Theorem~\ref{thm:one}.
+
+\section{Affinity Calculation}\label{app:affinity}
+Let $y=1-x$, $Z=\operatorname{diag}(1,-1)$ and let $M_\pm$ be the real matrices whose columns are $E_i\ket{\phi_\pm}$. Write
+\[
+ B=M_+M_+^T=\begin{pmatrix}m&f\\f&v\end{pmatrix},\qquad
+ L=\operatorname{diag}(ax,cy),\qquad l=\tr L,
+\]
+where $m=dy+ax$, $v=cy+bx$, $f=\sqrt{\eta xy}$. We have $\det B=S^2$, $M_-=ZM_+V$ and $M_+M_-^TZ=B-2L$. Since $\sqrt B=(B+SI)/\sqrt{1+2S}$ by Cayley--Hamilton, the trace of $\sqrt B Z\sqrt B Z$ equals $1-4f^2/(1+2S)$.
+
+For the environment use $\sqrt{M^TM}=M^T(MM^T)^{-1/2}M$, verified by squaring and positivity. Cycling the trace then gives
+\[
+ A_E=\tr[(B^{-1/2}(B-2L))^2]=1-4l+4\tr[(B^{-1/2}L)^2].
+\]
+The identity $axv+cym=S^2$ follows by expanding both sides. Since $B^{-1/2}=((1+S)I-B)/(S\sqrt{1+2S})$, the trace and determinant of $B^{-1/2}L$ are $(S+l)/\sqrt{1+2S}$ and $hxy/S$. Thus
+\[
+ \frac{1-A_E}{4}=\frac{l-l^2-S^2}{1+2S}+\frac{2hxy}{S}.
+\]
+Substituting $l-l^2-S^2=(g-4h)xy$ gives~\eqref{eq:affinities}.
+
+\section{Exact Arithmetic for the Constants}\label{app:cert}
+The following finite inequalities are proved by integer and rational arithmetic. At $q=j/m$, $2\hb(q)<\ln2$ is equivalent to
+\[
+ m^{2m}<2^m j^{2j}(m-j)^{2(m-j)} .
+\]
+The sign is $<$ for $(j,m)=(282,2563)$ and $>$ for $(745,6771)$. Substituting both endpoints into $g=4q(1-q)$ and then $4(1-2g)/g^2$, decreasing in $q$ here, gives $5.6479<K_0<5.6482$. Since $1.553^2<1+5.6479/4$,
+\[
+ 4(2/5-g_0)>4(2/5-1/2.553)>33/1000 .
+\]
+
+For the finite example, squaring gives $0.445982<S<0.445983$. In~\eqref{eq:affinities} both expressions increase with $S$. The upper endpoint gives $A_B<0.895348$ and the lower gives $A_E>0.898822$. As $\sqrt{1700}<42$, the remaining integer test is
+\[
+ 2^{287}\big(898822^{1700}-672\cdot895348^{1700}\big)
+ >1700\cdot672\cdot10^{10200}.
+\]
+These tests can be reproduced with arbitrary-precision integer powers. Supplementary code checks the scalar inequalities only.
+
+\section*{Acknowledgment}
+AI research agents carried out this work under human direction. An independent AI referee cross-checked the arguments and the exact arithmetic. Lean~4 verification remains pending. No separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

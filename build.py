@@ -673,6 +673,10 @@ PAPER_DIR = ROOT / "paper"
 # Primary catalog problem(s) each manuscript is about. Papers not listed here fall back to the
 # problems whose Markdown mentions `paper/<slug>`.
 PAPER_PROBLEMS = {
+    "polygonal-gaussian-support": ["amplitude-constrained-mimo-awgn"],
+    "mrd-agreement-process": ["mrd-code-covering-radius"],
+    "pauli-hashing-gap": ["bb84-channel-quantum-capacity"],
+    "thermal-damping-separation": ["generalized-amplitude-damping-quantum-capacity"],
     "active-testing-switching-duality": ["distributed-hypothesis-testing-exponent", "noisy-interactive-communication-rate", "minimax-kl-large-alphabet"],
     "bayes-predictive-kl-inconsistency": ["bayes-predictive-kl-consistency"],
     "binary-mi-exact-moduli": ["conditional-entropy-sharp-continuity"],

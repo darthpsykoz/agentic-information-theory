@@ -1,0 +1,332 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Poisson Approximation for Labelled Agreements in Maximum Rank Distance Codes},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={rank-metric codes, covering radius, Poisson approximation, deep holes}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{example}{Example}
+
+\newcommand{\F}{\mathbb F_q}
+\newcommand{\E}{\mathbb E}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\Poi}{\operatorname{Pois}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\gb}[2]{{#1\brack #2}_q}
+\title{Poisson Approximation for Labelled Agreements in Maximum Rank Distance Codes}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by an independent AI referee. Lean~4 verification is pending.
+Companion page \url{https://www.gokhanmergen.com/agentic-information-theory/papers/mrd-agreement-process.html}.
+Source archive \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Poisson Approximation for MRD Code Agreements}{Poisson Approximation for MRD Code Agreements}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+How often does a uniformly random matrix lie at the largest possible distance from a maximum rank distance code? For an arbitrary such code of size $q^{mk}$ in the space of $m$-by-$n$ matrices over a field of order $q$, with $m\ge n$ and $1\le k<n$, we record every pair consisting of a codeword and a $(k+1)$-dimensional subspace on which it agrees with the matrix. We approximate the entire collection by a Poisson number of independent uniform pairs. With $t=k+1$, the mean is the number of $t$-subspaces divided by $q^m$. At $m=t(n-t)+c$ for fixed field and fixed integer $c$, the total variation error tends to zero exactly when $k=o(n)$. A finite error bound remains smaller than the Poisson probability of no agreement whenever $\lfloor n/(2t)\rfloor\ge12$ and the mean is at most $\lfloor n/(2t)\rfloor/8$. This forces covering radius $n-k$ and gives a relative estimate for the fraction of deep holes. The proof averages Fourier coefficients over embeddings of subspaces to control additional agreements inside a direct sum. It requires no additivity of the code.
+\end{abstract}
+\begin{IEEEkeywords}
+Covering radius, deep holes, maximum rank distance codes, Poisson approximation, rank metric.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{n} $m$-by-$n$ matrix $A$ can be approximated by a codeword $B$ with rank error at most $n-t$ precisely when the maps $A$ and $B$ agree on some $t$-dimensional subspace. For a maximum rank distance (MRD) code of size $q^{mk}$, with $m\ge n$, every $k$-subspace admits a unique match to $A$. The first uncertain step is thus $t=k+1$. How many matches survive that step? Which codewords occur, and where do they agree with $A$?
+
+The covering radius $\rho$ records whether any received matrix has no such match. Indeed, $\rho\le n-k$ by maximality~\cite{BR}, and equality holds precisely when such a matrix exists. Generalized Gabidulin codes attain equality~\cite[Prop.~15]{GY}. For contrast, Byrne and Ravagnani~\cite{BR} exhibit a binary $4$-by-$4$ MRD code of minimum distance four and radius two. The upper bound alone therefore leaves the question of attainment open for a given code.
+
+\subsection{Comparison with covering and decoding bounds}
+Write $Q=q^m$, let $N$ count the $t$-subspaces of $\F^n$, and set $\lambda=N/Q$. For a uniform $A$, each space admits a match with probability $1/Q$. A union bound gives
+\[
+ p_C:=\Pr\{\min_{B\in C}\rk(A-B)=n-k\}\ \ge\ 1-\lambda .
+\]
+For $k=1$ the graph count of Gruica \emph{et al.}~\cite{GRSZ} gives the same sufficient condition $\lambda<1$ for positivity by taking full graph dimension and intersection bound one. For codes linear over $\mathbb F_Q$, Bonini, Borello and Byrne~\cite[Thms.~3.5 and 4.3]{BBB} give a related necessary condition for covering. The $n$ columns of a parity-check matrix are independent over $\F$, since a dependence would give a word of rank one. Applying their criterion to this system of dimension $n-k$ shows that covering radius $r$ requires $\gb{n}{r}\ge Q^{n-k-r}$, where the bracket denotes a Gaussian coefficient. In particular, at $r=n-t$ the condition reads $\lambda\ge1$.
+
+The exact sphere-covering test of Gadouleau and Yan~\cite[Prop.~6]{GY} uses the ball size $v_r$. Its mean list size $\mu=Q^{k-n}v_{n-t}$ can be smaller than $\lambda$ since a single codeword can match on many spaces. Yet the rank-exactly-$(n-t)$ shell alone gives
+\begin{equation}\label{eq:shell}
+ \lambda\prod_{i=0}^{n-t-1}(1-q^{i-m})\le\mu\le\lambda .
+\end{equation}
+For the lower bound choose the kernel and an injection of its quotient into $\F^m$. The upper bound counts every codeword in the list at least once. At $m=t(n-t)$ with $q$ fixed and $t=o(n)$, the product tends to one by geometric summation. Equation~\eqref{eq:N} gives $\liminf\lambda\ge(1-q^{-1})^{-1}>1$. Thus the sphere test leaves room for complete coverage. The overlap correction of~\cite[Prop.~8]{GY} also leaves room in this regime, as we show in the Appendix. This comparison includes the union bound in~\cite[Lemma~2]{GY09}. The separate integer program in~\cite[Prop.~1]{GY09} constrains counts of codewords at each distance from a point. We do not evaluate that program here. Our question concerns the joint law of matches with their subspace and codeword labels.
+
+\begin{table}[t]
+\caption{Tests for radius $n-k$ and the distribution of matches. Here $r=n-t$ and $R=\lfloor n/(2t)\rfloor$.}
+\label{tab:prior}
+\centering
+\small
+\begin{tabular}{@{}p{0.37\linewidth}p{0.27\linewidth}p{0.30\linewidth}@{}}
+\toprule
+Method & Scope & Conclusion\\
+\midrule
+Sphere bound~\cite{GY} & MRD, $0<r<n$ & $\mu\le1$ forces $\rho=n-k$\\
+Overlap test~\cite{GY,GY09}, evaluated in Proposition~\ref{prop:overlap} & Fixed $q$, $t=o(n)$, $m=t(n-t)$ & Covered-count bound exceeds $Q^n$ eventually\\
+Graph count~\cite{GRSZ} & MRD, $k=1$ & $\lambda<1$ suffices\\
+Saturating systems~\cite{BBB} & $\mathbb F_Q$-linear MRD & $\rho=r$ requires $\lambda\ge1$\\
+Theorem~\ref{thm:law} & All MRD, $R\ge12$, $\lambda\le R/8$ & $p_C\ge e^{-\lambda}(1-\eta_R)>0$\\
+Theorem~\ref{thm:threshold} & All MRD, fixed $q,c$, $m=t(n-t)+c$ & Labelled Poisson convergence iff $t=o(n)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:prior} separates existence tests from the distributional conclusion. Further work characterizes special deep holes by interpolation for Gabidulin codes~\cite{FWW} and studies covering via the generator matrix of an extension-field-linear code~\cite{MNV}. Worst-case list decoding asks a different question. Yuan and Zhu~\cite[Thm.~1.1]{YZ} study random Gabidulin codes at relative radius $1-k/n-\varepsilon$ for all centers. Their average-radius guarantee uses $L=\lceil2(1-k/n)/\varepsilon\rceil$ and requires $n\ge4L\lceil\log_q(L+1)\rceil/\varepsilon$, which excludes $\varepsilon=1/n$. We fix the code and randomize the center at precisely this gap.
+
+\subsection{Contributions and proof strategy}
+Our approximation keeps both the codeword and its agreement subspace. A finite total variation estimate yields a relative error bound even for small $p_C$. At the critical height $m=t(n-t)$ it forces the maximal radius for $t\le n/64$. For convergence of the labelled law, a counting converse shows why the stronger restriction $t=o(n)$ is necessary.
+
+Independence holds on a direct sum of subspaces. The difficulty is that their span may contain many further spaces, each tested against values already fixed by the earlier matches. We show that a nonzero singular coordinate projection of such a space makes its conditional match probability exactly $1/Q$, after averaging over the earlier codewords. In the remaining cases, each additional active coordinate gives an exponential saving by a Fourier estimate. A stopped expansion of a probability generating function then charges just the first failure of directness.
+
+Section~\ref{sec:notation} defines the process. Section~\ref{sec:main} states the bounds, proves the converse and derives the covering consequences. Sections~\ref{sec:fourier} and~\ref{sec:expand} prove the approximation.
+
+\section{Preliminaries and Notation}\label{sec:notation}
+Let $q$ be a prime power, $m\ge n\ge2$ and $1\le k<n$. All maps and dimensions are over $\F$ unless specified. Write $V=\F^n$, $H=\F^m$, and $\Hom(V,H)$ for the space of linear maps. An MRD code $C\subseteq\Hom(V,H)$ has $Q^k$ elements with minimum rank distance $n-k+1$. The set $C$ may be nonlinear. Write $d(A,C)=\min_{B\in C}\rk(A-B)$ and $\rho(C)=\max_A d(A,C)$. A deep hole is a matrix attaining this maximum.
+
+Restriction to any $k$-space is injective on $C$, since two words agreeing there would have distance at most $n-k$. Cardinality makes it bijective. Thus on every $j$-space with $j\le k$ each assignment of a linear map has $Q^{k-j}$ extensions in $C$, by extending a basis to length $k$. In particular $d(A,C)\le n-k$. Such codes exist for all parameters. Embed $V$ into $\mathbb F_Q$ and identify $H$ with that field. Restrict the polynomials $\sum_{i=0}^{k-1}a_i x^{q^i}$ with $a_i\in\mathbb F_Q$ to $V$. Nonzero differences have at most $q^{k-1}$ roots, giving $Q^k$ distinct maps and the required distance (agreement on a fixed $(k-1)$-space occurs for distinct words by counting). The same root bound with degree $q^k$ shows that $x^{q^k}$ attains distance $n-k$.
+
+Set $t=k+1$, let $\mathcal G$ be the Grassmannian of $t$-spaces in $V$, and put $I=\mathcal G\times C$. Counting ordered bases gives
+\begin{equation}\label{eq:N}
+ N=|\mathcal G|=\gb{n}{t}
+ =q^{t(n-t)}\prod_{i=0}^{t-1}\frac{1-q^{i-n}}{1-q^{i-t}},
+ \qquad \lambda=\frac{N}{Q}.
+\end{equation}
+For uniform $A\in\Hom(V,H)$ define the counting measure $X$ on $I$ by
+\[
+ X_{U,B}=\mathbf 1\{A|_U=B|_U\}.
+\]
+Call $U$ matched if some $X_{U,B}=1$. That $B$ is unique. Each pair has probability $Q^{-t}$ and each space has match probability $Q^{k-t}=1/Q$. Define $Y$ by drawing $J\sim\Poi(\lambda)$ and then $J$ independent uniform pairs from $I$ with replacement. Equivalently its coordinates are independent Poisson variables of means $\lambda/|I|=Q^{-t}$ by the multinomial formula. Write $\TV$ for the supremum over events of the absolute difference in probabilities, equivalently half the sum of absolute mass differences.
+
+\section{The Agreement Law and Its Consequences}\label{sec:main}
+\begin{theorem}\label{thm:law}
+Let $R=\lfloor n/(2t)\rfloor$. If $R\ge12$ and $\lambda\le R/8$, then every MRD code as above satisfies
+\begin{align}
+ \TV(X,Y)&\le e^{-\lambda}\eta_R,\label{eq:law}\\
+ \eta_R&=3(4/5)^R+(3R+128R^2)(3/8)^R<1.\nonumber
+\end{align}
+In particular, $\rho(C)=n-k$ and $|e^\lambda p_C-1|\le\eta_R$.
+\end{theorem}
+
+Indeed, $X=0$ is equivalent to $d(A,C)>n-t$, hence to $d(A,C)=n-k$. Since $\Pr(Y=0)=e^{-\lambda}$, the radius and fraction assertions follow immediately from~\eqref{eq:law}, proved in Section~\ref{sec:expand}.
+
+\begin{corollary}\label{cor:list}
+Under the hypotheses of Theorem~\ref{thm:law}, the list size $L(A)=|\{B\in C:\rk(A-B)\le n-t\}|$ satisfies
+\[
+ \TV(L(A),J)\le e^{-\lambda}\eta_R+\frac{\lambda^2}{2Q^k}.
+\]
+\end{corollary}
+\begin{IEEEproof}
+Counting distinct codeword labels in $X$ gives $L(A)$ by rank-nullity. Applying a function cannot increase total variation since each event pulls back to an event. The same count in $Y$ differs from $J$ only if two draws share a codeword. The expected number of such pairs is $\E\binom{J}{2}/Q^k=\lambda^2/(2Q^k)$.
+\end{IEEEproof}
+
+\begin{theorem}\label{thm:threshold}
+Fix $q$ and an integer $c$. Let $n\to\infty$ through admissible parameters with $m=t(n-t)+c$. For any sequence of MRD codes,
+\[
+ \TV(X,Y)\longrightarrow0\quad\Longleftrightarrow\quad t=o(n).
+\]
+The necessity of $t=o(n)$ is asserted for the full labelled process only.
+\end{theorem}
+\begin{IEEEproof}
+From~\eqref{eq:N},
+\begin{equation}\label{eq:between}
+ q^{t(n-t)-m}\le\lambda<4q^{t(n-t)-m}.
+\end{equation}
+Indeed each quotient is at least one, and $\prod_{i=1}^\infty(1-q^{-i})\ge(1/2)(3/4)(1-\sum_{i\ge3}2^{-i})>1/4$. Thus $q^{-c}\le\lambda<4q^{-c}$. If $t=o(n)$ then $R\to\infty$, so Theorem~\ref{thm:law} applies eventually and the error vanishes uniformly.
+
+Conversely, if $t/n\ge a>0$ on a subsequence, fix an integer $j>1/a$. There are at most $Q^n$ possible outcomes of $X$, one per matrix. Each configuration $x$ with exactly $j$ atoms has
+\[
+ \Pr(Y=x)=e^{-\lambda}Q^{-tj}/\prod_{i\in I}x_i!\le e^{-\lambda}Q^{-tj}.
+\]
+The event that $Y$ has $j$ atoms and lies outside the support of $X$ therefore gives
+\[
+ \TV(X,Y)\ge e^{-\lambda}\left(\frac{\lambda^j}{j!}-Q^{n-tj}\right).
+\]
+Here $n-tj\le-(aj-1)n$, and the bounds on $\lambda$ keep the first term positive uniformly. This precludes convergence.
+\end{IEEEproof}
+
+\begin{corollary}\label{cor:window}
+At $m=t(n-t)$ every MRD code has covering radius $n-k$ if $t\le n/64$. For fixed $q$ and $t=o(n)$,
+\begin{equation}\label{eq:window}
+ m\ge t(n-t)-\log_q(n/t)+7
+ \quad\Longrightarrow\quad p_C=e^{-\lambda}(1+o(1))
+\end{equation}
+uniformly over the codes and these heights. If also $t\to\infty$ and $m=t(n-t)+c$ for a fixed integer $c$, then
+\[
+ p_C\longrightarrow\exp\left(-\frac{q^{-c}}{\prod_{i=1}^{\infty}(1-q^{-i})}\right).
+\]
+\end{corollary}
+\begin{IEEEproof}
+In the first case $R\ge32$ and $\lambda<4$. In~\eqref{eq:window}, inequality~\eqref{eq:between} gives $\lambda\le n/(32t)\le R/8$ eventually. Theorem~\ref{thm:law} gives both assertions. In the last regime the numerator product in~\eqref{eq:N} tends to one since $\sum_{i<t}q^{i-n}\le q^{t-n}/(q-1)$, and the denominator tends to the indicated positive product.
+\end{IEEEproof}
+
+\section{Extra Agreements Inside a Span}\label{sec:fourier}
+Call a family of spaces direct when their sum is direct. On a direct family the match events are independent because the values of $A$ on a basis are independent. We need to control one additional match that spoils directness. We first establish a Fourier estimate using uniformity on both the input and the output side of a codeword.
+
+\subsection{Averaging over embeddings}
+Fix a nontrivial additive character $\chi$ of $\F$. For a uniform $B\in C$ and $D:H\to V$ of rank between one and $k$,
+\begin{equation}\label{eq:zero}
+ \E_B\chi(\tr(DB))=0 .
+\end{equation}
+In fact $\tr(DB)=\tr(BD)$ depends only on $B$ restricted to $\operatorname{im}D$, where it is a nonzero linear functional of a uniform map. The trace pairing on opposite rectangular matrix spaces is nondegenerate by testing matrix units. Its characters are all distinct, since a nonzero functional takes every field value, and they exhaust the characters by cardinality. Their orthogonality follows by translating a sum by an element where a nontrivial character differs from one.
+
+For any surjection $J_0:H\to\F^k$, the map $J_0B$ is therefore uniform on $\Hom(V,\F^k)$. Indeed, each nontrivial character on that space gives in~\eqref{eq:zero} a test $D=D_0J_0$ with $D_0:\F^k\to V$ nonzero, of rank in $[1,k]$. Orthogonality recovers the uniform mass function.
+
+Write $E=\F^t$. For $F:E\to V$ and $P:H\to E$ put
+\[
+ b_P(F)=\E_B\chi(\tr(PBF)),\qquad
+ g_P(F)=\mathbf1_{\{F\text{ injective}\}}|b_P(F)|,\qquad
+ M_P=\E_F g_P(F)^2 ,
+\]
+where $F$ is uniform among \emph{all} linear maps.
+\begin{lemma}\label{lem:energy}
+If $F$ is injective, $b_P(F)=0$ for $0<\rk P<t$. Moreover,
+\[
+ \max_{\rk P=t} M_P\le q^{-nk},
+ \qquad \sum_{\rk P=t}M_P\le Q-1.
+\]
+\end{lemma}
+\begin{IEEEproof}
+The vanishing follows from~\eqref{eq:zero} with $D=FP$ by cyclicity of trace. For independent uniform codewords $B,B'$ and surjective $P$, orthogonality in the unrestricted $F$ gives
+\[
+ M_P\le\E_F|b_P(F)|^2=\Pr(PB=PB')\le q^{-nk}.
+\]
+For the last step compose $P$ with a surjection onto $\F^k$ and use the output uniformity just proved. For the sum, fix an injection $F$ and use orthogonality in $P$ instead. Then
+\[
+ \sum_P|b_P(F)|^2=Q^t\Pr(BF=B'F)=Q^t/Q^k=Q,
+\]
+since $BF$ determines $B$. The zero character contributes one. Averaging with the injection indicator proves the assertion.
+\end{IEEEproof}
+
+\subsection{The first failure of directness}
+Suppose $R\ge12$. For a fixed $a$-space and a uniform $t$-space the probability of a nontrivial intersection is at most
+\begin{equation}\label{eq:meet}
+ (q^a-1)(q^t-1)/(q^n-1)\le2q^{a+t-n}.
+\end{equation}
+The first quantity counts common nonzero vectors in expectation by symmetry.
+
+\begin{lemma}\label{lem:extra}
+Choose an ordered direct family $U_1,\ldots,U_s$ uniformly, independently of $A$, where $1\le s<R$. Condition on all $s$ spaces being matched. The expected number of other matched spaces meeting $S=\bigoplus_i U_i$ nontrivially is at most
+\[
+ \delta_s=2\lambda q^{-n/2}+4s^2 q^{4-n/2}.
+\]
+The expectation includes the random family and its codeword labels.
+\end{lemma}
+\begin{IEEEproof}
+The conditioning event has probability $Q^{-s}$ for every direct family, so the family remains uniform. On each $U_i$ the map $A$ agrees with an independent uniform $B_i\in C$. Values on a complementary basis remain independent uniform. For a space $W$ meeting $S$ in dimension $1\le j<t$, exactly $Q^{k-j}$ codewords fit its intersection with $S$. Each needs $t-j$ further prescribed values. These possibilities are disjoint by uniqueness on $W$, giving match probability $Q^{k-j}Q^{-(t-j)}=1/Q$. Charging $1/Q$ for all spaces meeting $S$, including those contained in it, costs at most $2\lambda q^{-n/2}$ by~\eqref{eq:meet} since $(s+1)t\le n/2$.
+
+For the excess inside $S$, sample a uniform injection $F:E^s\to V$ whose blocks $F_i$ have images $U_i$. This generates the required family since each block has the same number of choices of basis. Fix a $t$-space in $E^s$ other than a coordinate block and parametrize it injectively by $x\mapsto (A_ix)_i$, $x\in E$. Its image under $F$ has parametrization $G=\sum_i F_iA_i$. The map on it induced by $A$ is $\sum_i B_i F_iA_i$.
+
+For fixed $F$ the conditional match probability is
+\begin{equation}\label{eq:inversion}
+ \frac1Q\sum_{P:H\to E}\overline{b_P(G)}\prod_i b_P(F_iA_i).
+\end{equation}
+Indeed, sum over the $Q^k$ distinct targets $BG$ and express equality to each target by averaging the characters over the $Q^t$ choices of $P$. Independence of the $B_i$ gives the product. The term at zero is $1/Q$. By Lemma~\ref{lem:energy}, only surjections $P$ can contribute further. For such $P$, $\rk(F_iA_iP)=\rk A_i$. A nonzero singular $A_i$ therefore annihilates every remaining term by~\eqref{eq:zero}.
+
+It remains to handle $h$ nonzero projections, all invertible. Here $h\ge2$ because coordinate blocks were excluded. Relabel these indices $1,\ldots,h$ and first sample $F$ without the injection constraint. Then $D_i=F_iA_i$ on the active blocks are independent uniform maps. The probability of joint injection is at least $1-q^{st-n}\ge1/2$ by summing over nonzero input vectors. On that event each $D_i$ and $G=\sum_{i=1}^h D_i$ are injective. Thus the conditional expectation over injective $F$ of the absolute summand in~\eqref{eq:inversion}, before the factor $1/Q$, is at most
+\[
+ 2\E\left[g_P\left(\sum_{i=1}^h D_i\right)\prod_{i=1}^h g_P(D_i)\right]
+ \le 2 M_P^{(h+1)/2}.
+\]
+The expectation displayed is unrestricted, obtained by dropping the joint injection indicator from a nonnegative integrand. Fixing $D_2,\ldots,D_h$, Cauchy--Schwarz in $D_1$ bounds the translated pair by $M_P$. Each remaining factor averages at most $\sqrt{M_P}$. Summing using both bounds of Lemma~\ref{lem:energy} and dividing by $Q$ gives an excess of at most $2q^{-nk(h-1)/2}$ per abstract space.
+
+Normalize the first active projection to the identity by changing the parametrization. There are at most $\binom{s}{h}q^{(h-1)t^2}$ possible spaces. Put $z=q^{t^2-nk/2}$. Since $k=t-1$, $t\ge2$ and $n\ge24t$, we have $(t-2)(t+2)\le(t-2)n/2$, whence $z\le q^{4-n/2}$. Also $sz\le(n/4)2^{4-n/2}\le1$ for $n\ge48$. Here $n2^{-n/2}$ decreases for $n\ge48$ by comparing consecutive terms. The total excess is at most
+\[
+ 2\sum_{h=2}^s\binom{s}{h}z^{h-1}
+ \le s^2ze^{sz}\le4s^2q^{4-n/2},
+\]
+using $h!\ge2(h-2)!$. This includes $s=1$, for which there are no extra internal spaces.
+\end{IEEEproof}
+
+\section{From Direct Families to Total Variation}\label{sec:expand}
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:law}]
+Use one variable $u_i$ for each $i\in I$. For a power series let $\|\cdot\|_1$ denote the sum of the absolute values of its coefficients in the ordinary monomials. It is submultiplicative by convolution. For probability generating functions $G_X,G_Y$ we have $\|G_X-G_Y\|_1=2\TV(X,Y)$.
+
+Fix an ordering of $I$. For a realization of $X$ the generating monomial is
+\[
+ \prod_{i:X_i=1}(1+(u_i-1)).
+\]
+Expand in order, calling an index selected when the second term is taken. Stop each branch at its first failure of directness among selected spaces or when the number selected reaches $R$. Leave all subsequent factors on a stopped branch intact. Their product is a monomial of norm one, so a branch with $j$ selections costs at most $2^j$. This rule avoids any need to count further matches after dependence first arises.
+
+Any prescribed direct family of $j$ pairs occurs with probability $Q^{-tj}$. Thus the expected count of unordered occurring direct families is at most $|I|^jQ^{-tj}/j!=\lambda^j/j!$. Branches reaching size $R$ while direct cost at most $(2\lambda)^R/R!$ in expected norm.
+
+For a first failure after $s$ direct selections, count all unordered occurring direct prefixes of size $s$ with one distinguished additional occurring pair meeting the span. Dropping the requirement that this pair come after the prefix only increases the count. A repeated space with a different label cannot occur. Summing over labels first leaves exactly the conditioning of Lemma~\ref{lem:extra}, since a matched space has just one label and every direct family has the same match probability. Ordering the prefix to apply that lemma and dividing by $s!$ gives an expected count at most $\delta_s\lambda^s/s!$. These branches, including failure on selection $R$, cost at most
+\[
+ \sum_{s=1}^{R-1}2^{s+1}\delta_s\lambda^s/s!\le 2\delta_R e^{2\lambda},
+\]
+where $\delta_R$ denotes only the formula in the lemma evaluated at $R$.
+
+Unstopped branches correspond to all direct occurring subsets of size $j<R$, each once, with all other factors contributing one. Their expectations coincide with the direct terms of order $j$ in
+\[
+ G_Y=\exp\left(\sum_{i\in I}Q^{-t}(u_i-1)\right).
+\]
+Indeed each direct subset has $j!$ orderings. This exponential series converges absolutely in coefficient norm since its order-$j$ norm is at most $(2\lambda)^j/j!$. Among ordered tuples with replacement, the fraction that fail directness for $j<R$ is at most $2j q^{-n/2}$ by~\eqref{eq:meet} applied successively to the first failure. This counts repetitions as well. The triangle inequality now gives
+\begin{align*}
+ 2\TV(X,Y)&\le\frac{(2\lambda)^R}{R!}+\sum_{j\ge R}\frac{(2\lambda)^j}{j!}\\
+ &\quad +(4\lambda q^{-n/2}+8R^2q^{4-n/2}+2Rq^{-n/2})e^{2\lambda}.
+\end{align*}
+The tail ratios are at most $1/4$. Using $R!\ge(R/e)^R$ by integrating $\log x$, $n\ge4R$, $q\ge2$, and $\lambda\le R/8$, we obtain
+\[
+ 2e^\lambda\TV(X,Y)\le 3(e^{9/8}/4)^R+
+ (3R+128R^2)(e^{3/8}/4)^R\le\eta_R .
+\]
+For the last comparison, $e^{3/8}<3/2$ and $e^{9/8}<16/5$ follow by summing through degree four and bounding the tail by $(x^5/5!)/(1-x/6)$ at each $x$. At $R=12$ the first term of $\eta_R$ is below $1/4$ and the second below $1/6$ by integer comparison. Both decrease thereafter since $(13/12)^2(3/8)<1$. This proves~\eqref{eq:law}.
+\end{IEEEproof}
+
+\section{Conclusion}
+A random matrix sees nearly independent, uniformly labelled matches to every MRD code in the sublinear regime at critical height. The relative estimate for a missed matrix also forces the maximal radius for some positive rates. At positive rate and fixed offset from critical height, the finite number of received matrices prevents convergence of the labelled law. This support argument loses its force when one retains only the list size. Determining the list law there, and identifying rectangular parameters that admit a smaller covering radius, remain separate questions.
+
+\appendix[Comparison with the Ball Intersection Test]
+\begin{proposition}\label{prop:overlap}
+Fix $q$, let $t=o(n)$, and set $m=t(n-t)$ and $r=n-t$. For any integer $0\le\ell\le k$, the expression on the right of~\cite[eq.~(2)]{GY}, evaluated at code size $Q^k$, is $(1+o(1))Q^k v_r$ uniformly in $\ell$. In particular it exceeds $Q^n$ eventually.
+\end{proposition}
+\begin{IEEEproof}
+Write $I(r,d)$ for the intersection size of two radius-$r$ balls with centers at distance $d$. In the notation here the right side is
+\[
+ Q^k v_r-\sum_{a=1}^{\ell}(Q^a-Q^{a-1})I(r,n-a+1)
+ -(Q^k-Q^\ell)I(r,n-\ell).
+\]
+In~\cite[Prop.~8]{GY}, $\ell$ is limited by the base-$Q$ logarithm of the minimum covering size. We evaluate the expression over the displayed range without assuming this minimum is $Q^k$. At $\ell=k$ it is precisely the upper bound on the union of \emph{any} $Q^k$ balls in~\cite[eq.~(4)]{GY09}.
+
+Every intersection in this expression has $d\ge n-k$. For centers $B,B'$ at such distance let $K=\ker(B-B')$, of dimension at most $t-1$. A point in the intersection agrees with $B$ on a $t$-space $U$ and with $B'$ on a $t$-space $W$. Their intersection of dimension $j$ lies in $K$, so $j\le t-1$. For each $U$ the number of choices for $W$ is at most
+\[
+ \gb{t-1}{j}\gb{n-j}{t-j}
+ \le16q^{j(t-1-j)+(t-j)(n-t)}
+\]
+by choosing the intersection and then extending in the quotient, using~\eqref{eq:N} and the product bound in~\eqref{eq:between}. Each compatible pair prescribes $2t-j$ values on a basis of its sum. Summing over $U$ and $j$ gives
+\[
+ \frac{I(r,d)}{NQ^{n-t}}\le
+ 16\sum_{j=0}^{t-1} q^{j(t-1-j)-(t-j)(t-1)(n-t)}
+ \le16t q^{t^2-(t-1)(n-t)}=o(1).
+\]
+By~\eqref{eq:shell}, $v_r\sim NQ^{n-t}$. The subtracted coefficients sum to $Q^k-1$, proving the estimate. The strict comparison follows from $\liminf\mu>1$ in Section~I.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. An independent AI referee cross-checked the arguments. Lean~4 verification is pending. No separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

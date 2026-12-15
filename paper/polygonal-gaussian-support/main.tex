@@ -1,0 +1,922 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Finite Optimal Inputs for Planar Gaussian Channels With Polygonal Constraints},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Gaussian channels, amplitude constraints, MIMO, finite support}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{example}{Example}
+
+\title{Finite Optimal Inputs for Planar Gaussian Channels With Polygonal Constraints}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+AI research agents prepared this draft. An independent AI referee checked the arguments. Lean~4 verification is pending.
+Companion page \url{https://www.gokhanmergen.com/agentic-information-theory/papers/polygonal-gaussian-support.html}.
+Public archive \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+\markboth{Planar Gaussian Channels With Polygonal Constraints}{Planar Gaussian Channels With Polygonal Constraints}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cY}{\mathcal Y}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Does a finite constellation achieve capacity when two peak-limited real inputs are mixed by an invertible matrix before independent Gaussian noise is added? We prove that the unique optimal law has finite support for every such matrix and every finite peak. More generally, for any compact planar constraint, finiteness of the boundary equality set in the capacity optimality condition implies finiteness of the entire equality set. This applies to arbitrary polygons, including nonsymmetric ones. For convex polygons with bounded diameter and bounded vertex count we obtain a common finite, nonconstructive bound that remains valid as the polygons flatten. The key step excludes complex curves of stationary points of the divergence from the output law. We deform the integral of the posterior mean and express the leading contribution of each edge of the support hull as a tangential vector times a finite sum of Gaussian residues. A projection argument controls cancellations within one sum, and a maximum principle for limiting directions handles ties between edges. Separately, we characterize binary optimality on ellipsoids and exhibit a failure of a complex continuation argument for ellipses.
+\end{abstract}
+\begin{IEEEkeywords}
+Amplitude constraints, channel capacity, discrete distributions, Gaussian channels, multiple-input multiple-output (MIMO) systems.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{S}{mith's} scalar result~\cite{Smith} gives a finite capacity-achieving
+constellation for each finite amplitude constraint. It also settles the real
+two-antenna box problem when the channel columns are orthogonal. An output
+rotation separates the scalar channels, output entropy is subadditive, and
+independent scalar optimizers attain equality. With oblique columns the
+noiseless received signal ranges over a parallelogram. Rotations preserving
+white noise cannot turn this set into a Cartesian product.
+
+There is a second obstruction. In the plane, a real analytic optimality
+condition can hold on a curve while failing almost everywhere. Dytso
+\emph{et al.}~\cite[Thms.~3 and 8]{DGPS} obtained a nowhere dense,
+Lebesgue-null support and a boundary criterion at small radius.
+Eisen, Mazumdar and Mitran~\cite[Thm.~3, (101)]{EMM} place the support
+for compact constraints within a finite union of submanifolds of dimension
+at most one in the planar case. Their additional even-moment constraint
+can be made slack on a compact set. This dimension bound allows a full
+circle, as actually occurs for small disks. For example, on a disk of
+radius less than one the divergence is strictly convex by the posterior
+covariance formula below, and rotational invariance forces the unique
+optimizer to be uniform on the circumference.
+
+\begin{table}[t]
+\caption{Planar support results in standard Gaussian noise. The radius
+$r$ bounds the norm of every noiseless received signal.}
+\label{tab:scope}
+\centering\small
+\begin{tabular}{@{}p{0.32\linewidth}p{0.30\linewidth}p{0.32\linewidth}@{}}
+\toprule
+Source & Constraint & Conclusion\\
+\midrule
+Dytso \emph{et al.}~\cite{DGPS}, identity channel
+& Compact convex body containing $0$ & Support has area zero and lies on the boundary if $r^2\le\log_2 e$\\
+Eisen \emph{et al.}~\cite{EMM}
+& Compact, slack moment bound & Finite cover by points and one-dimensional submanifolds\\
+Dytso \emph{et al.}~\cite[Lem.~2]{DBK} with line analyticity
+& Polygon, $r\le\sqrt{2}$ & Finitely many boundary contacts, none inside\\
+Theorems~\ref{th:finite} and~\ref{th:uniform}
+& Any convex polygon, diameter $\le D$, at most $m$ vertices & At most $N(D,m)<\infty$ contacts in total\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A useful benchmark in Table~\ref{tab:scope} follows by applying
+the subharmonicity test of Dytso, Barletta and Kramer~\cite[Lem.~2]{DBK}
+to a polygon. If $r\le\sqrt 2$, the Laplacian of the divergence is at
+least $2-r^2$. The strong maximum principle then precludes an interior
+maximum. On each side the scalar analytic argument gives only finitely
+many contacts. For larger polygons we must exclude curves in the
+interior, even curves meeting each straight line in finitely many points.
+
+\subsection{Contributions and proof strategy}
+We prove that finitely many contacts on the boundary suffice at any
+amplitude. Here a contact means equality in the capacity optimality
+condition, even at a point unused by the optimal input. We also prove a
+uniform cardinality bound for convex polygons. It requires no lower bound
+on angles or area. It gives no algorithm for evaluating $N(D,m)$, and
+even arbitrarily small regular $m$-gons can require $m$ points.
+
+Section~\ref{sec:pre} derives the analytic optimality condition.
+Section~\ref{sec:reduce} shifts attention from the constraint to the convex
+hull of the optimal support. Its edges carry isolated atoms, while
+interior contacts are stationary. Section~\ref{sec:contour} shows how
+these atoms determine the large complex values of the gradient through
+residues. The leading vector for a single edge is tangential. Its
+coefficient can vanish, but it stays large relative to the largest
+summand on suitable circles. In Section~\ref{sec:curve} this fact forces
+any stationary curve with one dominant edge to extend along a ray on
+which the normal equation fails. When two edges tie, their independent
+tangents restrict cancellation to sets too small to carry even a limit
+of such curves. Section~\ref{sec:uniform} treats degenerating polygons.
+
+Curved boundaries require a separate analysis. Section~\ref{sec:ellipse}
+gives the exact binary threshold for ellipsoids, including equality and
+without a radius restriction. We compare with the accepted author
+manuscript of~\cite[Thms.~2 and 3]{DBK}. An optimal binary law also
+separates the entire continuation used here from a pointwise complex
+logarithm in that work. This identifies a gap in the argument for
+unequal small ellipses and leaves the general finiteness conclusion
+for those ellipses undecided here.
+
+\section{Preliminaries and Notation}\label{sec:pre}
+Use natural logarithms and standard Gaussian noise $Z\sim N(0,I_d)$,
+independent of the noiseless signal $S$ of law $\mu$ on a nonempty
+compact set $K\subset\R^d$. Write $\phi_d$ for the noise density,
+$q_\mu$ for the density of $S+Z$, and
+\[
+ I_\mu=I(S;S+Z)=h(q_\mu)-h(\phi_d),\qquad C_K=\max_\mu I_\mu,
+\]
+where $h(q)=-\int q\log q$. For $K$ contained in a ball about zero of
+radius $r$, $q_\mu(y)$ lies between $(2\pi)^{-d/2}$ times
+$e^{-(|y|+r)^2/2}$ and the same factor times
+$e^{-((|y|-r)_+)^2/2}$, where $x_+=\max(x,0)$.
+Thus $|\log q_\mu|$ has a common quadratic bound. Weak convergence gives
+pointwise convergence of densities and, by domination, continuity of
+entropy. Weak compactness gives existence. The Gaussian characteristic
+function never vanishes, so distinct laws yield distinct output densities.
+Strict concavity of entropy gives uniqueness. Denote the optimum by
+$\mu_K$.
+
+For complex vectors use the bilinear dot product, $Q(s)=s\cdot s$,
+and the Hermitian norm $|s|$. Define
+\begin{equation}\label{eq:M}
+ M(z)=\int e^{z\cdot x-|x|^2/2}\,d\mu(x),\qquad
+ m(z)=\frac{\nabla M(z)}{M(z)}\quad(M(z)\ne0).
+\end{equation}
+The transform $M$ is entire. On real arguments $q_\mu=\phi_d M$,
+$m(y)=\E[S\mid S+Z=y]$ and $Dm(y)$ is the posterior covariance,
+by differentiating the exponential weights. With relative entropy
+$D(f\|g)=\int f\log(f/g)$ define the gap
+\begin{align}
+ F_\mu(s)&=D(\phi_d(\cdot-s)\|q_\mu)-I_\mu \nonumber\\
+ &=|s|^2/2-\E\log M(s+Z)-I_\mu,\qquad s\in\R^d.\label{eq:F}
+\end{align}
+Differentiating $h(q_{(1-t)\mu+t\nu})$ at $t=0+$ gives
+$-\int(q_\nu-q_\mu)\log q_\mu=\int F_\mu\,d\nu$ by the same bounds.
+Hence $\mu$ is optimal exactly when $F_\mu\le0$ on $K$, by taking point
+masses for necessity and using concavity for sufficiency. Since
+$\int F_\mu\,d\mu=0$, continuity implies
+\begin{equation}\label{eq:E}
+ \supp\mu_K\subseteq\cE_K:=\{s\in K:F_{\mu_K}(s)=0\}.
+\end{equation}
+For real $s$, $\nabla^2 F_\mu(s)=I_d-\E[Dm(s+Z)]$. In particular,
+$\Delta F_\mu\ge d-r^2$ and $\nabla^2 F_\mu\succeq(1-r^2)I_d$.
+
+For $f=\log M$ or $m$ on $\R^d$, set
+\[
+ \mathcal G f(s)=(2\pi)^{-d/2}\int_{\R^d}e^{-Q(y-s)/2}f(y)\,dy .
+\]
+Both transforms are entire since $|\log M(y)|\le r|y|+r^2/2$ and
+$|m(y)|\le r$ on the integration space. The Gaussian and each derivative
+are dominated locally uniformly in $s$ by an integrable Gaussian times
+a polynomial in $y$. Thus
+\begin{equation}\label{eq:gradient}
+ F_\mu=Q/2-\mathcal G(\log M)-I_\mu,\qquad
+ \nabla F_\mu(s)=s-G(s),\qquad G=\mathcal G m .
+\end{equation}
+The gradient follows by real differentiation and uniqueness of entire
+continuation, applied one coordinate at a time. The logarithm in this
+construction is evaluated only on real arguments. Moreover
+$F_\mu(s)\to+\infty$ as $s\in\R^d$ tends to infinity.
+
+\section{From Boundary Contacts to Complex Stationary Points}\label{sec:reduce}
+\begin{theorem}\label{th:finite}
+For every nonempty compact $K\subset\R^2$, if
+$\cE_K\cap\partial K$ is finite then $\cE_K$ is finite. This holds in
+particular when $\partial K$ is covered by finitely many images of
+compact real intervals under polynomial maps into $\R^2$.
+\end{theorem}
+
+\begin{corollary}\label{cor:box}
+For every invertible $H\in\R^{2\times2}$ and $0<A<\infty$, the unique
+capacity-achieving law for $Y=HX+Z$ under $\|X\|_\infty\le A$ has
+finite support.
+\end{corollary}
+\begin{IEEEproof}
+The bijection $X\mapsto S=HX$ preserves mutual information with $Y$
+and takes the box onto a parallelogram. Apply Theorem~\ref{th:finite}
+and~\eqref{eq:E}.
+\end{IEEEproof}
+
+The main analytic result applies even to laws having arbitrary mass
+in the interior of their support hull.
+\begin{theorem}\label{th:analytic}
+Let $\mu$ be a compactly supported probability measure in $\R^2$.
+Suppose $P=\operatorname{conv}(\supp\mu)$ is a polygon with interior,
+each edge meets $\supp\mu$ in finitely many points, and each such
+point is isolated in $\supp\mu$. Then $\{s\in\C^2:s=G(s)\}$ is discrete.
+\end{theorem}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{th:finite} assuming Theorem~\ref{th:analytic}]
+Write $\mu=\mu_K$. Composing $F_\mu$ with a nonconstant real polynomial
+map of one variable gives an entire function tending to $+\infty$
+at real infinity. Its zeros on a compact interval are finite. Constant
+maps contribute at most one image point each. This proves the asserted
+boundary criterion for polynomial arcs and also recovers the scalar
+finite-support conclusion on an interval.
+
+Every real stationary point belongs to the relative interior of $P$.
+Indeed the posterior has everywhere positive weights relative to $\mu$.
+On a proper supporting hyperplane in the affine hull, its defining
+inequality holds strictly in posterior expectation, and remains strict
+after Gaussian averaging. Apply~\eqref{eq:gradient}. All interior
+contacts in $K$ are stationary, being local maxima. If $\dim P\le1$,
+they are confined to a line, so the preceding scalar argument suffices.
+
+Otherwise every support point on $\partial P$ lies on $\partial K$.
+By hypothesis there are only finitely many such points. Each is isolated
+in $\cE_K$, since an accumulating sequence of distinct contacts would
+eventually consist of interior contacts and give stationarity at the
+limit. All extreme points of $P$ belong to the compact support by the
+finite convex combination description. A compact convex body in the
+plane is generated by its extreme points, as one sees by taking chords
+and then the endpoints of the supporting segments at their ends.
+Thus $P$ satisfies Theorem~\ref{th:analytic}. Its closed discrete set of
+complex stationary points meets compact $K$ in finitely many points.
+\end{IEEEproof}
+
+\section{The Contribution of an Edge}\label{sec:contour}
+Fix $\mu$ as in Theorem~\ref{th:analytic}. In this section all constants
+may depend on this law. We index the actual edges of $P$ by $j$, taking
+maximal straight sides. For an edge with outward unit normal $n$ choose
+a unit tangent $\tau$ of either sign. Suppress $j$ when the frame is clear.
+For $s=a+ib\in\C^2$ put
+\[
+ R=|s|,\quad p=s\cdot n,\quad t=s\cdot\tau,\quad
+ E(t)=-\tfrac12\re(t^2),\qquad E_0(s)=-\tfrac12\re Q(s).
+\]
+The relevant growth exponent is
+\begin{equation}\label{eq:penalty}
+ L_j(s)=E(t)-\tfrac12(\re p)_-^2,\qquad x_-=\max(0,-x).
+\end{equation}
+The penalty comes from integrating along an outward half-line.
+In particular,
+\begin{equation}\label{eq:back}
+ \re p\le0\quad\Longrightarrow\quad
+ L_j(s)=E_0(s)-\tfrac12(\im p)^2\le E_0(s).
+\end{equation}
+This distinction matters for polygons that have no parallel sides.
+
+\subsection{A contour adapted to the support hull}
+Let $h=\max_{x\in P}n\cdot x$. The support on this edge consists of
+isolated atoms, including the endpoints. Deleting these atoms leaves
+a compact support remainder with $n\cdot x\le h-\delta$ for some
+$\delta>0$. Put
+\[
+ D_j(w)=\sum_{x\in\supp\mu:\ n\cdot x=h}
+ \mu(\{x\})e^{w\tau\cdot x-|x|^2/2}.
+\]
+For every fixed $L$, uniformly in both imaginary parts,
+\begin{equation}\label{eq:edge}
+ e^{-hz} M(zn+w\tau)=D_j(w)+O_L(e^{-\delta r}),
+ \quad r=\re z\ge0,\quad |\re w|\le L .
+\end{equation}
+The same estimate holds after either first derivative by compact
+support. The distinct extreme slopes of $D_j$ confine all its zeros
+to a vertical strip by dominance of the corresponding terms.
+There is a zero in the upper half-plane. Otherwise positivity on the
+real axis and conjugation give a zero-free entire function $D_j=e^g$.
+Then $\re g(w)\le C(1+|w|)$. On a centered circle of radius $r$ its
+mean is $\re g(0)$, so the mean of $|\re g|$ is $O(1+r)$. Taking the
+$k$th Fourier coefficient on that circle gives
+$|g^{(k)}(0)|r^k/(2k!)=O(1+r)$ for $k\ge1$. Hence $g$ is affine,
+inconsistent with the two different slopes of $\log D_j$ at real
+infinity.
+
+\begin{lemma}\label{lem:strip}
+There are constants $L,r_1,C>0$ and a smooth even cutoff
+$0\le\chi\le1$, zero on $[-L/2,L/2]$ and one near $\pm L$, such that
+\begin{align}
+ G(s)&=O(1)+O\big((1+R)^2 e^{E_0(s)+CR}\big)+\sum_j I_j(s),\label{eq:decomp}\\
+ I_j(s)&=\frac1{2\pi}\int_{r_1}^\infty e^{-(r-\re p)^2/2}
+ \int_\gamma e^{-(w-t)^2/2} m((r+i\im p)n+w\tau)\,dw\,dr,\label{eq:strip}\\
+ |I_j(s)|&\le C(1+|t|)e^{L_j(s)+L|\re t|},\label{eq:rough}
+\end{align}
+where $\gamma(u)=u+i\chi(u)\im t$ for $-L\le u\le L$.
+\end{lemma}
+\begin{IEEEproof}
+Choose $L$ so that $|\re w|<L/2$ at all edge zeros. Enlarge it as
+follows. In the cone of $y\in\R^2$ maximizing $y\cdot x$ at a vertex
+$v$, let $d_1,d_2$ be unit vectors along the incident sides pointing
+toward $v$. If $y\cdot d_i\ge L/2$ for both, then
+$y\cdot(v-x)\ge L|v-x|/2$ throughout $P$ by writing $v-x$ as a
+nonnegative combination of the $d_i$. Since $v$ is isolated with
+positive mass, we may choose $L$ so the absolute weight of $v$ in
+$M(y+i\xi)$ exceeds twice the integral of the remaining absolute
+weights for all real $\xi$. Thus $M$ is nonzero and $m$ uniformly
+bounded there.
+
+Take disjoint half-strips $y=rn+u\tau$, $r\ge r_0$, $|u|\le L$,
+which is possible for large $r_0$ since the outward normals are
+distinct. Outside a ball the preceding dominance holds off their
+cores $|u|<L/2$, including the bands $L/2\le|u|\le L$. Indeed, an
+escaping sequence in a fixed vertex cone with $y\cdot d_i<L/2$
+has limiting unit direction perpendicular to $d_i$ since
+$y\cdot d_i\ge0$. Only the outward of the two normals is in this cone.
+Thus the sequence eventually lies in the corresponding core.
+There are finitely many choices of cone and side.
+
+Outside this ball set $\Phi=b$ except in the half-strips, where
+\[
+ \Phi(rn+u\tau)=(\im p)n+\chi(u)(\im t)\tau .
+\]
+Multiply by a smooth radial cutoff in $[0,1]$ that is zero on a larger ball
+containing all strip bases and one outside a still larger ball.
+Inside the cores the tangential argument stays real throughout
+$y\mapsto y+i\lambda\Phi(y)$, $0\le\lambda\le1$. By~\eqref{eq:edge}
+and the positive minimum of $D_j$ on the real core, $M\ne0$ and $m$
+is bounded there for large $r_0$. Dominance handles the other shifted
+points. On the unshifted real plane the same properties hold.
+
+Apply Stokes' theorem componentwise to the closed holomorphic form
+$e^{-Q(z-s)/2}m(z)\,dz_1\wedge dz_2$ along this homotopy over growing
+balls. For fixed $s$, the lateral integral vanishes in the limit
+by Gaussian decay, since the shifts and their derivatives are bounded.
+The final graph has Jacobian $\det(I+iD\Phi)$ of size $O((1+R)^2)$.
+Where $\Phi=b$ identically the resulting integral is $O(1)$ by real
+Gaussian integration. On any fixed bounded region the exponent has
+real part
+\[
+ -|y-a|^2/2+|b-\Phi(y)|^2/2\le E_0(s)+O(R)
+\]
+since $|b-\Phi|\le|b|$. This handles all bounded pieces for a common
+$r_1$ beyond the radial transition. On the remaining half-strips the
+Jacobian is $\gamma'(u)$. Either tangent orientation gives~\eqref{eq:strip}
+since the frame change acts on both the form and the parameters.
+Finally the tangential exponent has real part at most $E(t)+L|\re t|$,
+the path length is $O(1+|t|)$, and the normal integral is at most
+$\sqrt{2\pi}\exp(-(\re p)_-^2/2)$ by $r_1>0$. This proves~\eqref{eq:rough}.
+\end{IEEEproof}
+
+\subsection{A uniform residue expansion}
+For each oriented frame choose a fixed ceiling $H_0>0$ missing the
+zeros of $D_j$. List the distinct zeros $w_k$ with
+$0<\im w_k<H_0$ and their multiplicities $d_k$. Take $H_0$ large
+enough to include one fixed zero, so that for
+\begin{equation}\label{eq:AB}
+ B(t)=\sum_k d_k e^{-(w_k-t)^2/2},\qquad
+ A(t)=\max_k|e^{-(w_k-t)^2/2}|
+\end{equation}
+we have $A(t)\ge e^{E(t)-C_1(1+|t|)}$ with $C_1$ independent of any
+further increase of $H_0$. Require also $H_0/2>L+C_1+1$.
+\begin{lemma}\label{lem:poles}
+For each $c>0$, uniformly as $|t|\to\infty$ with $\re p\ge cR$ and
+$\im t\ge |t|/2$,
+\begin{equation}\label{eq:poles}
+ I_j(s)=i\sqrt{2\pi}\,\tau B(t)+o(A(t)).
+\end{equation}
+\end{lemma}
+\begin{IEEEproof}
+The part of~\eqref{eq:strip} with $r<\re p/2$ costs at most
+$O((1+|t|)\exp(E(t)+L|\re t|-c'R^2))$ by a Gaussian tail bound,
+where $c'>0$. This is $o(A(t))$. For the remaining $r$, replace
+the two curved ends of $\gamma$ by vertical segments at $\pm L$
+and a real bottom from $-L$ to $L$. This only deforms paths in the
+bands of vertex dominance. Raise the bottom to $H_0$, eventually below
+$\im t$. On the new horizontal segment $m$ is bounded by~\eqref{eq:edge}
+and on the remaining walls by dominance. Their total length is
+$O(1+|t|)$ and the real exponent is bounded above by
+\[
+ E(t)+L|\re t|-H_0\im t+H_0^2/2,
+\]
+since $H_0\le\im w\le\im t$. Hence these integrals are $o(A(t))$.
+
+In the fixed swept rectangle excise disks of radius $1/|t|$ about
+the $w_k$. They are disjoint and internal for large $|t|$. Outside
+their interiors $|D_j|\ge c_0|t|^{-d_*}$ with $d_*=\max_k d_k$ by
+local factorization and compactness. Since $r\ge cR/2\ge c|t|/2$,
+\eqref{eq:edge} excludes zeros of the full denominator there. On
+the circles it yields
+\[
+ m((r+i\im p)n+w\tau)
+ =h n+\tau D_j'(w)/D_j(w)+O(e^{-\delta r}|t|^{2d_*}).
+\]
+The Gaussian factor is $O(A(t))$ on each circle since the exponent
+changes by $O(1)$ from the center. The total error in the circle
+integrals divided by $A(t)$ is therefore at most
+$C|t|^{2d_*-1}e^{-\delta c R/2}$. This tends to zero even when
+$|t|/R\to0$, uniformly in retained $r$.
+The bottom runs left to right, so the circle integrals enter with
+positive orientation. For the main term their sum is exactly
+$2\pi i\,\tau B(t)$. This comparison encloses every cluster of poles
+even if a multiple zero splits. The retained normal integral tends
+uniformly to $\sqrt{2\pi}$, and $|B|\le(\sum_k d_k)A$. The factor
+$1/(2\pi)$ in~\eqref{eq:strip} now gives~\eqref{eq:poles}.
+\end{IEEEproof}
+
+The scale of the error is essential because $B$ can exhibit
+cancellation. We need two facts about~\eqref{eq:AB}. First, if
+$t_\ell/R_\ell\to T\ne0$, $R_\ell\to+\infty$ and
+$|B(t_\ell)|/A(t_\ell)\to0$, then
+\begin{equation}\label{eq:slope}
+ \re((w_k-w_l)T)=0\quad\text{for some }k\ne l .
+\end{equation}
+Otherwise one $\re(w_k T)$ is strictly largest, and after removal
+of $e^{-t_\ell^2/2}$ that summand dominates exponentially.
+
+Second, for \emph{any} sequence $t_\ell$ there is a subsequence,
+a radius $1<\rho<2$ and $c_2>0$ for which, eventually,
+\begin{equation}\label{eq:circle}
+ |B(t_\ell+v)|\ge c_2 A(t_\ell+v)\qquad (|v|=\rho).
+\end{equation}
+Indeed, pass to a limit of the vectors with entries
+$e^{-(w_k-t_\ell)^2/2}/A(t_\ell)$, say $(b_k)_k$ with
+$\max|b_k|=1$. Dividing the translated sum by
+$A(t_\ell)e^{-t_\ell v-v^2/2}$ gives uniform convergence on $|v|\le2$
+to $\sum_k d_k b_k e^{w_k v}$. Its derivatives at zero cannot all
+vanish by the Vandermonde determinant. Choose a circle avoiding its
+zeros. The translated maximum divided by the modulus of the same
+factor stays bounded there, proving~\eqref{eq:circle}.
+
+\section{Excluding Complex Stationary Curves}\label{sec:curve}
+We prove Theorem~\ref{th:analytic} by contradiction. Suppose the
+nonisolated locus $X$ of the closed set $\{s:G(s)=s\}$ is nonempty.
+Then $X$ is closed. Through each point of $X$ there is a nonconstant
+holomorphic disk in $X$, including at singularities. The local argument
+is given in Appendix~\ref{app:local}. It applies since $G$ is bounded on
+the real plane, so at least one equation is nontrivial.
+
+Consequently $X$ is unbounded. At any interior maximum of $|s|^2$
+on such a disk, the circle mean would strictly exceed the central
+value, by the squared moduli of the nonconstant Taylor coefficients.
+More generally, on a compact neighborhood the real part of a holomorphic
+function cannot take an interior value on $X$ strictly above all its
+values on $X$ on the boundary. Indeed adding a sufficiently small positive
+multiple of $|s|^2$ preserves the boundary gap and forces an interior
+maximum, contradicting the strict circle mean inequality.
+
+Consider the nonzero limiting directions at all positive scales,
+\[
+ \cY=\{z\ne0:\ s_\ell/r_\ell\to z,\ s_\ell\in X,\quad
+                       0<r_\ell\to\infty\}.
+\]
+This set is nonempty, invariant under positive dilations and closed
+off zero by diagonal selection. It need not be assumed analytic.
+It inherits the same boundary maximum property on compact neighborhoods
+avoiding zero, even if the boundary misses $\cY$. In fact, realize a
+putative interior value by points in $X/r_\ell$. A strict gap persists
+on the boundary for large $\ell$, since every subsequential limit there
+belongs to $\cY$ by compactness and the definition. This contradicts
+the property on the rescaled sets. In particular no local real part of
+a holomorphic function can have a strict peak on $\cY$.
+
+\subsection{One leading edge}
+Suppose $z\in\cY$ has $\re Q(z)>0$. Normalize $|z|=1$ and take
+$s_\ell\in X$, $R_\ell=|s_\ell|\to\infty$, $s_\ell/R_\ell\to z$.
+If $\max_j L_j(z)<0$, homogeneity and Lemma~\ref{lem:strip} imply
+$G(s_\ell)=O(1)$, impossible. By~\eqref{eq:back} any maximizing edge
+has positive real normal projection.
+
+Assume the maximum is unique. In that edge frame write
+$P_0=z\cdot n$, $T=z\cdot\tau$ and use $p_\ell,t_\ell$ for the
+projections of $s_\ell$. Then
+\[
+ \re(P_0^2)=\re Q(z)+2E(T)>0,\qquad \re P_0>|\im P_0|.
+\]
+We have $|t_\ell|\to\infty$. Otherwise on a bounded subsequence $T=0$,
+the winning exponent is zero and all others strictly negative at $z$,
+so~\eqref{eq:rough} bounds the whole integral. Moreover
+$\liminf|\im t_\ell|/|t_\ell|\ge 1/\sqrt2$. This follows from
+$E(T)\ge0$ if $T\ne0$. If $T=0$, a strict shortfall on a subsequence
+gives $E(t_\ell)\le-c|t_\ell|^2$ for some $c>0$, again making the
+integral bounded. Choose a subsequence and tangent sign with
+$\im t_\ell>0$.
+
+The point of varying the normal coordinate is that the leading
+residue sum depends only on $t$. We seek a ray in $p$ along which
+all competing contributions remain negligible for a whole disk in $t$.
+Put
+\begin{equation}\label{eq:ray}
+ p=p_\ell+(1+i\beta)u,\qquad t=t_\ell+v,\qquad
+ u\ge0,\quad |v|\le2,\quad N=R_\ell+u.
+\end{equation}
+For some fixed $|\beta|<1$ and $\eta>0$, throughout~\eqref{eq:ray}
+for large $\ell$ we have
+\begin{align}
+ \re p&\ge\eta N,\qquad \re(p^2)\ge\eta N^2,\nonumber\\
+ E(t)-L_j(pn+t\tau)&\ge\eta N^2\quad\text{for every competing edge }j .
+ \label{eq:gap}
+\end{align}
+
+To prove this take provisionally $\beta=\re T/\im T$ if $T\ne0$ and
+zero otherwise. Then $|\beta|\le1$ and $\re((1+i\beta)T)=0$.
+For a competing tangent $d n+f\tau$ with $d\ne0$ and $d^2+f^2=1$,
+the doubled difference without the half-line penalty is
+\[
+ g(u)=2\big(E(t)-E(dp+ft)\big)
+     =d^2\re(p^2-t^2)+2df\re(pt).
+\]
+Its linear coefficient divided by $R_\ell$ tends uniformly in $v$
+to $2d^2(\re P_0-\beta\im P_0)>0$. For $\re(p^2)$ the same holds
+with $d^2$ replaced by one. Perturb $\beta$ into $(-1,1)$ if necessary,
+preserving all these finitely many strict inequalities by continuity.
+The quadratic coefficients are then positive. The initial margins for
+$p$ give the first two bounds of~\eqref{eq:gap} and
+$g'(u)\ge c(R_\ell+u)$ for each nonparallel competitor.
+
+Write $p_j=(pn+t\tau)\cdot n_j$. Where $\re p_j\le0$ the desired
+difference is at least $\re(p^2)/2$ by~\eqref{eq:back}, since
+$E_0=E(t)-\re(p^2)/2$. This includes any opposite parallel edge.
+For each other competitor $\re p_j>0$ holds on at most one interval
+of $u$ since $\re p_j$ is affine. There the difference is $g(u)/2$.
+If the interval contains zero, the initial margin is at least
+$cR_\ell^2$ by uniqueness and continuity of $L_j$, uniformly for
+$|v|\le2$. If it begins at a crossing $u_*\ge0$, then
+$g(u_*)=\re(p(u_*)^2)+(\im p_j(u_*))^2$ by~\eqref{eq:back}.
+In either case, writing $u_0$ for the left endpoint, we have
+$g(u_0)\ge c_1(R_\ell+u_0)^2$. Integrating the derivative estimate gives
+\[
+ g(u)\ge c_1(R_\ell+u_0)^2+
+ \tfrac c2\big((R_\ell+u)^2-(R_\ell+u_0)^2\big).
+\]
+Taking the smaller constant across the finitely many edges gives~\eqref{eq:gap}.
+This step uses no reflected edge.
+
+Since $|pn+t\tau|\asymp N$ and the bounded perturbations preserve
+$\im t\ge|t|/2$ eventually, Lemmas~\ref{lem:strip} and~\ref{lem:poles}
+give uniformly on~\eqref{eq:ray}
+\begin{equation}\label{eq:rayG}
+ G(pn+t\tau)=O(1)+i\sqrt{2\pi}\,\tau B(t)+o(A(t))
+ \quad(\ell\to\infty).
+\end{equation}
+Indeed the center and competing strips, after division by $A(t)$,
+are $O(e^{-c'N^2})$ by~\eqref{eq:gap} and the lower bound after
+\eqref{eq:AB}. Along any sequence of solutions there with indices
+tending to infinity, the normal equation gives
+$\eta N\le C+o(A(t))$, so $N/A(t)\to0$. The tangential equation now
+forces $|B(t)|/A(t)\to0$. By~\eqref{eq:circle}, on a subsequence there
+are eventually no solutions on $|v|=\rho$ for \emph{any} $u\ge0$.
+
+Fix one such index. The set of $u\ge0$ for which the open disk
+$|v|<\rho$ contains a point of $X$ in~\eqref{eq:ray} contains zero
+and is relatively closed by compactness of the closed disk and
+absence of solutions on its rim. It is relatively open as well.
+Project a local holomorphic disk in $X$ to $p$. A constant projection
+would give an open set of $t$ values at fixed $p$ by the open mapping
+theorem, hence a whole line of solutions by the identity theorem,
+contradicting the empty rim. A nonconstant projection is open and
+we may shrink the disk to keep $|v|<\rho$. Consequently the entire
+ray is occupied. But now $\ell$ is fixed and $u\to\infty$. The original
+bound~\eqref{eq:rough} for the winning edge is bounded since $t$ lies
+in a fixed disk. All competitors and the central term decay by
+\eqref{eq:gap}. Thus $G$ stays bounded while $\re p$ diverges.
+This rules out a unique maximum, including one with $T=0$.
+
+\subsection{Two leading edges}
+For $\re Q(z)>0$ the function of a real unit tangent
+$\tau\mapsto E(z\cdot\tau)$ is a constant plus a second angular harmonic
+with mean $-\re Q(z)/4<0$. Any nonnegative level is attained by at
+most two unoriented tangents. By~\eqref{eq:back}, maximizing edges
+have positive real normal projection, so no two of them are parallel.
+Thus a tie involves exactly two edges, with independent complex
+coordinates $T_j=z\cdot\tau_j$, $j=1,2$.
+
+First consider a positive tie. Orient each tangent with $\im T_j>0$.
+Both satisfy $\im T_j>|T_j|/\sqrt2$ and both normal projections have
+positive real parts. Apply~\eqref{eq:poles} with
+$t_j=s_\ell\cdot\tau_j$ and respective sums $B_j$ and scales $A_j$
+at those arguments. The larger scale grows at least as $e^{cR_\ell^2}$.
+All remaining terms are negligible compared with this scale by strict
+quadratic separation. The equation $s_\ell=G(s_\ell)$ therefore gives
+\[
+ \tau_1 B_1+\tau_2 B_2=o(\max(A_1,A_2)).
+\]
+Independence over $\C$ implies $B_j/A_j\to0$ along a subsequence
+realizing the maximum with a fixed $j$. By~\eqref{eq:slope},
+\begin{equation}\label{eq:ties}
+ \re((w_k-w_l)T_j)=0,\qquad \re(T_1^2-T_2^2)=0
+ \quad (w_k\ne w_l).
+\end{equation}
+The two expressions inside the real parts form local holomorphic
+coordinates since the other $T$ is nonzero.
+
+In the relatively open part of $\cY$ with $\re Q>0$ and
+$\max L_j>0$, these alternatives give a finite relatively closed
+cover. Indeed include the condition that the indicated two edges
+maximize and fix one ceiling per edge and tangent sign. The equations
+are homogeneous under positive dilation, so the cover applies at all
+scales. If this part is nonempty, some member contains a relatively
+open piece, since finitely many closed sets of empty interior cannot
+cover a nonempty space. Near a point of that piece, center and rotate
+the two coordinates in~\eqref{eq:ties} so that the piece lies in
+$\R^2$. In the resulting coordinates $\zeta$ the function
+$\re(-\zeta_1^2-\zeta_2^2)$ peaks strictly at the center. On a small
+closed coordinate ball this violates the boundary maximum property.
+Positive ties are impossible.
+
+All remaining points with $\re Q>0$ must have a zero tie. Now
+$\re(T_1^2)=\re(T_2^2)=0$ places each in a finite union of products
+of two real lines in the independent coordinates $T_1,T_2$. The same
+finite cover and strict peak argument in this relatively open region
+gives
+\begin{equation}\label{eq:cone}
+ \cY\subset\{z:\re Q(z)\le0\}.
+\end{equation}
+
+\subsection{The boundary directions}
+Suppose $z\in\cY$ with $Q(z)=ib_0$ for $b_0\in\R$. The whole connected
+component through $z$ of $\{Q=ib_0\}\setminus\{0\}$ must lie in $\cY$.
+To see this use local holomorphic coordinates $(w,v)$ with $v=Q-ib_0$,
+possible since $dQ\ne0$ off zero. The slice of $\cY$ on $v=0$ is
+relatively closed. If it fails to be relatively open, center a chart
+at a relative boundary point in the slice. Take a missing $w_0$ close
+to this center and a nearest slice point $w_*$ in a closed subdisk,
+interior by the choice of $w_0$. Then
+\[
+ \re\frac{w_*-w_0}{w-w_0}
+\]
+is at most one on the slice there and equals one only at $w_*$.
+Choose a small closed coordinate ball about $(w_*,0)$ avoiding the
+pole with $|v|<1/2$. On $\cY$ in the ball, $\re(v+v^2)$ vanishes
+on the slice and is strictly negative elsewhere by~\eqref{eq:cone}.
+The displayed function is already strictly below one near the slice
+on the boundary. On the remaining compact boundary portion in $\cY$,
+adding a sufficiently large positive multiple of $\re(v+v^2)$ lowers
+all values below one. The value at the center remains one, a
+contradiction. This proves the component assertion.
+
+In the coordinates $z_1+i z_2,z_1-i z_2$, $Q$ is the product.
+A nonzero level is connected. Taking factors $re^{i\theta}$ and
+$ib_0/(re^{i\theta})$, dividing by $r$ and letting $r\to\infty$
+puts a punctured null line in $\cY$ by closedness and dilation.
+For the zero level each component is already a punctured null line.
+
+In any fixed edge frame either line contains
+$z=e^{i\theta}(n\pm i\tau)$ for all phases. At zero phase this edge
+has exponent $1/2$, while every nonparallel tangent $d n+f\tau$
+gives at most $(f^2-d^2)/2<1/2$ and the opposite edge, if present,
+has exponent at most $E_0=0$. These strict gaps persist for small
+phases. Orient $\tau$ for positive imaginary projection, then avoid
+the finitely many phases near zero where
+$\re((w_k-w_l)(z\cdot\tau))=0$ for distinct zeros in the fixed list.
+Along a sequence realizing this $z$ the winning residue sum has a
+single exponentially dominant term. By~\eqref{eq:decomp},
+\eqref{eq:rough} and~\eqref{eq:poles}, $G$ grows exponentially in the
+square of the scale, contradicting $G(s_\ell)=s_\ell$.
+
+We have proved $\re Q<0$ throughout $\cY$. Compactness on the unit
+sphere gives $\re Q(s)\le-c|s|^2$ on $X$ outside a ball, for some
+$c>0$, since otherwise normalized points escaping to infinity would
+have a forbidden limit. Thus $\re Q$ on $X$ has a strict gap between
+some interior value and the boundary values on a sufficiently large
+closed ball. This contradicts the maximum property on $X$ itself,
+completing the proof of Theorem~\ref{th:analytic}.
+\hfill$\square$
+
+\section{A Uniform Bound for Convex Polygons}\label{sec:uniform}
+\begin{theorem}\label{th:uniform}
+For $0\le D<\infty$ and integer $m\ge1$, there is a finite $N(D,m)$
+such that $|\cE_K|\le N(D,m)$ for every nonempty convex hull of at most
+$m$ points in $\R^2$ with diameter at most $D$. For $D>0$ and $m\ge3$,
+any such bound is at least $m$.
+\end{theorem}
+\begin{IEEEproof}
+Suppose the contact counts tend to infinity along a sequence $K_i$. Translating
+signals and outputs preserves these counts, so put a vertex at zero.
+Pad vertex lists by repetition to length $m$ and extract a convergent
+subsequence in the closed radius-$D$ ball. Convex combinations show
+Hausdorff convergence to the hull $K$ of the limiting list, possibly
+a segment or a point. Extract a weak limit of the optimal laws on
+this common ball. It is supported in $K$, since their expected distances
+to $K$ tend to zero. Each competitor on $K$ can be approximated weakly
+by pushing it forward under nearest-point projection onto $K_i$, which
+moves points by at most the Hausdorff distance. Continuity and uniqueness yield the limit $\mu_K$ and $C_{K_i}\to C_K$. By pointwise convergence of~\eqref{eq:M} on the real plane
+and the common domination in~\eqref{eq:gradient}, the gaps $F_i$ and
+their gradients converge locally uniformly over $\C^2$ to $F_{\mu_K}$
+and its gradient.
+
+The limiting complex gradient has isolated zeros. In the full-dimensional
+support case this follows from the reduction of Theorem~\ref{th:finite}
+and Theorem~\ref{th:analytic}. If the support is on a line, in orthogonal
+coordinates with that line given by $s_2=c$, the posterior mean has
+second coordinate $c$ and first coordinate depending only on $y_1$.
+The gradient therefore has second component $s_2-c$ and first component
+a one-variable entire function unbounded on the real axis. This includes
+the case of a point mass. The local counting argument in
+Appendix~\ref{app:local} now bounds the number of distinct perturbed
+critical points in neighborhoods of the finitely many limiting real
+critical points in the ball. On the compact real remainder the limiting
+gradient is bounded away from zero. This bounds all interior contacts.
+
+For boundary contacts take a subsequence with a fixed number of edges,
+counting a segment as one edge and discarding singletons. Enumerate
+them and pass to limits of starting vertices and \emph{unit} directions.
+The restrictions of $F_i$ to the corresponding lines converge locally
+uniformly on $\C$ to nonconstant entire functions by real growth, even
+when an edge shrinks to zero. For each limit choose a circle about zero
+of radius greater than $D$ missing its zeros. Rouch\'e's theorem bounds
+the number of zeros on the parameter interval $[0,D]$ uniformly.
+This contradicts divergence of the total counts.
+
+Finally take a regular $m$-gon of circumradius
+$0<r<\min(1,D/2)$. Strict convexity of the gap forces every contact
+to be a vertex. The unique optimum is invariant under rotations through
+$2\pi/m$, so it assigns equal positive mass to all $m$ vertices.
+\end{IEEEproof}
+
+\section{Ellipsoids and Complex Continuation}\label{sec:ellipse}
+For a planar ellipse the parametrization $(a\cos t,b\sin t)$ makes
+the gap an entire function of $t$. Infinitely many boundary contacts
+force the gap to vanish on the whole boundary by periodicity and the
+identity theorem. The real parametrization stays bounded, so growth
+at real infinity gives no contradiction. The following direct test
+provides a family in which one can check the complex continuation exactly.
+
+\begin{proposition}\label{pr:binary}
+Let $d\ge2$, $a=a_1\ge b=a_2\ge\cdots\ge a_d>0$ and
+$K=\{s:\sum_{j=1}^d s_j^2/a_j^2\le1\}$. Put
+$J_a(x)=\E\log\cosh(a(x+Z_1))$. A law supported on exactly two points
+achieves capacity if and only if it is the equiprobable pair
+$\pm a e_1$ and
+\begin{equation}\label{eq:test}
+ b^2/2\le a^2/2-J_a(a)+J_a(0).
+\end{equation}
+\end{proposition}
+\begin{IEEEproof}
+Uniqueness makes the optimizer invariant under all coordinate sign
+changes. If it has two atoms, central symmetry gives an equiprobable
+antipodal pair, and the individual reflections force the pair onto
+one coordinate axis. Write it as $\pm r e_j$ with $0<r\le a_j$.
+For this law the gap up to a constant is $|s|^2/2-J_r(s_j)$.
+If $j\ne1$, the gap at $a e_1$ exceeds that at $r e_j$ by
+$(a^2-r^2)/2+J_r(r)-J_r(0)>0$, since $J_r$ is even and strictly
+convex. If $j=1$ and $r<a$, the gap increases strictly along
+$x e_1$ for $r\le x\le a$ since $J_r'(x)=r\E\tanh(r(x+Z_1))<r$.
+Both cases contradict~\eqref{eq:E} and nonpositivity on $K$.
+
+For the remaining pair $M(y)=e^{-a^2/2}\cosh(a y_1)$. At fixed $u=s_1^2$
+the largest possible squared transverse norm is $b^2(1-u/a^2)$,
+attained on the second axis in transverse coordinates. Thus the
+maximum gap at this $u$, up to a constant independent of $u$, is
+\[
+ \tfrac12\big(u+b^2(1-u/a^2)\big)-J_a(\sqrt u).
+\]
+It is strictly convex on $[0,a^2]$. Indeed
+$J_a''(x)=a^2\E[\operatorname{sech}^2(a(x+Z_1))]$ decreases strictly
+for $x>0$. Write the even integrand as the integral of its superlevel
+indicators over levels in $(0,1)$. Each is a centered interval
+$(-r,r)$ of positive finite length, with translated Gaussian probability
+having derivative $\phi_1(r+x)-\phi_1(r-x)<0$ for $x>0$.
+Since $J_a$ is even, $J_a'(x)/x$ averages $J_a''$ over $[0,x]$,
+so it too decreases strictly. This proves strict convexity by
+differentiation for $u>0$ and continuity at zero. The maximum is at
+an endpoint. The gap is zero at both atoms by symmetry and zero
+average. Thus nonpositivity everywhere is equivalent to the endpoint
+$u=a^2$ dominating or tying $u=0$, giving~\eqref{eq:test}.
+\end{IEEEproof}
+
+In the accepted manuscript of~\cite[Thm.~2, (15), (33)--(34)]{DBK}
+the condition for $a\le\sqrt2$ is strict. Its integral equals the
+right side of~\eqref{eq:test}, since
+$-\log(\phi_1(y-a)+\phi_1(y+a))$ equals
+$y^2/2-\log\cosh(ay)$ plus a constant. Equality is possible. For
+$0<a<1$ the bounds $0<J_a''\le a^2$ give
+\[
+ 0<(1-a^2)a^2/2\le a^2/2-J_a(a)+J_a(0)<a^2/2 .
+\]
+Choosing $b$ by equality gives two unused minor-axis contacts on a
+planar ellipse while the optimizer remains binary.
+
+\begin{proposition}\label{pr:continuation}
+On the ellipse with $a=1/2$, $b=1/4$, the binary law is optimal.
+For the entire continuation $J$ of $J_{1/2}$ and every $U=2\pi k$
+with $k$ a positive integer,
+\begin{equation}\label{eq:J}
+ J(iU)-J(0)=-\frac{\sqrt{2\pi}}{2}
+ \sum_{j=0}^{k-1}\int_0^U e^{(x-(2j+1)\pi)^2/2}\,dx .
+\end{equation}
+In particular $|J(2\pi i)|>14$.
+\end{proposition}
+\begin{IEEEproof}
+The previous lower bound gives $3/32>1/32=b^2/2$.
+The continuation is even and given by the shifted Gaussian kernel.
+Real differentiation followed by continuation gives
+\[
+ J'(z)=\frac1{\sqrt{2\pi}}\int_\R e^{-(y-z)^2/2}\tfrac12\tanh(y/2)\,dy .
+\]
+At $z=ix$ shift the contour to height $U$. The hyperbolic factor is
+periodic under this shift, has residue one at each $i(2j+1)\pi$
+between the lines and is uniformly bounded on the remote vertical
+sides, where the Gaussian decays for fixed $U,x$. Hence
+\[
+ J'(ix)=J'(i(x-U))+i\sqrt{2\pi}
+                 \sum_{j=0}^{k-1}e^{(x-(2j+1)\pi)^2/2}.
+\]
+Multiply by $i$, integrate from $0$ to $U$, and use $J(-iU)=J(iU)$
+to obtain~\eqref{eq:J}. For $k=1$ the decrement is at least
+$\sqrt{2\pi}\,\pi(1+\pi^2/6)$ by $e^t\ge1+t$. Since $J(0)\le1/8$
+by $\log\cosh t\le t^2/2$, using $\pi>3$ gives the claimed bound.
+\end{IEEEproof}
+
+For this law the quadratic tilt in~\cite[Lem.~4, (36)]{DBK} leaves
+the probabilities unchanged. The real function there is $J_{1/2}$,
+independent of the transverse argument. Thus the analytic continuation
+along the ellipse in~\cite[(41)]{DBK} must equal $J(z)$ throughout
+the stated slit domain by uniqueness. In particular that domain
+contains $z=2\pi i$, with the second coordinate
+$b\sqrt{1+16\pi^2}$. Here every value of the pointwise logarithm in~\cite[Lem.~5,
+(40)]{DBK} has real part $\log\cosh(Z_1/2)$ because the hyperbolic
+cosine changes sign. Its expected real part is $J(0)$, contradicting
+\eqref{eq:J} for any such representation of the continuation.
+The bound in~\cite[Lem.~6, (42)]{DBK} at this shift is
+\[
+ 1/8+1/32+\sqrt{1+16\pi^2}/16+2\pi<8
+\]
+by $\sqrt{1+t^2}\le1+t$ for $t\ge0$ and $\pi<22/7$.
+In fact the first integral of~\eqref{eq:J} restricted to $[U-1,U]$
+already grows faster than any polynomial in $U$. These calculations
+invalidate the pointwise identification and the growth estimate for
+the analytic continuation. The example itself has finite support and
+is consistent with the finiteness assertion of~\cite[Thm.~3]{DBK},
+whose stated hypothesis uses $b\le a<\sqrt2$ and whose finite case
+includes $b<a$.
+
+\section{Conclusion}
+In the plane, finitely many boundary contacts suffice to exclude
+all interior continua of contacts. For polygonal constraints this
+gives finite optimal constellations at every amplitude. The uniform
+bound survives loss of dimension, but effective dependence on diameter
+and vertex count remains to be determined. Extending the argument to
+higher dimensions would require controlling contributions from faces
+of different dimensions. For ellipses outside the binary regime the
+principal obstacle here is to rule out equality along the whole boundary.
+
+\appendices
+\section{Holomorphic Disks and Local Counts}\label{app:local}
+We give the local arguments for the two uses of complex zeros. Let
+$U,V$ be holomorphic near a common zero in $\C^2$, with $U$ nontrivial
+as a germ. Center coordinates $(z,w)$ there, choosing the $z$ direction
+where the first nonzero homogeneous Taylor term of $U$ does not vanish.
+Take a small closed bidisk $|z|\le r$, $|w|\le h$ so that
+$U(\cdot,0)$ has only the central zero there and $U$ never vanishes
+on $|z|=r$. Each fiber has the same number $k$ of roots counted with
+multiplicity. For holomorphic $f$ their power sums of values are
+\begin{equation}\label{eq:sums}
+ \sum_{U(z,w)=0,\ |z|<r} f(z,w)^j
+ =\frac1{2\pi i}\int_{|z|=r} f(z,w)^j\frac{\partial_zU(z,w)}{U(z,w)}\,dz,
+\end{equation}
+with repetitions on the left, by residues. They are holomorphic in $w$.
+
+For a nonisolated common zero take $f=z$. Let $q$ be the maximal
+number of distinct roots in a fiber. The determinant of the
+$q\times q$ matrix of sums of powers $a+b$, $0\le a,b<q$, is
+holomorphic and nonzero exactly on fibers with $q$ distinct roots.
+Indeed the matrix is a Vandermonde matrix times the diagonal of
+multiplicities times the transposed Vandermonde matrix, using distinct
+roots as columns. Thus after shrinking $h$ the number is $q$ on the
+punctured disk. Each distinct root varies locally holomorphically
+there. Separate the roots by small circles at a given fiber.
+Each circle keeps its multiplicity by Rouch\'e and contains one
+distinct root nearby by maximality. The first power sum on that
+circle divided by the multiplicity gives this root.
+
+Continuation around the puncture permutes the $q$ roots, so after
+$w=\xi^{q!}$ each is single-valued on the punctured parameter disk.
+Indeed loops there project to multiples of $q!$ turns and the local
+graphs form a covering by the preceding separation. The roots extend
+across zero by boundedness, with value zero since it is the only root
+in the central fiber. Some resulting parametrized disk contains a
+sequence of distinct common zeros tending to the center. The restriction
+of $V$ vanishes identically on that disk by the identity theorem.
+Its $w$ coordinate is nonconstant, so the disk lies entirely in the
+nonisolated locus.
+
+For an isolated common zero take the bidisk so that it contains no
+other common zero. For nearby pairs $U_i,V_i$ converging locally
+uniformly on a neighborhood, the same side is free of $U_i$ zeros and
+the fiber count stays $k$ by Rouch\'e. The product of $V_i$ over the
+$U_i$ roots with multiplicity is holomorphic in $w$ and converges
+uniformly on $|w|\le h$ to the analogous product for $U,V$.
+This follows by Newton's identities from~\eqref{eq:sums} for
+$j=1,\ldots,k$, with derivative convergence by Cauchy's formula.
+The limiting product vanishes only at zero. Rouch\'e on $|w|=h$
+bounds the number of vanishing fibers by its order there at zero.
+Each fiber contributes at most $k$ distinct common zeros, giving
+the required uniform local bound.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. An independent
+AI referee reviewed the mathematical arguments. Lean~4 verification is
+pending. No separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
