@@ -11,6 +11,7 @@ import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.MoreCapable
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.OperationalConverse
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.OperationalInformation
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FiniteMesh
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.HybridTelescope
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
@@ -310,7 +311,10 @@ run_cmd do
       ``FadingBroadcastCode.jointLaw_error_eq, ``FadingBroadcastCode.rate_fano,
       ``fading_relativeInformation_chain, ``fading_information_chain, ``fading_conditionalInformation_le,
       ``fadingTruncate_tail_le, ``fadingMeshRound_norm_bounds, ``fadingMeshRound_distance_lt,
-      ``fadingMeshRound_truncate_law,
+      ``fadingMeshRound_truncate_law, ``jointInformation_map_snd_equiv,
+      ``jointInformation_output_chain, ``jointInformation_replace_output_toReal,
+      ``fadingHybridBlockLaw_split, ``fadingHybridSplitJoint_shared,
+      ``fadingHybrid_information_telescope, ``fadingHybrid_information_finite,
       ``fadingBroadcastBlockLaw_rectangle, ``FadingBroadcastCode.enforcePower_word_bound,
       ``FadingBroadcastCode.enforcePower_averageError_le, ``fading_strict_rate_split,
       ``fadingWordEnergy_iid_outage_tendsto, ``exists_fading_power_constrained_code] do

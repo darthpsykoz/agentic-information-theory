@@ -135,7 +135,8 @@ theorem fadingAuxiliaryInformation_eq_lintegral (μ : Measure ℂ) [IsProbabilit
     Kernel.map_apply _ measurable_snd]
   rfl
 
-private theorem jointInformation_map_snd_equiv {Y Z : Type*}
+/-- A measurable bijection of the receiver output preserves mutual information. -/
+theorem jointInformation_map_snd_equiv {Y Z : Type*}
     [MeasurableSpace Y] [MeasurableSpace Z]
     (ρ : Measure (U × Y)) [IsFiniteMeasure ρ] (e : Y ≃ᵐ Z) :
     jointInformation (ρ.map ((MeasurableEquiv.refl U).prodCongr e)) = jointInformation ρ := by
