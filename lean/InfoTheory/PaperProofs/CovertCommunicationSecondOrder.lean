@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.DensityContinuity
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.WeightShortfall
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellExpurgation
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellRatio
@@ -196,7 +197,9 @@ run_cmd do
       ``binaryShell_ratio_finite, ``binaryShell_ratio_uniform,
       ``overlapMean_le, ``overlapScore_variance_le, ``overlapBad_sum_le,
       ``shellExpurgation_failure_le, ``shellExpurgation_survivors,
-      ``weightShortfall_zeroVariance, ``weightShortfall] do
+      ``weightShortfall_zeroVariance, ``weightShortfall,
+      ``mul_log_continuity_bound, ``kl_l2_continuity,
+      ``kl_le_shellChiSq, ``shellChiSq_le_norm] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

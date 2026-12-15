@@ -44,8 +44,10 @@ The Lean average-error model uses the paper’s uniform message and shared key, 
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Lemma~\ref{lem:sparse-l2} (Sparse constant-composition $L^2$, TV, and KL comparison) | `finiteTV_le_half_l2_density` proves the exact implication from weighted $L^2$ error to TV for the true likelihood ratios. `binaryShell_ratio_uniform` proves the deterministic ratio bound, including weight zero. The constant-composition rate and KL approximations remain pending. | `WEAKER` |
+| Lemma~\ref{lem:sparse-l2} (Sparse constant-composition $L^2$, TV, and KL comparison) | `finiteTV_le_half_l2_density` proves the exact implication from weighted $L^2$ error to TV for the true likelihood ratios. `binaryShell_ratio_uniform` proves the deterministic ratio bound, including weight zero. The finite KL comparisons below are verified. The composition rates and sharper binary asymptotic estimate remain open. | `WEAKER` |
 | Lemma~\ref{lem:sparse-l2}(1), finite TV versus weighted $L^2$ comparison | `finiteTV_le_half_l2_density` | `MATCH` |
+| Lemma 1(2), finite continuity inequality with both printed constants | `mul_log_continuity_bound`, `kl_l2_continuity` | `MATCH` |
+| Lemma 1(3), finite KL and chi-square bounds from ratio domination | `kl_le_shellChiSq`, `shellChiSq_le_norm` | `MATCH` |
 | Lemma~\ref{lem:binary-rel} (Binary reliability to $O(1)$: exponential shortfall & ML overlap) | `shellOverlap_moment`, `shellOverlap_moment_le`, `shellOverlap_mgf_eq` and `shellOverlap_mgf_le` establish the exact factorial moments and exponential overlap bound for a uniform rival. Part (1) is verified as detailed below. Part (2) still requires the channel-specific ML estimates and rate calibration. | `WEAKER` |
 | Lemma 1(3), deterministic binary likelihood-ratio bound | `binaryShell_density`, `binaryShell_density_exp`, `binaryShell_ratio_finite`, `binaryShell_ratio_uniform` | `MATCH` |
 | Lemma 2(1), exponential and first moments of weight shortfall | `weightShortfall` proves both estimates for every $x\ge1$ on deterministic keyed codes. `weightShortfall_zeroVariance` is unconditional in the zero-dispersion case. | `MATCH` (conditional on `CITED` Petrov, Ch. V, Thm. 3 for positive dispersion) |
@@ -77,6 +79,8 @@ The `CovertCommunicationSecondOrderSupport.ReferenceMoments` module works with t
 The entry and `MixtureKL`, `MixtureInverse`, `MixtureExpansion` and `ShellOverlap` passed the targeted build, standard-axiom guards and individual kernel replays. Proposition 2 uses the printed Gaussian expectation for the divergence. Change of measure and a strict logarithmic inequality give monotonicity. Comparison to the Gaussian of matching mean bounds the remainder by $a^4$ for $0\le a\le1$ and gives relative error at most $4\delta/\mu^4$ for $0<\delta<\mu^2/2$. No cited-theorem hypotheses are needed for these results or the overlap bound.
 
 The entry and `ShellRatio`, `ShellExpurgation` and `WeightShortfall` passed the targeted build, standard-axiom guards and kernel replays. The binary comparison uses the uniform law on all supports of size $w$ and the actual product reference. The overlap argument allows repetitions in the independent codebook and retains at least $M-\sqrt{M}$ messages outside an event of probability at most $\exp((B^2-1)C_0^2)/\sqrt M$. The only published input is the existing `PetrovBerryEsseenFiniteIID` premise for the positive-dispersion shortfall bound.
+
+`DensityContinuity` and the entry passed the targeted build, standard-axiom guards and kernel replays. The finite continuity and Pearson bounds apply to arbitrary finite alternatives with a common full-support null law. The Pearson comparison also requires a positive reference alternative. No cited-theorem input is used.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
