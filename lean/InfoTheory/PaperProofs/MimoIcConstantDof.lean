@@ -1,4 +1,5 @@
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DigitCounting
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ExactDimension
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.OrthogonalLayers
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ProjectionCollision
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.Quantization
