@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.AlphabetProjection
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiPrepare
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiAssemble
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiRealize
@@ -573,8 +574,127 @@ theorem binaryList_shortening (L : ℕ) (hL : 1 ≤ L) (δ : ℝ)
     exact div_self (Real.log_pos (by norm_num)).ne'
   rwa [heq,mul_one] at h
 
+noncomputable def alphabetCutoff (q L : ℕ) : ℝ :=
+  1 - (1 + 2*deletionMargin (L+1))/q
+
+theorem binary_margin_lt_half {L : ℕ} (hL : 1 ≤ L) : deletionMargin (L+1) < 1/2 := by
+  rcases eq_or_lt_of_le hL with he | he
+  · subst L
+    norm_num [deletionMargin]
+    linarith [pairScalarBounds.2.2.2.1]
+  · rw [deletionMargin,ite_eq_right (by omega)]
+    linarith [listGain_lt_one (show 3 ≤ L+1 by omega)]
+
+theorem alphabetCutoff_bounds {q L : ℕ} (hq : 2 ≤ q) (hL : 1 ≤ L) :
+    alphabetCutoff q L ∈ Set.Ioo (0:ℝ) 1 := by
+  have hp := deletionMargin_pos (j:=L+1) (by omega)
+  have hq' : (2:ℝ) ≤ q := by exact_mod_cast hq
+  unfold alphabetCutoff
+  constructor
+  · apply sub_pos.mpr
+    rw [div_lt_iff₀ (by positivity : 0 < (q:ℝ))]
+    linarith [binary_margin_lt_half hL]
+  · exact sub_lt_self _ (by positivity)
+
+section Alphabet
+variable (α : Type*) [Fintype α] [DecidableEq α] {L : ℕ} {δ : ℝ}
+
+/-- Theorem 4, finite code-size bound for arbitrary alphabets. The
+endpoint is included for list sizes at least two. -/
+theorem alphabet_size (hq : 2 ≤ Fintype.card α) (hL : 1 ≤ L) (hd : δ ≤ 1)
+    (hδ : alphabetCutoff (Fintype.card α) L < δ ∨
+      (2 ≤ L ∧ alphabetCutoff (Fintype.card α) L ≤ δ)) :
+    ∃ A : ℝ, ∀ᶠ n : ℕ in atTop, (maxDeletionListSize α n ⌊δ*n⌋₊ L:ℝ) ≤
+      2^(log2 (n:ℝ)^A) := by
+  let q := Fintype.card α
+  let β := 1 - (1-δ)*q/2
+  have hqp : 0 < (q:ℝ) := by unfold q; positivity
+  have hβ : β ≤ 1 := sub_le_self _ (by have := sub_nonneg.mpr hd; positivity)
+  have hh : alphabetCutoff q L ≤ δ := hδ.elim (fun h => h.le) And.right
+  unfold alphabetCutoff at hh
+  have hlow : 1/2-deletionMargin (L+1) ≤ β := by
+    have hl := (le_div_iff₀ hqp).mp
+      (show 1-δ ≤ (1+2*deletionMargin (L+1))/q by linarith)
+    unfold β
+    linarith
+  have hb : β ∈ Set.Icc (0:ℝ) 1 := ⟨(sub_pos.mpr (binary_margin_lt_half hL)).le.trans hlow,hβ⟩
+  have hkeep : (1-δ)*q ≤ 2*(1-β) := by unfold β; linarith
+  rcases eq_or_lt_of_le hL with he | he
+  · subst L
+    have hstrict : alphabetCutoff q 1 < δ := hδ.resolve_right (by omega)
+    unfold alphabetCutoff at hstrict
+    have hl := (lt_div_iff₀ hqp).mp
+      (show 1-δ < (1+2*deletionMargin (1+1))/q by linarith)
+    norm_num [deletionMargin] at hl
+    have hβ' : (1-pairGain)/2 < β := by unfold β; linarith
+    obtain ⟨A,hA,_⟩ := adversarial_deletion_binary_unique_threshold.1 β ⟨hβ',hβ⟩
+    exact Rotation.projection_bound α hq hL hb hd hkeep hA
+  · obtain ⟨A,hA⟩ := (binaryFixedList_bound L he).1
+    exact Rotation.projection_bound α hq hL hb hd hkeep (A:=A)
+      (hA.mono fun n hn => hn β ⟨hlow,hβ⟩)
+
+theorem alphabet_zero (hq : 2 ≤ Fintype.card α) (hL : 1 ≤ L)
+    (hδ : δ ∈ Set.Ioc (alphabetCutoff (Fintype.card α) L) 1) :
+    deletionListRate α L δ = 0 := by
+  let _ : Nonempty α := Fintype.card_pos_iff.mp (by omega)
+  obtain ⟨A,hA⟩ := alphabet_size α hq hL hδ.2 (Or.inl hδ.1)
+  exact (zeroDeletionListRate_of_quasipolynomial α hL δ A hA).1
+
+theorem alphabet_unique (hq : 2 ≤ Fintype.card α) :
+    deletionListThreshold α 1 ≤ 1 - (191-4*Real.sqrt 5)/(178*Fintype.card α) := by
+  have h := deletionListThreshold_le_of_zero_above α
+    (alphabetCutoff_bounds hq (le_refl 1)).1.le (fun _ hd => alphabet_zero α hq le_rfl hd)
+  refine h.trans_eq ?_
+  norm_num [alphabetCutoff,deletionMargin,pairGain_exact.2]
+  ring
+
+theorem alphabet_shortening (hq : 2 ≤ Fintype.card α) (hL : 1 ≤ L)
+    (hδ : δ ∈ Set.Icc 0 (alphabetCutoff (Fintype.card α) L)) :
+    deletionListRate α L δ ≤ (1-δ/alphabetCutoff (Fintype.card α) L)*log2 (Fintype.card α) := by
+  let _ : Nonempty α := Fintype.card_pos_iff.mp (by omega)
+  obtain ⟨hp,hl⟩ := alphabetCutoff_bounds hq hL
+  refine deletionListRate_le_threshold_line α hL hp hl hδ.1 hδ.2 ?_
+  intro d hd
+  obtain ⟨A,hA⟩ := alphabet_size α hq hL hd.2.le (Or.inl hd.1)
+  exact (zeroDeletionListRate_of_quasipolynomial α hL d A hA).2
+
+theorem alphabet_divergence (hq : 2 ≤ Fintype.card α) (κ : ℝ) (hk : 0 < κ) (hk' : κ < 1/2) :
+    ∃ ε₀ > 0, ∀ ε ∈ Set.Ioo (0:ℝ) ε₀, ∀ L : ℕ, 1 ≤ L →
+      0 < deletionListRate α L (1 - 1/(Fintype.card α:ℝ) - ε) →
+      κ * Real.log (1/ε) / Real.log (Real.log (1/ε)) ≤ (L:ℝ) := by
+  let q : ℝ := Fintype.card α
+  have hq' : 2 ≤ q := by unfold q; exact_mod_cast hq
+  have hp : 0 < q := by linarith
+  let C := q/2
+  have hc : 1 ≤ C := by unfold C; linarith
+  have hc' : 0 < C := by linarith
+  obtain ⟨b,hkb,hb'⟩ := exists_between hk'
+  have hb := hk.trans hkb
+  obtain ⟨u,hu,hu'⟩ := listSizeLowerBound_of_margin b hb hb'
+  obtain ⟨v,hv,hv'⟩ := Rotation.rescale_log_ratio hc hk hkb
+  refine ⟨min v (u/C),lt_min hv (div_pos hu hc'),?_⟩
+  intro ε hε L hL hrate
+  have hpos := hε.1
+  have h1 := hε.2.trans_le (min_le_left _ _)
+  have h2 := (lt_div_iff₀ hc').mp (hε.2.trans_le (min_le_right _ _))
+  have hmargin : deletionMargin (L+1) ≤ C*ε := by
+    by_contra! hh
+    have hδ : alphabetCutoff (Fintype.card α) L < 1-1/q-ε := by
+      change 1-(1+2*deletionMargin (L+1))/q < _
+      apply lt_of_mul_lt_mul_right _ hp.le
+      rw [sub_mul,div_mul_cancel₀ _ hp.ne',sub_mul,sub_mul,div_mul_cancel₀ _ hp.ne']
+      unfold C at hh
+      linarith
+    have hd : 1-1/q-ε ≤ 1 := by linarith [one_div_pos.mpr hp]
+    exact (alphabet_zero α hq hL ⟨hδ,hd⟩).not_gt hrate
+  refine (hv' ε ⟨hpos,h1⟩).trans ?_
+  simpa using hu' (C*ε) ⟨by positivity,by rwa [mul_comm]⟩ (L+1) (by omega) hmargin
+
+end Alphabet
+
 run_cmd do
-  for result in #[``fixedListCommon, ``binaryFixedList_bound, ``binaryList_divergence, ``binaryList_shortening,
+  for result in #[``binary_margin_lt_half, ``alphabetCutoff_bounds, ``alphabet_size, ``alphabet_zero, ``alphabet_unique, ``alphabet_shortening, ``alphabet_divergence,
+      ``fixedListCommon, ``binaryFixedList_bound, ``binaryList_divergence, ``binaryList_shortening,
       ``mem_wordsOfLength, ``wordsOfLength_card, ``exists_maxDeletionListSize_code,
       ``card_le_maxDeletionListSize, ``maxDeletionListSize_le_alphabet_pow,
       ``one_le_maxDeletionListSize, ``maxDeletionListSize_le_prefix_factor,
@@ -712,7 +832,9 @@ run_cmd do
       ``Rotation.cells_order, ``Rotation.cells_credit, ``Rotation.cells_excess,
       ``Rotation.assembled_fits, ``Rotation.assembled_realized, ``Rotation.assembled_survivor,
       ``Rotation.assemble_class, ``Rotation.readRows_encode, ``Rotation.compatible_of_prepared,
-      ``Rotation.padded_suffix, ``Rotation.regular_suffix, ``Rotation.stamp_all, ``Rotation.prepared_words, ``Rotation.parametric] do
+      ``Rotation.padded_suffix, ``Rotation.regular_suffix, ``Rotation.stamp_all, ``Rotation.prepared_words, ``Rotation.parametric,
+      ``Rotation.pair_subword, ``Rotation.two_symbols, ``Rotation.projected_size, ``Rotation.alphabet_transfer,
+      ``Rotation.projection_round, ``Rotation.projection_bound, ``Rotation.rescale_log_ratio] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
