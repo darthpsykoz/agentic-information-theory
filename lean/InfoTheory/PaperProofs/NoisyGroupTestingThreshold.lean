@@ -11,6 +11,7 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.WeakEvidenceMean
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.WeakEvidenceConcentration
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.VanishingStrongScores
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.LocalEvidenceConverse
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.TrimmingSimulator
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
