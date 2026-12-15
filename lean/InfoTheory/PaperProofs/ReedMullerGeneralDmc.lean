@@ -4,7 +4,7 @@ import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.BinomialRate
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.ProductHypercontractivity
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.ProductMarginal
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.SmallEventHyperplane
-import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.TwoPhaseBoosting
+import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.EntropyInitialization
 
 /-! Formal components of Reed–Muller achievability on binary-input DMCs. -/
 
@@ -30,7 +30,8 @@ run_cmd do
       ``two_hyperplane_error_product_le, ``three_hyperplane_error_recursion,
       ``extrinsic_inner_tower, ``two_hyperplane_variance_recursion,
       ``mean_abs_extrinsic_posterior_le_sqrt, ``first_phase_bit_error_le,
-      ``three_hyperplane_error_iterate, ``finite_two_phase_bit_error_bound] do
+      ``three_hyperplane_error_iterate, ``finite_two_phase_bit_error_bound,
+      ``reedMullerJointLaw_pmf, ``rm_output_entropy_le_leave_one_out_sum, ``extrinsic_bit_error_ge_one_sub_sqrt] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
