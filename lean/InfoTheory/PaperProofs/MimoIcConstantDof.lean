@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AjnCoordinates
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AjnSmoothedLayer
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalAdditiveDomination
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalDominatedKL
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SurjectiveGaussianDensity
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AjnGeometry
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SurjectiveOrthonormal
@@ -439,7 +443,14 @@ run_cmd do
       ``independent_rows_orthonormal_decomposition,
       ``product_subspace_map_eq, ``coordinate_product_image, ``ajn_geometry_of_coordinate_cross,
       ``orthogonal_edge_ajn_geometry, ``coordinateCrossSum_single, ``orthogonal_edge_crossSum_geometry,
-      ``surjective_matrix_gaussian_le_volume, ``surjective_linear_gaussian_le_volume] do
+      ``surjective_matrix_gaussian_le_volume, ``surjective_linear_gaussian_le_volume,
+      ``conditionalReferenceKL_standard_ne_top_of_joint_bound,
+      ``additiveJoint_volume, ``additiveJoint_le_volume,
+      ``coordinate_sq_integrable_norm_sq, ``varianceSmoothed_condKernel_ajn, ``usersJoint_snd,
+      ``usersOutputJoint_snd, ``usersOutputJoint_coordinate_sq, ``ajn_smoothed_conditional_layer,
+      ``realFrame_synthesize, ``frameCoordinateEquiv_symm, ``frameCoordinateEquiv_apply,
+      ``layer_frame_lower_orthogonal, ``realFrame_projectLayer, ``frame_coordinate_cross_physical,
+      ``orthogonal_edge_frame_geometry] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
