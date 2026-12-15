@@ -52,6 +52,8 @@ The Lean average-error model uses the paper’s uniform message and shared key, 
 | Lemma 1(3), deterministic binary likelihood-ratio bound | `binaryShell_density`, `binaryShell_density_exp`, `binaryShell_ratio_finite`, `binaryShell_ratio_uniform` | `MATCH` |
 | Lemma 2(1), exponential and first moments of weight shortfall | `weightShortfall` proves both estimates for every $x\ge1$ on deterministic keyed codes. `weightShortfall_zeroVariance` is unconditional in the zero-dispersion case. | `MATCH` (conditional on `CITED` Petrov, Ch. V, Thm. 3 for positive dispersion) |
 | Lemma 2(2), random overlap and deletion guarantees | `shellOverlap_mgf_le`, `overlapMean_le`, `overlapScore_variance_le`, `overlapBad_sum_le`, `shellExpurgation_failure_le`, `shellExpurgation_survivors` | `MATCH` (overlap and deletion components only) |
+| Lemma 1(1), binary second moments and overlap expansion | `binaryShell_secondMoment`, `binaryShell_crossMoment`, `binaryReference_secondMoment`, `binaryShell_l2_identity`, `shellSeries_eq`, `shellInclusion_gap`, `shellSeries_le` | `MATCH` (finite components) |
+| Lemma 2(2), positive-dispersion unit-interval and miss estimates | `activeScore_cdf`, `activeScore_unitInterval`, `activeScore_unitInterval_of_half`, `activeScore_miss` | `MATCH` (conditional on `CITED` Petrov, Ch. V, Thm. 3) |
 | Proposition~\ref{prop:geom} (Projection geometry and compactness of $F_s$) | `InfoTheory.PaperProofs.CovertCommunicationSecondOrder.channelProjectionGeometry` | `MATCH` |
 | Theorem~\ref{thm:multi-input} (Multi-input second-order dispersion & key sufficiency) | `marginalShiftKL` and `marginalShiftKL_lower_bound` check the exact KL decomposition and its lower bound for a joint warden law with the actual coordinate-average marginal. The joint Gaussian concentration, second-order converse, and coding/key achievability remain pending. | `WEAKER` |
 | Theorem~\ref{thm:multi-input}, exact KL decomposition (eq. `kl-split`) | `coordinateAverage_expectation`, `marginalShiftKL` | `MATCH` |
@@ -81,6 +83,8 @@ The entry and `MixtureKL`, `MixtureInverse`, `MixtureExpansion` and `ShellOverla
 The entry and `ShellRatio`, `ShellExpurgation` and `WeightShortfall` passed the targeted build, standard-axiom guards and kernel replays. The binary comparison uses the uniform law on all supports of size $w$ and the actual product reference. The overlap argument allows repetitions in the independent codebook and retains at least $M-\sqrt{M}$ messages outside an event of probability at most $\exp((B^2-1)C_0^2)/\sqrt M$. The only published input is the existing `PetrovBerryEsseenFiniteIID` premise for the positive-dispersion shortfall bound.
 
 `DensityContinuity` and the entry passed the targeted build, standard-axiom guards and kernel replays. The finite continuity and Pearson bounds apply to arbitrary finite alternatives with a common full-support null law. The Pearson comparison also requires a positive reference alternative. No cited-theorem input is used.
+
+The entry and `ScoreIntervals`, `ShellMoments`, `ShellSeries` and `InverseMoment` passed the targeted build, standard-axiom guards and kernel replays. `reference_inverseMoment` and `shellChiSq_threshold` provide a finite inverse-moment route to the sharper comparison. The only cited premise here is the existing Petrov bound for `ScoreIntervals`.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 

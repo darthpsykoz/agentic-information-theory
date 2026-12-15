@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellSeries
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellMoments
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ScoreIntervals
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.InverseMoment
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.DensityContinuity
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.WeightShortfall
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellExpurgation
@@ -199,7 +203,12 @@ run_cmd do
       ``shellExpurgation_failure_le, ``shellExpurgation_survivors,
       ``weightShortfall_zeroVariance, ``weightShortfall,
       ``mul_log_continuity_bound, ``kl_l2_continuity,
-      ``kl_le_shellChiSq, ``shellChiSq_le_norm] do
+      ``kl_le_shellChiSq, ``shellChiSq_le_norm,
+      ``reference_inverseMoment, ``shellChiSq_threshold,
+      ``activeScore_cdf, ``activeScore_unitInterval, ``activeScore_unitInterval_of_half, ``activeScore_miss,
+      ``binaryShell_secondMoment, ``binaryShell_crossMoment,
+      ``binaryReference_secondMoment, ``binaryShell_l2_identity,
+      ``shellSeries_eq, ``shellInclusion_gap, ``shellSeries_le] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
