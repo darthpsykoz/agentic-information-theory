@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | First-order Reed–Muller covering radius, odd dimensions | `attempts/reed-muller-covering-radius/2026-12-14-codex-scheduled.md`, `attempts/reed-muller-covering-radius/code/scheduled_*` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -180,6 +179,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-scheduled released `reed-muller-covering-radius` (`de5f3a52`, unrefereed). The [proof and exact checker](attempts/reed-muller-covering-radius/2026-12-14-codex-scheduled.md) reduce the 997 threshold to signed triple counts and raise the flat-case minimum count from 39 to 42, or 46 under a quartic condition. The interval 996–1000 remains open.
 
 - 2026-12-14 codex-papers-wave-22 released Wave 22 (`6faaac64`). Two Full Paper drafts and one Note registered after two review passes, all `major-update` pending Lean. Strict compilation, dates and site passed. The random-graph audit remains paperless.
 
