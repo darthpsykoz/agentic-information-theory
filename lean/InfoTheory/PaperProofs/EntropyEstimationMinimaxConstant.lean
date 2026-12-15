@@ -23,7 +23,10 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRies
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PositiveSpectrum
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PoissonBias
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PoissonRisk
-import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.FixedSampleEntropy
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.FixedSampleMinimax
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PoissonClockTail
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 /-! Scalar and kernel estimates for the sharp entropy estimation constant. -/
 
@@ -1632,6 +1635,293 @@ theorem laguerreEntropyEstimator_fixed_size_risk_bound {J : Type*} (terms : Fins
   simp_rw [Finset.sum_sub_distrib, hy] at hpoisson
   exact hpoisson
 
+section FixedSizeAchievability
+
+open ProbabilityTheory Set
+
+/-- Finite minimax upper bound from the single deterministic Laguerre estimator. -/
+theorem entropyFixedSizeMinimaxRisk_laguerre_le {J : Type*} (terms : Finset J)
+    {S n : ℕ} {m : ℝ≥0} {q : ℝ} (b t : J → ℝ)
+    (hq0 : 0 < q) (hq1 : q < 1) (hS : Real.exp (1/q) ≤ (S : ℝ))
+    (hm0 : 0 < m) (hm : (m : ℝ) ≤ (S : ℝ)^2)
+    (hfreq : ∀ j ∈ terms, 0 ≤ t j ∧ t j ≤ q)
+    (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ)
+    (hg : ∀ u : ℝ≥0, g u = ∑ j ∈ terms, b j * besselKernel (t j) u) :
+    let L := Real.log (S : ℝ)
+    let M := (m : ℝ)*L
+    let C := 3 * (3168 + (1+∑ j ∈ terms, |b j|)^2 + (1+|entropyKernelConstant|)^2)
+    (M/(S : ℝ))^2 * entropyFixedSizeMinimaxRisk n S ≤
+    C * (L^2 * (S : ℝ)^(q-1) + (m : ℝ)*L^4/(S : ℝ)^2) +
+      (momentNorm (M/(S : ℝ)) (entropyTarget_c0-g) + (1/q-1))^2 +
+      (M/(S : ℝ))^2 * L^2 * (poissonMeasure m).real (Ioi n) := by
+  intro L M C
+  have hSr : 1 < (S : ℝ) := (Real.one_lt_exp_iff.mpr (one_div_pos.mpr hq0)).trans_le hS
+  have hS0 : 0 < S := by exact_mod_cast (zero_lt_one.trans hSr)
+  have hm0r : 0 < (m : ℝ) := hm0
+  have hM : 0 < (M/(S : ℝ))^2 :=
+    pow_pos (div_pos (mul_pos hm0r (Real.log_pos hSr)) (zero_lt_one.trans hSr)) _
+  let T (v : Fin S → ℕ) := ∑ i, laguerreEntropyEstimator terms L q entropyKernelConstant b t (v i)
+  rw [← le_div_iff₀' hM]
+  refine entropyFixedSizeMinimaxRisk_le_of_estimator hS0 (entropyPoissonFixedEstimator m T) fun P => ?_
+  rw [le_div_iff₀' hM]
+  exact laguerreEntropyEstimator_fixed_size_risk_bound terms b t hq0 hq1 hS hm0 hm P.val
+    P.property hfreq g hg
+
+/-- The undershot clock rate tends to the fixed sample size in relative terms. -/
+theorem entropyFixedSamplePoissonMean_div_tendsto {ι : Type*} {l : Filter ι}
+    (n : ι → ℕ) (hn : Tendsto n l atTop) :
+    Tendsto (fun i => (entropyFixedSamplePoissonMean (n i) : ℝ)/(n i : ℝ)) l (𝓝 1) := by
+  have hc : Tendsto (fun i => (n i : ℝ)) l atTop := tendsto_natCast_atTop_atTop.comp hn
+  have hd := (tendsto_rpow_neg_atTop (show 0 < (1/4 : ℝ) by norm_num)).comp hc
+  have h := tendsto_const_nhds (x := (1 : ℝ)) |>.sub hd
+  rw [sub_zero] at h
+  apply h.congr'
+  filter_upwards [hc.eventually_gt_atTop 0] with i hi
+  change 1 - (n i : ℝ)^(-(1/4 : ℝ)) =
+    (n i : ℝ)*(1 - (n i : ℝ)^(-(1/4 : ℝ)))/(n i : ℝ)
+  field_simp [hi.ne']
+
+private theorem entropyAchievability_frequency_tendsto {ι : Type*} {l : Filter ι}
+    (S : ι → ℕ) (hS : Tendsto S l atTop) {q : ℝ} (hq : q < 1) :
+    Tendsto (fun i => Real.log (S i)^2 * (S i : ℝ)^(q-1)) l (𝓝 0) := by
+  have hc : Tendsto (fun i => (S i : ℝ)) l atTop := tendsto_natCast_atTop_atTop.comp hS
+  have hl := Real.tendsto_log_atTop.comp hc
+  have h := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 2 (1-q) (sub_pos.mpr hq)).comp hl
+  apply h.congr'
+  filter_upwards [hc.eventually_gt_atTop 0] with i hi
+  change Real.log (S i)^ (2 : ℝ)*Real.exp (-(1-q)*Real.log (S i)) = _
+  rw [Real.rpow_two, Real.rpow_def_of_pos hi, show -(1-q) = q-1 by ring, mul_comm (q-1)]
+
+private theorem entropyAchievability_sampleSize_eventually_le {ι : Type*} {l : Filter ι}
+    (n S : ι → ℕ) (hS : Tendsto S l atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2) l (𝓝 0)) :
+    ∀ᶠ i in l, (n i : ℝ) ≤ (S i : ℝ)^2 := by
+  have hc : Tendsto (fun i => (S i : ℝ)) l atTop := tendsto_natCast_atTop_atTop.comp hS
+  filter_upwards [hc.eventually_gt_atTop 0,
+    (Real.tendsto_log_atTop.comp hc).eventually_ge_atTop 1,
+    hsmall.eventually (gt_mem_nhds (show (0 : ℝ) < 1 by norm_num))] with i his hil hsmall'
+  change (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2 < 1 at hsmall'
+  have h := (div_lt_iff₀ (sq_pos_of_pos his)).mp hsmall'
+  rw [one_mul] at h
+  have hw : 1 ≤ Real.log (S i)^4 := one_le_pow₀ hil
+  exact (le_mul_of_one_le_right (Nat.cast_nonneg _) hw).trans h.le
+
+/-- Any eventually attainable moment-norm error gives the stated asymptotic
+fixed-size upper bound. The finite risk is normalized by `n log(S) / S`. -/
+theorem entropyFixedSizeMinimaxRisk_eventually_le_laguerre {ι J : Type*} {l : Filter ι}
+    (n S : ι → ℕ) (hn : Tendsto n l atTop) (hS : Tendsto S l atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2) l (𝓝 0))
+    (terms : Finset J) (b t : J → ℝ) {q B ε : ℝ}
+    (hq0 : 0 < q) (hq1 : q < 1) (hB : 0 ≤ B) (hε : 0 < ε)
+    (hfreq : ∀ j ∈ terms, 0 ≤ t j ∧ t j ≤ q)
+    (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ)
+    (hg : ∀ u : ℝ≥0, g u = ∑ j ∈ terms, b j * besselKernel (t j) u)
+    (hbound : ∀ᶠ i in l, momentNorm
+      ((entropyFixedSamplePoissonMean (n i) : ℝ)*Real.log (S i)/(S i : ℝ))
+      (entropyTarget_c0-g) ≤ B) :
+    ∀ᶠ i in l, ((n i : ℝ)*Real.log (S i)/(S i : ℝ))^2 *
+      entropyFixedSizeMinimaxRisk (n i) (S i) ≤ (B + (1/q-1))^2 + ε := by
+  let C := 3 * (3168 + (1+∑ j ∈ terms, |b j|)^2 + (1+|entropyKernelConstant|)^2)
+  let f (i : ι) := (entropyFixedSamplePoissonMean (n i) : ℝ)/(n i : ℝ)
+  let F (i : ι) := (n i : ℝ)*Real.log (S i)/(S i : ℝ)
+  let V (i : ι) := C * (Real.log (S i)^2 * (S i : ℝ)^(q-1) + (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2)
+  let E (i : ι) := (F i)^2 * Real.log (S i)^2 *
+    (poissonMeasure (entropyFixedSamplePoissonMean (n i))).real (Ioi (n i))
+  let D := (B + (1/q-1))^2
+  have hv : Tendsto V l (𝓝 0) := by
+    simpa only [add_zero, mul_zero] using
+      ((entropyAchievability_frequency_tendsto S hS hq1).add hsmall).const_mul C
+  have he : Tendsto E l (𝓝 0) := entropyPoissonClock_normalized_overflow_tendsto n S hn hsmall
+  have hf : Tendsto f l (𝓝 1) := entropyFixedSamplePoissonMean_div_tendsto n hn
+  have hf2 : Tendsto (fun i => (f i)^2) l (𝓝 1) := by simpa using hf.pow 2
+  have htop := (hv.add (tendsto_const_nhds (x := D))).add he
+  rw [zero_add, add_zero] at htop
+  have hupp : Tendsto (fun i => (V i + D + E i)/(f i)^2) l (𝓝 D) := by
+    simpa only [div_one, Pi.div_def] using htop.div hf2 one_ne_zero
+  have hSr : Tendsto (fun i => (S i : ℝ)) l atTop := tendsto_natCast_atTop_atTop.comp hS
+  filter_upwards [hupp.eventually (gt_mem_nhds (show D < D+ε by linarith)),
+    hn.eventually_gt_atTop 1, hSr.eventually_ge_atTop (Real.exp (1/q)),
+    entropyAchievability_sampleSize_eventually_le n S hS hsmall, hbound] with i hu hin his hns hb
+  let m := entropyFixedSamplePoissonMean (n i)
+  let L := Real.log (S i : ℝ)
+  have hm0 : 0 < m := entropyFixedSamplePoissonMean_pos hin
+  have hmn : (m : ℝ) ≤ n i := entropyFixedSamplePoissonMean_le _
+  have hnr : 0 < (n i : ℝ) := by exact_mod_cast (zero_lt_one.trans hin)
+  have hf0 : 0 < f i := div_pos hm0 hnr
+  have hf1 : f i ≤ 1 := (div_le_one hnr).mpr hmn
+  have hscale : (m : ℝ)*L/(S i : ℝ) = f i * F i := by
+    unfold f F L m
+    field_simp [hnr.ne']
+  have hp : 0 ≤ (m : ℝ)*L/(S i : ℝ) := by
+    have hSi : 1 < (S i : ℝ) := (Real.one_lt_exp_iff.mpr (one_div_pos.mpr hq0)).trans_le his
+    exact div_nonneg (mul_nonneg m.coe_nonneg (Real.log_nonneg hSi.le)) (zero_lt_one.trans hSi).le
+  have hcut : 0 ≤ 1/q-1 := sub_nonneg.mpr ((le_div_iff₀ hq0).mpr (by linarith))
+  have hBias := pow_le_pow_left₀ (add_nonneg (momentNorm_nonneg hp _) hcut)
+    (add_le_add hb le_rfl) 2
+  have hVar : C * (L^2 * (S i : ℝ)^(q-1) + (m : ℝ)*L^4/(S i : ℝ)^2) ≤ V i := by
+    unfold V L
+    gcongr
+  have hTail : ((m : ℝ)*L/(S i : ℝ))^2 * L^2 * (poissonMeasure m).real (Ioi (n i)) ≤ E i := by
+    rw [hscale, mul_pow]
+    calc
+      _ = (f i)^2 * E i := by unfold E L m; ring
+      _ ≤ E i := mul_le_of_le_one_left (by unfold E; positivity) (pow_le_one₀ hf0.le hf1)
+  have hpoint := entropyFixedSizeMinimaxRisk_laguerre_le terms (n := n i) b t hq0 hq1 his hm0
+    (hmn.trans hns) hfreq g hg
+  have hbound' := hpoint.trans (add_le_add (add_le_add hVar hBias) hTail)
+  change (((m : ℝ)*L/(S i : ℝ))^2 * entropyFixedSizeMinimaxRisk (n i) (S i)) ≤
+    V i + D + E i at hbound'
+  rw [hscale, mul_pow, mul_assoc] at hbound'
+  change (V i + D + E i)/(f i)^2 < D+ε at hu
+  exact ((le_div_iff₀' (sq_pos_of_pos hf0)).mpr hbound').trans hu.le
+
+private theorem subunitBesselSpan_approximation_cutoff (g : subunitBesselSpan)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ (coeff : Set.Ioo (0 : ℝ) 1 →₀ ℝ) (q : ℝ),
+      0 < q ∧ q < 1 ∧ 1/q-1 ≤ δ ∧
+      (∀ j ∈ coeff.support, 0 ≤ (j : ℝ) ∧ (j : ℝ) ≤ q) ∧
+      ∀ u : ℝ≥0, g.val u = ∑ j ∈ coeff.support, coeff j * besselKernel (j : ℝ) u := by
+  classical
+  have h := g.property
+  unfold subunitBesselSpan at h
+  obtain ⟨coeff, hcoeff⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp h
+  let r : ℝ := (1+δ)⁻¹
+  let s : Finset ℝ := insert r (coeff.support.image Subtype.val)
+  have hrs : r ∈ s := Finset.mem_insert_self _ _
+  let q := s.sup' ⟨r,hrs⟩ id
+  have hr0 : 0 < r := inv_pos.mpr (by linarith)
+  have hr1 : r < 1 := inv_lt_one_of_one_lt₀ (by linarith)
+  have hrq : r ≤ q := Finset.le_sup' id hrs
+  refine ⟨coeff,q,hr0.trans_le hrq,?_,?_,?_,?_⟩
+  · apply (Finset.sup'_lt_iff (f := id) ⟨r,hrs⟩).2
+    intro j hj
+    rcases Finset.mem_insert.mp hj with rfl | hj
+    · exact hr1
+    · obtain ⟨t,_,rfl⟩ := Finset.mem_image.mp hj
+      exact t.property.2
+  · have h := one_div_le_one_div_of_le hr0 hrq
+    change 1/q ≤ 1/(1+δ)⁻¹ at h
+    rw [div_inv_eq_mul, one_mul] at h
+    linarith
+  · intro t ht
+    exact ⟨t.property.1.le, Finset.le_sup' id (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ ht))⟩
+  · intro u
+    rw [← hcoeff, Finsupp.sum_apply'' coeff _ u rfl (fun _ _ => rfl)] <;> rfl
+
+private theorem momentNorm_le_max_budget_ratio {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x)
+    (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ) :
+    momentNorm x g ≤ max 1 (x/a) * momentNorm a g := by
+  by_cases hxa : x ≤ a
+  · exact (momentNorm_mono hx hxa g).trans
+      (le_mul_of_one_le_left (momentNorm_nonneg ha.le g) (le_max_left ..))
+  · have hax : a ≤ x := le_of_not_ge hxa
+    have hx' : 0 < x := ha.trans_le hax
+    have hg := momentNorm_budget_scale ha hax g
+    have hi := div_pos hx' ha
+    have he : (x/a)*(a/x) = 1 := by field_simp [ha.ne', hx'.ne']
+    have h' := mul_le_mul_of_nonneg_left hg hi.le
+    rw [← mul_assoc, he, one_mul] at h'
+    exact h'.trans (mul_le_mul_of_nonneg_right (le_max_right ..) (momentNorm_nonneg ha.le g))
+
+private theorem entropyFixedSizeMinimaxRisk_eventually_le_approximation {ι : Type*} {l : Filter ι}
+    (n S : ι → ℕ) (hn : Tendsto n l atTop) (hS : Tendsto S l atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2) l (𝓝 0))
+    {A ε : ℝ} (hA : 0 ≤ A) (hε : 0 < ε)
+    (g : subunitBesselSpan) (hB : ∀ᶠ i in l, momentNorm
+      ((entropyFixedSamplePoissonMean (n i) : ℝ)*Real.log (S i)/(S i : ℝ))
+      (entropyTarget_c0-g.val) ≤ A+ε/2) :
+    ∀ᶠ i in l, (n i * Real.log (S i)/(S i : ℝ))^2 *
+      entropyFixedSizeMinimaxRisk (n i) (S i) ≤ (A+ε)^2 := by
+  obtain ⟨coeff,q,hq0,hq1,hcut,hfreq,hg⟩ := subunitBesselSpan_approximation_cutoff g
+    (show 0 < ε/4 by positivity)
+  have hB0 : 0 ≤ A+ε/2 := by positivity
+  have hdiff : 0 ≤ 1/q-1 := sub_nonneg.mpr ((le_div_iff₀ hq0).mpr (by linarith))
+  have h := entropyFixedSizeMinimaxRisk_eventually_le_laguerre n S hn hS hsmall
+    coeff.support coeff (fun j : Set.Ioo (0 : ℝ) 1 => (j : ℝ)) hq0 hq1 hB0
+    (show 0 < ε^2/4 by positivity) hfreq g.val hg hB
+  filter_upwards [h] with i hi
+  have hs := pow_le_pow_left₀ (add_nonneg hB0 hdiff) (add_le_add le_rfl hcut) 2
+  exact hi.trans (by nlinarith [mul_nonneg hA hε.le])
+
+/-- Upper half of the finite positive-budget limit in Theorem 1, in its
+    equivalent eventual upper-bound form for the normalized root risk. -/
+theorem entropyFixedSizeMinimaxRisk_finiteBudget_upper {ι : Type*} {l : Filter ι}
+    (n S : ι → ℕ) (hn : Tendsto n l atTop) (hS : Tendsto S l atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2) l (𝓝 0))
+    {a : ℝ} (ha : 0 < a)
+    (hbudget : Tendsto (fun i => (n i : ℝ)*Real.log (S i)/S i) l (𝓝 a))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ i in l, (n i : ℝ)*Real.log (S i)/(S i : ℝ) *
+      Real.sqrt (entropyFixedSizeMinimaxRisk (n i) (S i)) ≤ entropyApproximationConstant a + ε := by
+  let A := entropyApproximationConstant a
+  have hA : 0 ≤ A := entropyApproximationConstant_nonneg ha.le
+  have hlt : A < A+ε/4 := by linarith
+  obtain ⟨_,⟨g,rfl⟩,hg⟩ := exists_lt_of_csInf_lt
+    (s := range fun g : subunitBesselSpan => momentNorm a (entropyTarget_c0-g.val))
+    (range_nonempty _) hlt
+  let G := entropyTarget_c0-g.val
+  let M (i : ι) := (entropyFixedSamplePoissonMean (n i) : ℝ)*Real.log (S i)/(S i : ℝ)
+  have hm : Tendsto M l (𝓝 a) := by
+    have h := (entropyFixedSamplePoissonMean_div_tendsto n hn).mul hbudget
+    rw [one_mul] at h
+    apply h.congr'
+    filter_upwards [hn.eventually_gt_atTop 0] with i hi
+    have hn0 : (n i : ℝ) ≠ 0 := by exact_mod_cast hi.ne'
+    change ((entropyFixedSamplePoissonMean (n i) : ℝ)/(n i : ℝ)) *
+      ((n i : ℝ)*Real.log (S i)/(S i : ℝ)) = M i
+    unfold M
+    calc
+      _ = (((entropyFixedSamplePoissonMean (n i) : ℝ)/(n i : ℝ))*(n i : ℝ))*
+          Real.log (S i)/(S i : ℝ) := by ring
+      _ = _ := by rw [div_mul_cancel₀ _ hn0]
+  have hOne : Tendsto (fun i => M i/a) l (𝓝 1) := by simpa [ha.ne'] using hm.div_const a
+  have hprod := (tendsto_const_nhds (x := (1 : ℝ))).max hOne |>.mul_const (momentNorm a G)
+  rw [max_self, one_mul] at hprod
+  have hB : ∀ᶠ i in l, momentNorm (M i) G ≤ A+ε/2 := by
+    have hgap : momentNorm a G < A+ε/2 := by linarith
+    have hS' : Tendsto (fun i => (S i : ℝ)) l atTop := tendsto_natCast_atTop_atTop.comp hS
+    filter_upwards [hprod.eventually (gt_mem_nhds hgap), hS'.eventually_ge_atTop 1] with i hi hs
+    have hm0 : 0 ≤ M i := div_nonneg (mul_nonneg (NNReal.coe_nonneg _) (Real.log_nonneg hs))
+      (Nat.cast_nonneg _)
+    exact (momentNorm_le_max_budget_ratio ha hm0 G).trans hi.le
+  have he := entropyFixedSizeMinimaxRisk_eventually_le_approximation n S hn hS hsmall hA hε g hB
+  have hS' : Tendsto (fun i => (S i : ℝ)) l atTop := tendsto_natCast_atTop_atTop.comp hS
+  filter_upwards [he, hS'.eventually_ge_atTop 1] with i hi hs
+  have hS0 : 0 < S i := by exact_mod_cast (zero_lt_one.trans_le hs)
+  apply le_of_pow_le_pow_left₀ two_ne_zero (show 0 ≤ A+ε by positivity)
+  rw [mul_pow, Real.sq_sqrt (entropyFixedSizeMinimaxRisk_nonneg hS0)]
+  exact hi
+
+/-- Upper half of the infinite-budget limit in Theorem 1. The upper bound
+    uses only the uniform approximation and thus does not need a budget-limit premise. -/
+theorem entropyFixedSizeMinimaxRisk_infiniteBudget_upper {ι : Type*} {l : Filter ι}
+    (n S : ι → ℕ) (hn : Tendsto n l atTop) (hS : Tendsto S l atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2) l (𝓝 0))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ i in l, (n i : ℝ)*Real.log (S i)/(S i : ℝ) *
+      Real.sqrt (entropyFixedSizeMinimaxRisk (n i) (S i)) ≤ entropyUniformApproximationConstant + ε := by
+  let A := entropyUniformApproximationConstant
+  have hA : 0 ≤ A := le_csInf (range_nonempty _) (by rintro _ ⟨g,rfl⟩; exact norm_nonneg _)
+  have hlt : A < A+ε/2 := by linarith
+  obtain ⟨_,⟨g,rfl⟩,hg⟩ := exists_lt_of_csInf_lt
+    (s := range fun g : subunitBesselSpan => ‖(entropyTarget_c0-g.val).toBCF‖)
+    (range_nonempty _) hlt
+  let M (i : ι) := (entropyFixedSamplePoissonMean (n i) : ℝ)*Real.log (S i)/(S i : ℝ)
+  have hS' : Tendsto (fun i => (S i : ℝ)) l atTop := tendsto_natCast_atTop_atTop.comp hS
+  have hB : ∀ᶠ i in l, momentNorm (M i) (entropyTarget_c0-g.val) ≤ A+ε/2 := by
+    filter_upwards [hS'.eventually_ge_atTop 1] with i hs
+    have hm0 : 0 ≤ M i := div_nonneg (mul_nonneg (NNReal.coe_nonneg _) (Real.log_nonneg hs))
+      (Nat.cast_nonneg _)
+    exact (momentNorm_le_uniform hm0 _).trans hg.le
+  have h := entropyFixedSizeMinimaxRisk_eventually_le_approximation n S hn hS hsmall hA hε g hB
+  filter_upwards [h, hS'.eventually_ge_atTop 1] with i hi hs
+  have hS0 : 0 < S i := by exact_mod_cast (zero_lt_one.trans_le hs)
+  apply le_of_pow_le_pow_left₀ two_ne_zero (show 0 ≤ A+ε by positivity)
+  rw [mul_pow, Real.sq_sqrt (entropyFixedSizeMinimaxRisk_nonneg hS0)]
+  exact hi
+
+end FixedSizeAchievability
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
@@ -1682,7 +1972,14 @@ run_cmd do
       ``entropyPoissonClock_histogram_eq_product, ``entropyFiniteShannon_mem,
       ``entropyPoissonFixedEstimator_normalized_risk_le, ``laguerreEntropyEstimator_fixed_size_risk_bound,
       ``mixedPoissonMass_discrepancy_tail_log, ``mixedPoissonMass_negPrior_denominator,
-      ``mixedPoissonMass_chiSquare_asymptotic, ``entropyWitnessPriors_product_tv_tendsto] do
+      ``mixedPoissonMass_chiSquare_asymptotic, ``entropyWitnessPriors_product_tv_tendsto,
+      ``entropyFixedSizeMinimaxRisk_nonneg, ``entropyFixedSizeMinimaxRisk_le_log_sq,
+      ``entropyPoissonClock_chernoff, ``entropyPoissonClock_paper_tail,
+      ``entropyPoissonClock_normalized_overflow_tendsto,
+      ``entropyFixedSizeMinimaxRisk_laguerre_le,
+      ``entropyFixedSizeMinimaxRisk_eventually_le_laguerre,
+      ``entropyFixedSizeMinimaxRisk_finiteBudget_upper,
+      ``entropyFixedSizeMinimaxRisk_infiniteBudget_upper] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
