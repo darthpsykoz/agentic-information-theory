@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularVariableWeights
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerPhysicalInput
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DependentGaussianEntropy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularLayersComplete
@@ -536,7 +537,8 @@ run_cmd do
       ``layerNoiseExtraction_law, ``layerNoiseExtraction_block_law,
       ``dependentLayerPast_integrable_iff, ``triangular_layers_ajn,
       ``canonicalDensity_representation, ``canonical_dependent_layer_entropy_of_steps, ``canonical_gaussian_layer_entropy_of_steps,
-      ``layerPhysicalNoisyLaw_eq_smoothed, ``layerCleanCoordinates_sq_integrable] do
+      ``layerPhysicalNoisyLaw_eq_smoothed, ``layerCleanCoordinates_sq_integrable,
+      ``triangular_receiver_step_bounds, ``triangular_layers_variable_ajn] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
