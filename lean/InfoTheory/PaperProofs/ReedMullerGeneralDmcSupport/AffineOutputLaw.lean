@@ -100,6 +100,30 @@ private theorem jointAtom_translate {m r k : ℕ} (W : DMC Bool (Fin k)) (v : Po
   congr 1
   exact (coordinateTranslate v).prod_comp (fun x => W.trans (decide (a.1.val x = 1)) (a.2 x))
 
+/-- Simultaneous translation of the input word and all output coordinates. -/
+noncomputable def jointStateTranslate {m r k : ℕ} (v : Point m) : JointState m r k ≃ JointState m r k :=
+  (translateCodeword v).prodCongr (translateOutput v)
+
+@[simp]
+theorem jointStateTranslate_word_origin {m r k : ℕ} (v : Point m) (a : JointState m r k) :
+    (jointStateTranslate v a).1.val 0 = a.1.val v := by
+  change a.1.val (0+v) = a.1.val v
+  rw [zero_add]
+
+@[simp]
+theorem jointStateTranslate_output {m r k : ℕ} (v : Point m) (a : JointState m r k) :
+    (jointStateTranslate v a).2 = translateOutput v a.2 := rfl
+
+/-- Every observable has the same expectation under joint translation. -/
+theorem jointState_translate_expectation {m r k : ℕ} (W : DMC Bool (Fin k)) (v : Point m)
+    (f : JointState m r k → ℝ) :
+    (by classical exact ∑ a : JointState m r k, jointAtom W a * f a) =
+      (by classical exact ∑ a : JointState m r k, jointAtom W a * f (jointStateTranslate v a)) := by
+  classical
+  rw [← (jointStateTranslate v).sum_comp (fun a : JointState m r k => jointAtom W a * f a)]
+  exact sum_congr rfl fun a _ => by rw [show jointAtom W (jointStateTranslate v a) = jointAtom W a from
+    jointAtom_translate W v a]
+
 private noncomputable local instance rmAffineCodeFintype (m r : ℕ) :
     Fintype (reedMullerCode m r) := by classical infer_instance
 
@@ -132,7 +156,8 @@ theorem reedMullerOutputLaw_map_translate {m r k : ℕ} (W : DMC Bool (Fin k)) (
 
 run_cmd do
   for result in #[``reedMullerCode_comp_translate, ``reedMullerCode_comp_affine,
-      ``reedMullerOutputLaw_translate_pmf, ``reedMullerOutputLaw_map_translate] do
+      ``reedMullerOutputLaw_translate_pmf, ``reedMullerOutputLaw_map_translate,
+      ``jointStateTranslate_word_origin, ``jointStateTranslate_output, ``jointState_translate_expectation] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
