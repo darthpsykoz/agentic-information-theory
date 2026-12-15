@@ -11,6 +11,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.RegularityPotentials
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairExtraction
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairDirect
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairMarking
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SubintervalDeficit
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignatureCount
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignaturePigeonhole
@@ -417,6 +418,9 @@ run_cmd do
       ``pairPhaseExcess_window_identity, ``pairPhaseAveragedExcess,
       ``pairDirect_phase_bound, ``pairDirect_phase_product_bound, ``pairDirect_mean_of_phase_diff,
       ``pairDirect_mean, ``pairNormalizedExcess_eq_of_signature,
+      ``pairMarkWeight_nonneg, ``pairMarkWeight_sum_one, ``pairMarkWeight_expectation,
+      ``pairMarksMean_eq_sum_marks, ``pairMarksMean_width, ``pairMarksMean_excess,
+      ``pairMarksMean_piece_bounds,
       ``nestedResidual_counts, ``nestedTokenDemandCount, ``thresholdTokenDemandCount,
       ``nestedTokenDemandSandwich, ``thresholdTokenDemandSandwich,
       ``demandUnpairedAt_iff_label, ``mem_observedResidual_iff_label, ``removeCommonPrefix, ``slidingDeficit_eq_total, ``integerIntervalDeficitLipschitz,
