@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | No-feedback RLL capacity | `attempts/rll-constrained-noisy-capacity/2026-12-14-codex-scheduled.md`, supporting checker under `code/` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for reed-muller-general-dmc | `paper/reed-muller-general-dmc/REVIEW.md`, `lean/InfoTheory/PaperProofs/ReedMullerGeneralDmc*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-14 |
