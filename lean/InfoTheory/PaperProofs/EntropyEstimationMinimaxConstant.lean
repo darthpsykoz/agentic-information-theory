@@ -12,6 +12,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinW
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinUpperKernel
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinFejerWindow
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinEntropySeries
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinUpperBound
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentAffineMajorant
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDual
@@ -1258,6 +1259,31 @@ theorem entropyUniformApproximationConstant_cosine_gap_scaled
     exact witnessEntropyTarget_le_uniformApproximationConstant σ hnorm hgap
   rw [realCosineGapValues_sSup_scale hD hbdd, realCosineGapValues_one_eq_signed,
     ← entropyUniformApproximationConstant_eq_signed_sup]
+
+/-- The exact upper inequality of Theorem 2 for the actual entropy constant
+and degree-constrained polynomial approximation error. -/
+theorem entropyUniformApproximationConstant_le_bernstein {d : ℕ} (hd : 1 ≤ d) :
+    entropyUniformApproximationConstant ≤
+      ((d : ℝ)+1)^2*bernsteinBestPolynomialError d+1/(2*(d : ℝ)*((d : ℝ)+2)) := by
+  let D := ((d : ℝ)+1)/(d : ℝ)
+  have hd0 : 0 < (d : ℝ) := by exact_mod_cast (show 0 < d by omega)
+  have hD : 0 < D := by unfold D; positivity
+  have he : entropyUniformApproximationConstant/D^2 ≤
+      (d : ℝ)^2*bernsteinBestPolynomialError d + (d : ℝ)/(2*((d : ℝ)+1)^2*((d : ℝ)+2)) := by
+    rw [entropyUniformApproximationConstant_cosine_gap_scaled hD]
+    refine csSup_le (realCosineGapValues_nonempty D) ?_
+    rintro _ ⟨ν,_,hnorm,hgap,rfl⟩
+    refine bernsteinCosineTail_le ν hnorm hd ?_
+    intro s hs
+    exact hgap s (by simpa only [D, neg_div] using hs)
+  calc
+    _ ≤ D^2*((d : ℝ)^2*bernsteinBestPolynomialError d +
+        (d : ℝ)/(2*((d : ℝ)+1)^2*((d : ℝ)+2))) := by
+      rw [mul_comm (D^2)]
+      exact (div_le_iff₀ (sq_pos_of_pos hD)).1 he
+    _ = _ := by
+      dsimp only [D]
+      field_simp [hd0.ne', (show (d : ℝ)+1 ≠ 0 by positivity), (show (d : ℝ)+2 ≠ 0 by positivity)]
 
 /-- Actual unit-gap cosine objective values with the finite squared-radius moment budget. -/
 def realCosineGapBudgetValues (a : ℝ) : Set ℝ :=
@@ -2933,6 +2959,11 @@ run_cmd do
       ``entropyKernelConstant, ``entropyKernelIntegrand_integrable, ``bessel_entropy_kernel_identity,
       ``bessel_entropy_kernel_split, ``bernstein_hat_weight, ``bernstein_weight_tail,
       ``bernsteinCosineEntropy_expansion, ``bernsteinCosineEntropy_uniform_absolute,
+      ``bernsteinFejerWindow_cos_scaled, ``bernsteinFejer_window_moment,
+      ``bernsteinFejer_window_low_mode, ``bernsteinFejer_window_high_mode, ``bernsteinFejer_density_pairing,
+      ``bernsteinPolynomialError, ``bernsteinBestPolynomialError, ``bernstein_polynomial_window_zero,
+      ``bernsteinWeightedEntropy_abs_le_error, ``bernsteinWeightedEntropy_eq_tail,
+      ``bernsteinCosineTail_le, ``entropyUniformApproximationConstant_le_bernstein,
       ``bernsteinFejerWindow_eq, ``bernsteinFejerWindow_mem_Icc, ``bernsteinFejerWindow_cos_mul,
       ``bernsteinUpperDensity_dominates, ``bernsteinGridHat_gap_mass,
       ``bernsteinUpperDensity_gap_mass, ``bernsteinUpperDensity_excess,
