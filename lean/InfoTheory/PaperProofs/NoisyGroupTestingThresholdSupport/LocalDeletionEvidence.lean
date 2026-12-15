@@ -13,7 +13,8 @@ noncomputable def modifiedDecoderSuccess {n : ℕ} {Test : Type*} [Fintype Test]
     (D : Finset (Fin n) → (Finset (Fin n) × (Test → Bool)) → ℝ) : ℝ :=
   (∑ S ∈ supports k, ∑ o, modifiedObservationMass p H pool S o * D S o)/(n.choose k : ℝ)
 
-private theorem completionSample_integral {V : Type*} [Fintype V] [DecidableEq V]
+/-- Exact expectation of a statistic of the uniformly sampled subset. -/
+theorem completionSample_integral {V : Type*} [Fintype V] [DecidableEq V]
     [MeasurableSpace V] [MeasurableSingletonClass V] (U : Finset V) (k : ℕ) (f : Finset V → ℝ) :
     (∫ S, f S ∂completionSample U k) = (∑ S ∈ U.powersetCard k, f S)/(U.card.choose k : ℝ) := by
   unfold completionSample Measure.uniformOfFinset
@@ -226,7 +227,7 @@ theorem weakDeletion_error_vanishes {θ η : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1)
 
 open Lean in
 run_cmd do
-  for decl in #[``modifiedDecoderSuccess, ``modifiedDecoderSuccess_le_weak_add_strong,
+  for decl in #[``modifiedDecoderSuccess, ``completionSample_integral, ``modifiedDecoderSuccess_le_weak_add_strong,
       ``cavityCost_sum, ``cavityCost_select, ``weakDeletion_error_vanishes] do
     let axioms ← Lean.collectAxioms decl
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
