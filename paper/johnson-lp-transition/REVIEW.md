@@ -81,6 +81,10 @@ Reopened [Valiant, ZW 71/76](https://ir.cwi.nl/pub/6874/6874D.pdf), §§1–2 fo
 
 **Build** — Tectonic compiled the revised draft with no overfull boxes, undefined references or citations, or bookmark errors.
 
+### Exposition Polish (2026-12-15)
+
+Elevated the Abstract, Section I (Introduction), and the closing Discussion and Open Problems subsection of Section V (`\label{comp}`) to flagship *IEEE T-IT* exposition quality while leaving Sections II--IV, the comparison calculations in Section V, all theorem statements, constants, proofs, `references.bib`, and `labels.json` completely unchanged. Upgraded Table~\ref{tab} to a full-width quantitative prior-art positioning table, articulated the three technical barriers and three-stage conceptual proof roadmap (including why the factor $s(\xi)$ arises via distinct binding constraints on the two sides of $\lambda=1$), and expanded the closing section with four concrete open problems aligned with the exact boundary margins at $\lambda\uparrow 2$ and $\xi\uparrow 2$.
+
 ## Known Limitations
 
 No paired problem statement or backing formalization was located. The case where either limiting parameter reaches two is excluded. There is no explicit onset length, integrality claim or fixed-density rate improvement.

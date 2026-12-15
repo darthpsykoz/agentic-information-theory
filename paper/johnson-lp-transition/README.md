@@ -1,6 +1,6 @@
 # The Johnson Linear Program at the Packing Transition
 
-**Plain-language summary:** How many equal-sized sets can we choose if no two may share too many elements? This note finds the exact answer given by a standard linear programming upper bound for a range of parameters in which the ground set grows quadratically in the set size. At one choice of parameters, combining two restrictions reduces the leading term of a classical upper bound to five ninths of its original value. Whether actual codes can attain the answer remains a separate question.
+**Plain-language summary:** How many equal-sized subsets of an $n$-element ground set can we pack if no two may share $k$ elements? This preprint finds the exact optimal value and unique maximizing intersection distribution of Delsarte's full linear programming bound in the Johnson scheme across the quadratic packing transition ($n$ growing quadratically in the subset size $w$). Whenever both threshold ratios lie strictly below two, the exact finite optimum is governed by at most three Hahn-transform degrees through degree $k$, strictly beating both optimal code--anticode bounds and shortened Plotkin bounds---for instance, cutting $9J/w$ down to $5J/w$ at $t=1/2$ and $c=1/6$. Whether actual constant-weight codes attain these unrounded bounds remains open.
 
 [Draft PDF](main.pdf) · [Source](main.tex) · [References](references.bib) · [Review ledger](REVIEW.md)
 

@@ -5,142 +5,240 @@
 \usepackage{mathtools}
 \usepackage{bm}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{cite}
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
-\hypersetup{pdftitle={The Johnson Linear Program at the Packing Transition},
- pdfauthor={G\"okhan Mergen},pdfsubject={Information Theory Preprint},
- pdfkeywords={Constant-weight codes, Johnson scheme, linear programming, Hahn polynomials}}
+\hypersetup{
+  pdftitle={The Johnson Linear Program at the Packing Transition},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Anticode bounds, constant-weight codes, Delsarte linear programming, Hahn polynomials, Johnson association scheme, packing transition}
+}
 \newtheorem{theorem}{Theorem}
 \newcommand{\LP}{M_{\rm LP}}
 \newcommand{\fall}[2]{(#1)_{\underline{#2}}}
 \title{The Johnson Linear Program at the Packing Transition}
 \author{G\"okhan Mergen%
 \thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
-AI research agents assisted in preparing this draft. An independent AI referee checked the arguments. Lean~4 verification is pending.
-Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/johnson-lp-transition.html}.
-Source archive: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~15, 2026} % PAPER-DATE
+Prepared with the assistance of AI research agents and cross-checked by an independent referee agent;
+machine-checked Lean~4 formalization is currently pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/johnson-lp-transition.html};
+public archive: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~15, 2026} % PAPER-DATE
 }
 \markboth{The Johnson Linear Program at the Packing Transition}{The Johnson Linear Program at the Packing Transition}
 \begin{document}
 \maketitle
 \thispagestyle{plain}
 \begin{abstract}
-A binary constant-weight code whose distinct supports share fewer than $k$ points uses each $k$-subset at most once. We determine how much the full Delsarte linear program in the Johnson scheme improves on this counting bound when the block length $n$ grows quadratically in the weight. Let the weight $w$ tend to infinity with $k/w\to t\in(0,1)$ and $n/w^2\to c>0$. If both $(1-t)^2/c$ and $t(1-t)/c$ are strictly below two, we give the exact unrounded optimum and the unique maximizing intersection distribution for all sufficiently large terms of the sequence. The formula uses the finite parameters and covers either ratio passing through one, where lower-order terms can decide which constraints bind. At $t=1/2$ and $c=1/6$, the optimum is asymptotic to $5J/w$ for the subset packing bound $J$, compared with $9J/w$ from shortening and the Plotkin bound. The proof converts the Hahn transforms through degree $k$ into a probability vector whose degree-zero mass equals the objective divided by $J$. Three further inequalities determine the candidate. When degrees zero and $k$ alone are infeasible, strict concavity selects degree $k-1$ as the unique additional degree needed at optimality. Two alternating sums certify all remaining signs. Whether codes can attain these bounds remains open in general.
+A binary constant-weight code of length $n$, weight $w$, and minimum Hamming distance $2D$ corresponds to a family of $w$-subsets of $[n]$ sharing no $k$-subset, where $k=w-D+1$. Counting $k$-subsets gives the packing bound $J=\binom{n}{k}/\binom{w}{k}$, whereas determining how much survives under Delsarte's full linear program (LP) in the Johnson scheme requires matching primal and dual certificates across all $O(w)$ intersection and spectral inequalities. We solve the unrounded Johnson LP in the quadratic packing regime $w\to\infty$, $k/w\to t\in(0,1)$, and $n/w^2\to c\in(0,\infty)$ whenever both $\lambda=(1-t)^2/c$ and $\xi=t(1-t)/c$ lie strictly below two. For all sufficiently large terms, we give an exact finite formula for the LP optimum and prove that the maximizing inner distribution is unique, with its Hahn transforms through degree $k$ vanishing outside degrees $0$, $k-1$, and $k$. With $s(u)=1-2(u-1)_+/u^2$, the optimum is asymptotic to $s(\xi)J$ for $\lambda<1$ and to $\lambda^2 s(\xi)J/((1-t)(\lambda-1)w)$ for $\lambda>1$; the finite formula also governs both transitions $\lambda=1$ and $\xi=1$ with arbitrary lower-order offsets. For $1<\xi<2$, the LP strictly beats the optimal Ahlswede--Khachatrian code--anticode bound $J/\xi$ when $\lambda<1$ and improves on the shortened Plotkin bound by $s(\xi)$ when $\lambda>1$, reducing $9J/w$ to $5J/w$ at $t=1/2$ and $c=1/6$. Converting the transforms through degree $k$ into a probability simplex with degree-zero mass equal to the normalized objective, strict concavity selects degree $k-1$ when an extra degree is needed, and two alternating series certify all omitted signs. Whether actual codes attain these bounds remains open.
 \end{abstract}
 \begin{IEEEkeywords}
-Constant-weight codes, Delsarte linear programming, Hahn polynomials, Johnson scheme.
+Anticode bounds, constant-weight codes, Delsarte linear programming, Hahn polynomials, Johnson association scheme, packing transition.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{E}{ach} binary word with exactly $w$ ones specifies a subset of $w$ positions in
-$[n]=\{1,\ldots,n\}$. A receiver who learns only $k$ of those positions can identify the word
-whenever no two supports share a $k$-set. This is precisely the requirement of minimum Hamming
-distance at least $2D$ with $k=w-D+1$. Each word accounts for $\binom wk$ possible observations,
-so the number of words is at most
+\IEEEPARstart{E}{ach} binary codeword of block length $n$ and Hamming weight $w$ specifies a
+$w$-element support in $[n]=\{1,\ldots,n\}$. Requiring minimum Hamming distance at least $2D$
+is equivalent to forbidding any two distinct supports from sharing a $k$-subset, where
+$k=w-D+1$. Equivalently, a receiver who observes any $k$ coordinates of a transmitted support
+identifies the codeword uniquely. Because each codeword covers $\binom{w}{k}$ distinct
+$k$-subsets of $[n]$, elementary subset packing bounds the code size from above by
 \[
- J=\binom nk\bigg/\binom wk .
+ J=\binom{n}{k}\bigg/\binom{w}{k}.
 \]
-Equality would require every possible observation to occur exactly once. How much of this
-packing bound survives when one also imposes the constraints on pairwise intersections
-from the Johnson association scheme?
+Equality holds precisely for a Steiner system $S(k,w,n)$, in which every $k$-subset appears in
+exactly one codeword. Whenever no Steiner-like packing can exist---or even before integrality
+is invoked---a central question in algebraic coding theory is how much of the counting bound $J$
+survives under the full pairwise-intersection constraints of the Johnson association scheme.
 
-Delsarte's linear program (LP) describes a code by its \emph{inner distribution},
-the average number of neighbors of a word at each intersection size, counting the word
-itself. Its entries sum to the code size. Delsarte~\cite[Sec.~3, Thm.~2]{Delsarte}
-proved that multiplication by the second eigenmatrix of the scheme gives a
-nonnegative vector. In the Johnson scheme this is the Hahn transform, up to positive
-normalizing factors.
-The relaxation can give a precise target even when no code has the required structure.
-For $(n,2D,w)=(14,6,7)$, Valiant~\cite[Secs.~1--3]{V} reported a unique optimal intersection distribution with objective $52$,
-also obtained as an upper bound by shortening to length $12$, and proved that no such
-code of size $52$ exists. Two questions thus arise even before one asks for a construction.
-Which inequalities set the best upper bound available from the LP, and can one exhibit
-an intersection distribution attaining that value within the relaxation?
+Delsarte's linear program (LP)~\cite[Sec.~3, Thm.~2]{Delsarte} relaxes a constant-weight code
+to its \emph{inner distribution} $(a_0,\ldots,a_w)$, where $a_s$ is the average number of
+codewords intersecting a given codeword in $s$ coordinates (with $a_w=1$ and
+$a_k=\cdots=a_{w-1}=0$). The total mass $\sum_s a_s$ equals the code size, and positive
+semidefiniteness of the eigenspace projections in the Johnson scheme forces multiplication by
+the second eigenmatrix---equivalently, the discrete Hahn transform---to produce a nonnegative
+vector $(B_0,\ldots,B_w)$. Resolving this relaxation entails two logically separate problems
+that already differ sharply in finite instances: identifying which dual inequalities yield the
+tightest upper bound, and exhibiting a primal inner distribution that satisfies every omitted
+intersection and transform constraint at that exact value. Even when the LP is solved
+completely, attainability within the relaxation does not guarantee code existence: for
+$(n,2D,w)=(14,6,7)$, Valiant~\cite[Secs.~1--3]{V} found a unique optimal intersection
+distribution of objective value $52$ (matching shortening to length $12$) and proved that no
+code of size $52$ exists.
 
-These questions are distinct even in asymptotic analyses. For example, Chailloux and
-Debris-Alazard~\cite[author version, Thm.~7]{CD} use the first zeros of Hahn polynomials to construct a dual
-bound for the Johnson LP and recover a rate bound at fixed relative weight and distance.
-Such a dual certificate bounds the objective from above. Equality requires a feasible
-distribution on the other side of the program. Schmidt and Wei{\ss}~\cite{SW} determine
-the LP optimum in many classical association schemes, including cases of subspace
-packing in the $q$-Johnson scheme. Their general solution explicitly excludes the ordinary
-Johnson scheme.
-
-\subsection{Two scales for the packing bound}
-We study integer sequences with
+\subsection{Prior Art, Quadratic Scaling, and Technical Barriers}
+We study integer parameter sequences $(n,w,k)$ in the quadratic packing scale
 \begin{equation}\label{sc}
- w\to\infty,\quad k/w\to t\in(0,1),\quad n/w^2\to c\in(0,\infty).
+ w\to\infty,\qquad k/w\to t\in(0,1),\qquad n/w^2\to c\in(0,\infty).
 \end{equation}
-Here even $\log J=O(w\log w)=o(n)$. A rate per coordinate cannot distinguish $J$ from
-$J/w$, yet these differ by an unbounded factor in the number of messages. Two elementary
-comparisons explain the choice of scale. Their thresholds depend on
+On this scale $\log J = O(w\log w)=o(n)$, so the asymptotic rate per coordinate vanishes;
+rate-level analyses cannot distinguish $J$ from $J/w$, even though they differ by an
+unbounded factor $\Theta(w)$ in the number of codewords. Existing LP methods in the Johnson
+scheme leave this sharp cardinality regime unresolved:
+\begin{itemize}
+\item \emph{Dual-polynomial rate bounds:} Chailloux and Debris-Alazard~\cite[author version,
+Thm.~7]{CD} construct dual solutions to the Johnson LP from the first zeros of Hahn
+polynomials to recover an asymptotic MRRW-type rate bound at fixed relative weight and
+distance ($w,D=\Theta(n)$). Such constructions supply dual upper bounds on exponential rates
+in the linear-weight regime rather than exact primal-dual optima on the sub-exponential scale
+$n=\Theta(w^2)$.
+\item \emph{Exact LP optima in classical association schemes:} Schmidt and Wei{\ss}~\cite{SW}
+determine the exact Delsarte LP optimum across a broad family of classical association
+schemes, including subspace packings in the $q$-Johnson scheme, but their general solution
+explicitly excludes the ordinary Johnson scheme.
+\item \emph{Combinatorial bounds at the packing transition:} On the scale~\eqref{sc}, two
+classical combinatorial obstructions cross unity simultaneously, governed by the dimensionless
+ratios
 \[
- \lambda=(1-t)^2/c,\qquad \xi=t(1-t)/c.
+ \lambda=\frac{(1-t)^2}{c},\qquad \xi=\frac{t(1-t)}{c}.
 \]
-First fix $k-2$ known positions. After deleting them, two remaining supports can meet
-in at most one point. Two independently chosen uniform $(D+1)$-sets on the remaining
-$n-k+2$ positions have expected intersection $(D+1)^2/(n-k+2)\to\lambda$.
-When $\lambda>1$, the discrepancy with the allowed overlap gives a Plotkin bound by
-counting incidences. Averaging over the known positions reduces the bound on the
-original code to order $J/w$.
+First, fixing and deleting $k-2$ coordinates leaves supports of size $a=D+1$ on $N=n-k+2$
+positions meeting pairwise in at most one point; the expected overlap of two random
+$(D+1)$-sets is $a^2/N\to\lambda$. For $\lambda>1$, Cauchy--Schwarz on coordinate incidences
+yields a shortened Plotkin bound of order $KJ/w$ with $K=\lambda^2/((1-t)(\lambda-1))$,
+whereas for $\lambda<1$ the Plotkin condition $a^2>N$ eventually fails. Second, any
+\emph{anticode}---a family of $w$-subsets meeting pairwise in at least $k$ points---intersects
+every permuted copy of a code in at most one word, so averaging gives the bound
+$\binom{n}{w}/|\mathcal F|$. For $1<\xi<2$, the complete intersection theorem of Ahlswede and
+Khachatrian~\cite{AK} identifies the unique optimal anticode for all sufficiently large terms:
+all $w$-subsets containing at least $k+1$ of $k+2$ fixed points. This family is asymptotically
+$\xi$ times larger than a single $k$-star, reducing the packing bound to $J/\xi$. Both
+comparisons are derived explicitly in Section~\ref{comp} and contrasted quantitatively with
+the full LP in Table~\ref{tab}.
+\end{itemize}
 
-A second comparison replaces the family of supports containing a fixed $k$-set by a
-potentially larger anticode, a family in which any two supports meet in at least $k$
-points. Every permuted copy contains at most one codeword. For $1<\xi<2$, the complete
-intersection theorem of Ahlswede and Khachatrian~\cite{AK} gives an optimal choice for
-all sufficiently large terms. Take all supports containing at least $k+1$ of $k+2$ fixed
-points. This family is asymptotically $\xi$ times as large as the family through a
-fixed $k$-set, giving a bound asymptotic to $J/\xi$. Section~\ref{comp} derives both
-comparisons.
-
-\subsection{The optimum and the role of the extra degree}
-Theorem~\ref{th} gives the exact unrounded LP optimum $\LP$ and its unique maximizing
-distribution eventually whenever $\max(\lambda,\xi)<2$. Write
-\[
- s(u)=1-2(u-1)_+/u^2,\qquad
- K=\frac{\lambda^2}{(1-t)(\lambda-1)}\quad(\lambda>1),
-\]
-where $v_+=\max(v,0)$. Then $\LP/J\sim s(\xi)$ for $\lambda<1$ and
-$\LP/J\sim Ks(\xi)/w$ for $\lambda>1$. The finite formula also covers $\lambda=1$ or
-$\xi=1$ with arbitrary lower-order offsets. Table~\ref{tab} highlights the range where
-the anticode changes. At $t=1/2$ and $c=1/6$ the two parameters both equal $3/2$.
-Taking the better of the two comparison bounds gives $9J/w$ to leading order.
-The full LP gives $5J/w$.
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{Leading equivalents divided by $J$ for $1<\xi<2$.}\label{tab}
-\begin{tabular}{lcc}
+\caption{Quantitative Positioning of Upper Bounds and Exact LP Results in the Johnson Scheme (Leading Equivalents Divided by $J$ on Scale~\eqref{sc})}
+\label{tab}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.9cm}>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{5.1cm}@{}}
 \toprule
-Upper bound & $0<\lambda<1$ & $1<\lambda<2$\\
+Method / Reference & Regime & $0<\lambda<1$ ($1<\xi<2$) & $1<\lambda<2$ ($1<\xi<2$) & Structural Scope \& Tightness \\
 \midrule
-Subset packing & $1$ & $1$\\
-Best code--anticode~\cite{AK} & $1/\xi$ & $1/\xi$\\
-Shortened Plotkin & inapplicable & $K/w$\\
-Full LP (this work) & $s(\xi)$ & $Ks(\xi)/w$\\
+Subset packing (counting) & All $n,w,k$ & $1$ & $1$ & Ignores pairwise intersection and spectral constraints \\
+\addlinespace[3pt]
+Best code--anticode~\cite{AK} & $1<\xi<2$ on~\eqref{sc} & $1/\xi$ & $1/\xi$ & Optimal index-$1$ anticode; misses $O(1/w)$ shortening and $B_{k+2}$ slack \\
+\addlinespace[3pt]
+Shortened Plotkin (Sec.~\ref{comp}) & $1<\lambda<2$ on~\eqref{sc} & inapplicable & $K/w$ & Shortening by $k-2$ plus Cauchy--Schwarz; misses factor $s(\xi)$ ($9/w$ vs.\ $5/w$ at $t=\tfrac12,c=\tfrac16$) \\
+\addlinespace[3pt]
+Hahn-zero dual LP~\cite{CD} & Linear $w,D=\Theta(n)$ & \multicolumn{2}{c}{Positive-rate upper bound only} & Dual polynomial certificate; no primal optimum on scale~\eqref{sc} \\
+\addlinespace[3pt]
+Classical-scheme LP~\cite{SW} & $q$-Johnson \& other schemes & \multicolumn{2}{c}{Ordinary Johnson excluded} & Exact primal-dual optimum in non-ordinary classical schemes \\
+\midrule
+\textbf{Full Johnson LP (Theorem~\ref{th}, this paper)} & All $\max(\lambda,\xi)<2$ on~\eqref{sc} (incl.\ $\lambda=1,\xi=1$) & $s(\xi)$ & $Ks(\xi)/w$ & Exact finite $\LP=Jx$ and unique optimizer; transforms through degree $k$ supported on $\{0,k-1,k\}$; beats~\cite{AK} by $(\xi-1)(2-\xi)/\xi^2$ and Plotkin by factor $s(\xi)$ \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-To see why both parameters enter the answer, consider an ordered pair of words.
-Only a pair on the diagonal can have a common $k$-set. Expanding this count in Hahn
-polynomials turns the transforms through degree $k$ into a probability vector
-(Section~\ref{pre}). The degree-zero mass is the normalized objective. If one puts
-all remaining mass at degree $k$, nonnegativity of the transform at degree $k+1$
-requires a normalized objective of at least $1-1/\xi+o(1)$. When $\lambda,\xi>1$,
-this positive lower bound conflicts with the order $1/w$ upper bound from the
-intersection entry at $k-2$. In the example above the degree-zero mass would have
-to be at least $1/3+o(1)$ and at most $(9+o(1))/w$.
+Solving the full Johnson LP across the region $\max(\lambda,\xi)<2$ encounters three specific
+technical barriers:
+\begin{enumerate}
+\item \emph{Conflict between primal intersection and spectral constraints:} When both
+$\lambda>1$ and $\xi>1$, neither the code--anticode bound ($O(J)$) nor the shortened Plotkin
+bound ($O(J/w)$) captures the full LP. Within the probability-simplex formulation of
+Section~\ref{pre}, placing all Hahn mass through degree $k$ onto degrees $0$ and $k$ becomes
+infeasible: nonnegativity of $B_{k+1}$ forces the normalized objective $B_0/J$ to be at least
+$1-1/\xi+o(1)>0$, whereas nonnegativity of $a_{k-2}$ caps it at $O(1/w)$. At $t=1/2$ and
+$c=1/6$ ($\lambda=\xi=3/2$), the degree-zero mass would simultaneously have to be at least
+$1/3+o(1)$ and at most $(9+o(1))/w$.
+\item \emph{Auxiliary-degree selection and critical transition windows:} Reconciling these
+incompatible rows requires placing positive mass on at least one intermediate Hahn degree
+$1\le j\le k-1$, creating a $(k-1)$-way competition among intermediate degrees. Moreover,
+right along the critical boundaries $\lambda=1$ and $\xi=1$, arbitrary lower-order offsets in
+$(n,w,k)$ can switch which constraints are active, so a purely asymptotic ansatz cannot
+determine the exact optimum across the transition windows.
+\item \emph{Uniform certification of $\Theta(w)$ omitted inequalities:} Even after a candidate
+distribution is pinned down by a small active set, proving that it solves the full LP requires
+certifying nonnegativity of all remaining $k-2$ intersection entries $a_s$ ($0\le s<k$) and
+all $w-k$ high-degree Hahn transforms $B_j$ ($k<j\le w$) simultaneously. Because the number of
+unchecked signs grows linearly with $w$, both fixed offsets near $k$ (governed by delicate
+truncations of alternating series) and diverging offsets far from $k$ (extending up to
+$j/w\to 1$) must be controlled uniformly---even along sequences that switch active branches.
+\end{enumerate}
 
-Section~\ref{opt} compares the cost of satisfying the degree-$(k+1)$ inequality in
-terms of the slack it consumes at intersection $k-2$. Strict concavity of the ratio
-of coefficients singles out degree $k-1$ when an extra degree is necessary. Together
-with the degree-$(k+2)$ constraint these rows determine a unique candidate. The
-remaining issue is that the number of unchecked signs grows with $w$.
-Section~\ref{feas} treats intersections below $k$ and transforms above $k$ separately.
-In both directions the alternating sums approach positive exponentials far from $k$,
-while near $k$ the signs depend on individual truncations.
+\subsection{Main Results and Proof Architecture}
+Theorem~\ref{th} completely resolves the unrounded Johnson LP~\eqref{lp} on the quadratic
+scale~\eqref{sc} throughout the open square $\max(\lambda,\xi)<2$. Define
+\[
+ s(u)=1-\frac{2(u-1)_+}{u^2},\qquad
+ K=\frac{\lambda^2}{(1-t)(\lambda-1)}\quad(\lambda>1),
+\]
+where $v_+=\max(v,0)$. For every sequence satisfying~\eqref{sc} with $\max(\lambda,\xi)<2$,
+Theorem~\ref{th} proves that for all sufficiently large terms:
+\begin{itemize}
+\item \emph{Exact finite optimum and unique sparse optimizer:} $\LP=Jx$ is given in closed
+form by~\eqref{xy} directly in terms of the finite parameters $(n,w,k)$, and the maximizing
+inner distribution is unique, with its Hahn transforms $B_0,\ldots,B_k$ vanishing identically
+for every degree $1\le j\le k-2$ (at most degrees $0$, $k-1$, and $k$ carry positive mass).
+\item \emph{Two-regime asymptotics and critical windows:} The normalized optimum satisfies
+$\LP/J\to s(\xi)$ whenever $\lambda<1$ and $w\,\LP/J\to Ks(\xi)$ whenever $\lambda>1$.
+Crucially, the same finite formula~\eqref{xy} also holds verbatim along the critical
+boundaries $\lambda=1$ and $\xi=1$ with no restriction on lower-order offsets.
+\item \emph{Strict improvements over classical bounds:} Throughout $1<\xi<2$, the full LP
+strictly improves on both combinatorial benchmarks: for $\lambda<1$ it beats the optimal
+Ahlswede--Khachatrian anticode bound $1/\xi$ by $(\xi-1)(2-\xi)/\xi^2>0$, while for
+$1<\lambda<2$ it multiplies the shortened Plotkin bound $KJ/w$ by $s(\xi)<1$. At the symmetric
+benchmark $t=1/2$, $c=1/6$ ($\lambda=\xi=3/2$), the anticode bound gives $(2/3)J$ and
+shortened Plotkin gives $9J/w$, whereas the full LP drops to $5J/w$---retaining exactly $5/9$ of
+the shortened bound.
+\end{itemize}
+
+The proof decouples exact primal-dual optimization from uniform sign certification in three
+conceptual steps:
+\begin{enumerate}
+\item \emph{Simplex reformulation via $k$-subset moments (Section~\ref{pre}):} Because every
+feasible inner distribution satisfies $m_k=\sum_s a_s\binom{s}{k}=\binom{w}{k}$ (only the
+diagonal $s=w$ contributes common $k$-subsets), expanding $\binom{s}{k}$ in the Hahn basis
+converts the scaled transforms $p_h=e_{k,k-h}B_{k-h}/\binom{w}{k}$ ($0\le h\le k$) into a
+probability vector~\eqref{prob} whose $h=k$ coordinate (degree $0$) equals $B_0/J$. Explicit
+two-term basis recurrences~\eqref{rec}, derived from the self-adjoint difference operator of
+the Johnson scheme, invert the moments triangularly from degree $w$ down, expressing every
+entry $a_s$ ($s<k$) and transform $B_j$ ($j>k$) as a linear functional of $(p_0,\ldots,p_k)$.
+\item \emph{Three-row reduction and strict-concavity degree selection (Section~\ref{opt}):}
+Retaining only the three inequalities $a_{k-2}\ge 0$, $B_{k+1}\ge 0$, and $B_{k+2}\ge 0$
+produces the linear system~\eqref{rows} with coefficients $A_h,G_h,V_h$. When degrees $0$ and
+$k$ alone are feasible ($b\ge z$), monotonicity of $A_h$ and $V_h$ immediately yields the
+unique two-degree optimizer ($y=0$); in particular, for $\lambda<1$ and $1<\xi<2$, tightness
+of $B_{k+2}\ge 0$ yields $x\to s(\xi)$ directly. When the two-degree ansatz is infeasible
+($b<z$), satisfying $B_{k+1}\ge 0$ with minimal expenditure of the $a_{k-2}$-budget is
+governed by the cost-to-benefit ratio $A_h/G_h$ ($1\le h\le k$). This ratio is a \emph{strictly
+concave} quadratic in $X_h=h(n-2k+h+1)$. Because its right endpoint $A_k/G_k$ strictly exceeds
+$m=A_1/G_1$ on this branch, every interior index $2\le h\le k-1$ is strictly more expensive
+than $h=1$ (degree $k-1$). Eliminating $p_1$ via $A_h-mG_h$ yields a sharp dual upper bound
+forcing unique support in $\{0,1,k\}$ and tightness of both $a_{k-2}=0$ and $B_{k+1}=0$.
+Remarkably, on this mixed branch the auxiliary degree-$(k-1)$ mass $y\to 2(1-1/\xi)_+$
+absorbs a fraction $A_1 y\to 2(\xi-1)_+/\xi^2=1-s(\xi)$ of the unit $a_{k-2}$-budget, so the
+exact same factor $s(\xi)$ reappears on top of $K/w$ through a completely different pair of
+binding constraints.
+\item \emph{Uniform sign certification via alternating series (Section~\ref{feas}):} To show
+that the unique three-row candidate satisfies all remaining $a_s\ge 0$ ($s<k$) and
+$B_j\ge 0$ ($j>k$) eventually, we pass to a hypothetical violating subsequence with fixed
+branch, limiting $(x_0,y_0)$, and either fixed or diverging offset from $k$. For diverging
+offsets, a common summable factorial majorant drives both alternating expansions---obtained by
+binomial inversion on the intersection side~\eqref{entry} and by subtracting $xJ$ times the
+uniform moments on the transform side---to strictly positive exponentials ($e^{-v^2/c}$ and
+$e^{-v(1-v)/c}$). For fixed offsets, both limits reduce to perturbations of the truncated
+exponential series $E_p(-\lambda)$ and $E_{l-1}(-\xi)$: offsets $\ge 5$ sit inside convex
+combinations or brackets of strictly positive truncations on $(0,2)$, while offsets
+$p\in\{0,2,3,4\}$ and $l\in\{2,3,4\}$ are certified by explicit positive polynomials whose
+margins stay strictly positive throughout $\max(\lambda,\xi)<2$ and vanish precisely at the
+boundary $\lambda=2$ or $\xi=2$.
+\end{enumerate}
+
+\subsection{Organization}
+Section~\ref{pre} establishes the Hahn-polynomial normalization, the self-adjoint difference
+recurrences, and the simplex reformulation of the Johnson LP. Section~\ref{opt} derives the
+three active inequalities, states Theorem~\ref{th}, proves the exact dual upper bound and
+uniqueness via strict concavity of $A_h/G_h$, and extracts the candidate's asymptotic scale
+across all regimes and transition windows. Section~\ref{feas} certifies eventual nonnegativity
+of all omitted intersection entries and Hahn transforms to complete the proof of
+Theorem~\ref{th}. Finally, Section~\ref{comp} derives the shortened Plotkin and
+Ahlswede--Khachatrian comparisons underlying Table~\ref{tab}, synthesizes the structural
+transition picture, and highlights four concrete open problems.
 
 \section{Preliminaries and Notation}\label{pre}
 Take $n\ge2w$ and $2\le k\le w-2$, as eventually holds. For $0\le j\le w$, let $q_j$ be the degree-$j$ polynomial orthogonal to lower degrees under
@@ -319,7 +417,8 @@ Indeed on the first branch $y_0=0$ and $z_0\le x_0\le S_0$, while on the second 
 \]
 This excludes every violating subsequence and completes the proof of Theorem~\ref{th}.\hfill$\square$
 
-\section{Comparison and conclusion}\label{comp}
+\section{Comparison With Classical Bounds and Conclusion}\label{comp}
+\subsection{Shortened Plotkin and Anticode Comparisons}
 Fix a common $(k-2)$-subset and delete it. The remaining $M$ sets of size $a=D+1$ on $N=n-k+2$ points meet pairwise in at most one point. Cauchy--Schwarz on coordinate counts gives $(Ma)^2/N\le Ma+M(M-1)$. If $a^2>N$, then $M\le DN/(a^2-N)$. Averaging over the fixed subset multiplies this by $\binom n{k-2}/\binom w{k-2}$. Dividing by $J$ gives
 \[
  \frac{D^2(D+1)}{(N-1)(a^2-N)}=\frac1{A_k}\sim K/w\qquad(\lambda>1).
@@ -331,24 +430,57 @@ A family of $w$-sets meeting pairwise in at least $k$ points contains at most on
  \frac{(k+2)(w-k)(n-w)+(w-k)(w-k-1)}{(n-k)(n-k-1)}\to\xi .
 \]
 Hence the anticode bound divided by $J$ tends to $1/\xi$, exceeding $s(\xi)$ by $(\xi-1)(2-\xi)/\xi^2$. For $t=1/2$, $c=1/6$ we obtain $\xi=\lambda=3/2$, $K=9$ and $Ks(\xi)=5$. Thus the full LP retains a fraction $5/9$ of the shortened bound in this example.
-The factor comes from the additional mass needed to satisfy a transform inequality
-even after the intersection constraint has fixed the order of the optimum. In particular,
-a bound of order $J$ obtained from an anticode and a bound of order $J/w$ obtained
-by shortening can miss a constant factor when compared separately with the LP.
 
-Two boundary questions arise from the sign checks. As $\lambda$ increases to two,
-the limiting normalized entries at $p=2$ and $p=4$ both tend to zero. Can the
-signs of $a_{k-3}$ and $a_{k-5}$ be controlled by one additional inequality,
-or do they impose independent restrictions on an optimizer at the boundary?
-As $\xi$ increases to two, the separation $S_0-z_0$ disappears and the limiting
-lower bounds at transform offsets three and four vanish. Which degrees from
-zero through $k$ can carry positive mass when these inequalities compete?
+\subsection{Discussion and Open Problems}
+Theorem~\ref{th} reveals a unified primal-dual structure governing Delsarte's linear program
+across the entire packing-transition square $\max(\lambda,\xi)<2$. Recasting the Hahn
+transforms through degree $k$ as a probability simplex~\eqref{prob} isolates the exact role of
+both dimensionless parameters: $\lambda=(1-t)^2/c$ determines whether the intersection
+inequality $a_{k-2}\ge 0$ depresses the optimum from $\Theta(J)$ to $\Theta(J/w)$, while
+$\xi=t(1-t)/c$ governs the multiplicative factor $s(\xi)=1-2(\xi-1)_+/\xi^2$. Strikingly,
+$s(\xi)$ arises via two distinct binding mechanisms on the two sides of $\lambda=1$---directly
+from $B_{k+2}=0$ on the two-degree branch when $\lambda<1$, and from the fraction of the
+$a_{k-2}$-budget consumed by the auxiliary degree-$(k-1)$ mass $y$ required to maintain
+$B_{k+1}\ge 0$ when $\lambda>1$. Consequently, evaluating an $O(J)$ code--anticode bound and
+an $O(J/w)$ shortened Plotkin bound separately misses a strict constant factor in the overlap
+quadrant $1<\lambda,\xi<2$, even after the order of magnitude is fixed. At the same time, our
+analysis concerns the asymptotic unrounded LP relaxation; it yields no effective onset length,
+makes no claim for fixed-density positive rates, and does not compare against integer or
+semidefinite hierarchies.
 
-Finally, uniqueness specifies the entire intersection distribution that an attaining
-code would have to realize. For sequences with both parameters strictly between one
-and two, can actual codes approach the LP value in ratio? The present comparison
-concerns unrounded bounds and leaves open the gains available from integrality or
-stronger relaxations.
+Four concrete open problems emerge directly from the proof and its boundary margins:
+\begin{enumerate}
+\item \emph{Intersection boundary $\lambda\ge 2$ and simultaneous slack collapse:} As
+$\lambda\uparrow 2$, the limiting normalized intersection entries in Section~\ref{feas} vanish
+simultaneously at offsets $p=2$ ($a_{k-3}$, limit $1-\lambda/2$) and $p=4$ ($a_{k-5}$, limit
+$(2-\lambda)(\lambda^2-2\lambda+4)/8$), while $p=3$ remains strictly positive (limit $1/3$).
+Do $a_{k-3}\ge 0$ and $a_{k-5}\ge 0$ impose independent active constraints at $\lambda=2$, or
+does a single additional row control both signs? Beyond $\lambda=2$, characterizing the next
+transition---where shortening by $k-3$ positions and deeper intersection inequalities enter---is
+open.
+\item \emph{Higher-index anticode transitions and spectral competition for $\xi\ge 2$:} As
+$\xi\uparrow 2$, the branch separation $S_0-z_0=(2-\xi)/\xi^2$ collapses, the mixed-branch
+slack at $B_{k+2}$ ($1-\xi/2$) vanishes, and the limiting lower bounds at transform offsets
+$l=3$ and $l=4$ ($(2-\xi)(\xi^2-3\xi+6)/12$) drop to zero---mirroring the transition from
+index one to index two in the Ahlswede--Khachatrian complete intersection theorem~\cite{AK}.
+Determining which subset of Hahn degrees in $\{0,\ldots,k\}$ carries positive mass once
+$B_{k+1},\ldots,B_{k+4}$ compete, and whether a higher-dimensional concavity principle
+continues to select a sparse active set, remains open.
+\item \emph{Effective onset thresholds and non-asymptotic feasibility:} Because
+Section~\ref{feas} rules out sign violations by subsequence compactness, Theorem~\ref{th}
+establishes validity for all sufficiently large terms without an explicit threshold
+$w_0(t,c)$. Finite instances can exhibit negative omitted intersection entries before the
+asymptotic regime sets in, and lower-order terms govern branch switching at $\lambda=1$ and
+$\xi=1$. Obtaining explicit non-asymptotic conditions on $(n,w,k)$ guaranteeing that the
+exact formula~\eqref{xy} solves the full Johnson LP remains open.
+\item \emph{Code attainability, integrality gaps, and stronger relaxations:} Uniqueness in
+Theorem~\ref{th} pins down the entire asymptotic inner distribution that any near-optimal
+constant-weight code would have to realize, with Hahn transforms through degree $k$
+concentrated on $\{0,k-1,k\}$. For sequences with $1<\lambda,\xi<2$, it remains open whether
+actual codes can approach $\LP$ in ratio (or even within a constant factor), and what further
+gains arise from integrality obstructions (as in Valiant's finite example~\cite{V}) or
+higher-order semidefinite relaxations beyond Delsarte's LP.
+\end{enumerate}
 
 \section*{Acknowledgment}
 AI agents carried out this work under human direction. An independent AI referee cross-checked the proofs and comparisons. Lean~4 verification remains pending. No separate human review was performed.
