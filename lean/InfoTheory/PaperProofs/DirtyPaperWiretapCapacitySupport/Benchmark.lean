@@ -265,4 +265,16 @@ theorem benchmark_bits_bracket {x : ℝ} (hx : x ∈ Ioo 0 (1/5)) (hf : benchmar
   · rw [div_lt_iff₀ hden]
     linarith [benchmark_log2_bounds.1]
 
+/-- Rational enclosure used for the remaining benchmark parameters. -/
+theorem benchmark_root_bracket {x : ℝ} (hx : x ∈ Ioo 0 (1/5)) (hf : benchmarkF x = 0) :
+    x ∈ Ioo (16139590717671 / 10^14) (16139590717672 / 10^14) :=
+  root_in_tight_bracket hx hf
+
+run_cmd do
+  for result in #[``benchmark_unique_root, ``benchmark_ratio_unique_max, ``benchmarkRatio_deriv, ``benchmark_bits_bracket, ``benchmark_root_bracket] do
+    let axioms ← Lean.collectAxioms result
+    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless extra.isEmpty do
+      throwError "{result} depends on disallowed axioms: {extra}"
+
 end InfoTheory.PaperProofs.DirtyPaperWiretapCapacity

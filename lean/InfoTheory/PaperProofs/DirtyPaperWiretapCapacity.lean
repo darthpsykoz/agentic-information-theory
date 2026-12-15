@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.Binning
 import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.GaussianCovering
 import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.CoveringExponent
 import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.SoftCovering
@@ -196,7 +197,9 @@ run_cmd do
       ``scale_noise, ``block_moments,
       ``truncated_ratio_bound, ``soft_covering_bound,
       ``iid_soft_covering,
-      ``gaussianIota_pdf, ``gaussian_soft_covering] do
+      ``gaussianIota_pdf, ``gaussian_soft_covering,
+      ``benchmark_root_bracket, ``benchmark_parameters,
+      ``comparison_denominator, ``comparison_threshold] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
