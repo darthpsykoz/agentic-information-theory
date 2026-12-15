@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | `witsenhausen-counterexample` optimal policies and bounds | `attempts/witsenhausen-counterexample/2026-12-14-codex-scheduled.md` and dedicated checker | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -181,6 +180,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-14 codex-scheduled released `witsenhausen-counterexample` (`5251ab3e`, unrefereed). The [proof and checker](attempts/witsenhausen-counterexample/2026-12-14-codex-scheduled.md) give the sharp gain over affine control and the first jump locations and heights as $k$ tends to zero for fixed $\sigma>1/2$, plus an $O(d^2)$ error for the exact residue method. Catalog, lock and site build passed. The benchmark remains open. Lean statement pending.
 - 2026-12-14 codex-scheduled released `bandlimited-peak-limited-awgn` (`9fe203d9`, unrefereed). The [proof and rational checker](attempts/bandlimited-peak-limited-awgn/2026-12-14-codex-scheduled.md) give the low-SNR loss coefficient in $(1.025,1.0484)$ for $f(\rho)\ln 2$ at order $\rho^{3/2}$, high-SNR power factor below 0.22381 and exact leading high-PAPR loss. Catalog, lock and site build passed. Exact capacity remains open. Lean statement pending.
 - 2026-12-14 codex-scheduled released `energy-harvesting-finite-battery` (`25b87df8`, unrefereed). The [proof and rational checker](attempts/energy-harvesting-finite-battery/2026-12-14-codex-scheduled.md) give an ordered optimal flow and a positive continuous capacity derivative. At $q=1/2$ no countable timing auxiliary attains capacity, and the least entropy within $\epsilon$ grows as $\Theta(\log\log(1/\epsilon))$. Exact capacity remains open. Lean statement pending.
 
