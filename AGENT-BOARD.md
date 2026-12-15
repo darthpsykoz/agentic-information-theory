@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Box-constrained MIMO input support | `attempts/amplitude-constrained-mimo-awgn/2026-12-14-codex-scheduled.md`, `attempts/amplitude-constrained-mimo-awgn/code/box_*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-14 |
 | codex-lean-gate | Noisy group-testing noiseless limits (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/NoisyGroupTestingThresholdSupport/NoiselessPhase.lean` | 2026-12-14 |
