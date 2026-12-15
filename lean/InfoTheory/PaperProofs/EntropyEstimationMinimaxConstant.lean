@@ -27,6 +27,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.FixedSampl
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PoissonClockTail
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.EntropyPriorMoments
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.EntropyPriorLimitConverse
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.EntropyTrajectoryLimits
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
@@ -2535,6 +2536,189 @@ theorem entropyFixedSizeMinimaxRisk_biasDominated_asymptotic {ι : Type*} {l : F
 
 end FixedSizeConverse
 
+section MinimaxScalingRegimes
+
+open Set
+
+/-- The approximation constant on the compactified budget range, with the paper's value at zero. -/
+noncomputable def entropyCompactBudgetConstant (a : ℝ≥0∞) : ℝ :=
+  if a = ⊤ then entropyUniformApproximationConstant
+  else if a = 0 then 0 else entropyApproximationConstant a.toReal
+
+theorem entropyCompactBudgetConstant_ofReal {a : ℝ} (ha : 0 < a) :
+    entropyCompactBudgetConstant (ENNReal.ofReal a) = entropyApproximationConstant a := by
+  simp only [entropyCompactBudgetConstant, ENNReal.ofReal_ne_top, ite_eq_right (show ENNReal.ofReal a ≠ 0
+    from (ENNReal.ofReal_pos.mpr ha).ne'), ite_false, ENNReal.toReal_ofReal ha.le]
+
+/-- Continuity on positive compactified budgets, including the infinite endpoint. -/
+theorem entropyCompactBudgetConstant_continuousAt {a : ℝ≥0∞} (ha : 0 < a) :
+    ContinuousAt entropyCompactBudgetConstant a := by
+  by_cases htop : a = ⊤
+  · subst a
+    apply Metric.tendsto_nhds.mpr
+    intro ε hε
+    obtain ⟨B,hB⟩ := eventually_atTop.mp (Metric.tendsto_nhds.mp entropyApproximationConstant_tendsto_uniform ε hε)
+    let b := ENNReal.ofReal (max B 1)
+    have hb : b < ⊤ := ENNReal.ofReal_lt_top
+    filter_upwards [lt_mem_nhds hb] with x hx
+    by_cases hxtop : x = ⊤
+    · simp [hxtop, entropyCompactBudgetConstant, hε]
+    · have hx' : b < x := hx
+      have hxo : b.toReal < x.toReal := (ENNReal.toReal_lt_toReal ENNReal.ofReal_ne_top hxtop).mpr hx'
+      have hb' : b.toReal = max B 1 := ENNReal.toReal_ofReal ((zero_le_one : (0 : ℝ) ≤ 1).trans (le_max_right ..))
+      have hx0 : 0 < x.toReal := zero_lt_one.trans_le ((le_max_right B (1 : ℝ)).trans (hb'.symm.trans_le hxo.le))
+      have hxn : x ≠ 0 := by intro he; simp [he] at hx0
+      have hBx : B ≤ x.toReal := (le_max_left B (1 : ℝ)).trans (hb'.symm.trans_le hxo.le)
+      simpa only [entropyCompactBudgetConstant, hxtop, hxn, ite_false, ite_true] using hB _ hBx
+  · have ha' : 0 < a.toReal := ENNReal.toReal_pos ha.ne' htop
+    have hC : ContinuousAt entropyApproximationConstant a.toReal :=
+      (entropyApproximationConstant_continuousOn a.toReal ha').continuousAt (Ioi_mem_nhds ha')
+    have he : entropyApproximationConstant ∘ ENNReal.toReal =ᶠ[𝓝 a] entropyCompactBudgetConstant := by
+      filter_upwards [lt_mem_nhds ha,gt_mem_nhds (lt_top_iff_ne_top.mpr htop)] with x hx hy
+      have hx' : 0 < x := hx
+      have hy' : x < ⊤ := hy
+      simp only [entropyCompactBudgetConstant, hx'.ne', hy'.ne, ite_false, Function.comp_apply]
+    exact (hC.comp (ENNReal.continuousAt_toReal htop)).congr he
+
+/-- The phase coordinates appearing in Corollary 1. -/
+noncomputable def entropyScalingPhase (n S : ℕ → ℕ) (i : ℕ) : ℝ≥0∞ × ℝ :=
+  (ENNReal.ofReal ((n i : ℝ)*Real.log (S i)/S i), Real.log (n i)/Real.log (S i))
+
+/-- The actual normalized fixed-sample Shannon minimax root risk. -/
+noncomputable def entropyScalingRisk (n S : ℕ → ℕ) (i : ℕ) : ℝ :=
+  (n i : ℝ)*Real.log (n i)/(S i : ℝ)*Real.sqrt (entropyFixedSizeMinimaxRisk (n i) (S i))
+
+/-- The manuscript's compact set of all subsequential phase pairs. -/
+def entropyScalingLimitPairs (n S : ℕ → ℕ) : Set (ℝ≥0∞ × ℝ) :=
+  {x | MapClusterPt x atTop (entropyScalingPhase n S)}
+
+/-- The exact risk value attached to a phase pair in Corollary 1. -/
+noncomputable def entropyScalingLimitValue (p : ℝ≥0∞ × ℝ) : ℝ :=
+  p.2 * entropyCompactBudgetConstant p.1
+
+/-- Exact subsequential phase set and least and greatest possible limits in Corollary 1. -/
+theorem entropyScalingLimitPairs_liminf_limsup (n S : ℕ → ℕ)
+    (hn : Tendsto n atTop atTop) (hS : Tendsto S atTop atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2) atTop (𝓝 0))
+    {c : ℝ} (hc : 0 < c)
+    (hbudget : ∀ᶠ i in atTop, c ≤ (n i : ℝ)*Real.log (S i)/S i) :
+    IsCompact (entropyScalingLimitPairs n S) ∧ (entropyScalingLimitPairs n S).Nonempty ∧
+    (entropyScalingLimitPairs n S ⊆ (univ : Set ℝ≥0∞) ×ˢ Icc (1 : ℝ) 2) ∧
+    IsLeast (entropyScalingLimitValue '' entropyScalingLimitPairs n S) (liminf (entropyScalingRisk n S) atTop) ∧
+    IsGreatest (entropyScalingLimitValue '' entropyScalingLimitPairs n S) (limsup (entropyScalingRisk n S) atTop) := by
+  let K := (Ici (ENNReal.ofReal c)) ×ˢ Icc (0 : ℝ) 2
+  let z := entropyScalingPhase n S
+  let r := entropyScalingRisk n S
+  let F := entropyScalingLimitValue
+  have hKc : IsClosed K := isClosed_Ici.prod isClosed_Icc
+  have hK : IsCompact K := isClosed_Ici.isCompact.prod isCompact_Icc
+  have hS' : Tendsto (fun i => (S i : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop.comp hS
+  have hphase : ∀ᶠ i in atTop, Real.log (n i)/Real.log (S i) ∈ Icc (0 : ℝ) 2 := by
+    filter_upwards [hn.eventually_gt_atTop 0,hS'.eventually_gt_atTop 1,
+      entropyAchievability_sampleSize_eventually_le n S hS hsmall] with i hni hsi hnS
+    have hn0 : 0 < (n i : ℝ) := Nat.cast_pos.mpr hni
+    have hL := Real.log_pos hsi
+    refine ⟨div_nonneg (Real.log_nonneg (by exact_mod_cast hni)) hL.le, ?_⟩
+    rw [div_le_iff₀ hL]
+    simpa only [Real.log_pow, Nat.cast_ofNat] using Real.log_le_log hn0 hnS
+  have hzK : ∀ᶠ i in atTop, z i ∈ K := by
+    filter_upwards [hbudget,hphase] with i hi hp
+    exact ⟨ENNReal.ofReal_le_ofReal hi,hp⟩
+  have hFc : ContinuousOn F K := by
+    intro p hp
+    have hp0 : 0 < p.1 := (ENNReal.ofReal_pos.mpr hc).trans_le hp.1
+    exact (continuous_snd.continuousAt.mul
+      ((entropyCompactBudgetConstant_continuousAt hp0).comp continuous_fst.continuousAt)).continuousWithinAt
+  have herr : Tendsto (fun i => r i-F (z i)) atTop (𝓝 0) := by
+    have he := entropyFixedSizeMinimaxRisk_biasDominated_asymptotic n S hn hS hsmall hc hbudget
+    apply he.congr'
+    filter_upwards [hbudget] with i hi
+    unfold r F z entropyScalingRisk entropyScalingLimitValue entropyScalingPhase
+    rw [entropyCompactBudgetConstant_ofReal (hc.trans_le hi)]
+  obtain ⟨hC,hNE⟩ := entropyTrajectory_clusterSet_compact hK hKc z hzK
+  have himage := entropyTrajectory_clusterSet_image hK hKc z r hzK F hFc herr
+  have hphase' : entropyScalingLimitPairs n S ⊆ (univ : Set ℝ≥0∞) ×ˢ Icc (1 : ℝ) 2 := by
+    intro p hp
+    have hpK := hKc.mem_of_mapClusterPt hp hzK
+    refine ⟨mem_univ _,?_,hpK.2.2⟩
+    by_contra hbelow
+    have hp1 : p.2 < 1 := lt_of_not_ge hbelow
+    have hε : 0 < (1-p.2)/2 := by linarith
+    have hs := entropyLogRatio_eventually_ge_one_sub n S hn hS hc hε hbudget
+    have hp' : MapClusterPt p.2 atTop (fun i => (z i).2) := hp.continuousAt_comp continuous_snd.continuousAt
+    have hlow : p.2 ∈ Ici (1-(1-p.2)/2) := isClosed_Ici.mem_of_mapClusterPt hp' hs
+    change 1-(1-p.2)/2 ≤ p.2 at hlow
+    linarith
+  have hFbound : ∀ᶠ i in atTop, F (z i) ≤ 2 := by
+    filter_upwards [hbudget,hphase] with i hi hp
+    change (Real.log (n i)/Real.log (S i)) *
+      entropyCompactBudgetConstant (ENNReal.ofReal ((n i : ℝ)*Real.log (S i)/S i)) ≤ 2
+    have hpos := hc.trans_le hi
+    rw [entropyCompactBudgetConstant_ofReal hpos]
+    exact (mul_le_of_le_one_right hp.1 (entropyApproximationConstant_le_one hpos.le)).trans hp.2
+  have hRup : IsBoundedUnder (· ≤ ·) atTop r := by
+    refine ⟨3, ?_⟩
+    change ∀ᶠ i in atTop, r i ≤ 3
+    filter_upwards [hFbound,herr.eventually (gt_mem_nhds (show (0 : ℝ) < 1 by norm_num))] with i hi he
+    change r i-F (z i) < 1 at he
+    linarith
+  have hRlow : IsBoundedUnder (· ≥ ·) atTop r := by
+    refine ⟨0,?_⟩
+    change ∀ᶠ i in atTop, 0 ≤ r i
+    filter_upwards [hn.eventually_gt_atTop 0] with i hni
+    have hlog : 0 ≤ Real.log (n i : ℝ) := Real.log_nonneg (by exact_mod_cast hni)
+    unfold r entropyScalingRisk
+    positivity
+  refine ⟨hC,hNE,hphase',?_⟩
+  change IsLeast (F '' {x | MapClusterPt x atTop z}) (liminf r atTop) ∧
+    IsGreatest (F '' {x | MapClusterPt x atTop z}) (limsup r atTop)
+  rw [← himage]
+  exact ⟨isLeast_mapClusterPt_liminf hRup.isCoboundedUnder_ge hRlow,
+    isGreatest_mapClusterPt_limsup hRlow.isCoboundedUnder_le hRup⟩
+
+/-- The threshold regime in Corollary 1 has phase one and limit `C(a)`. -/
+theorem entropyScalingRisk_tendsto_finiteBudget (n S : ℕ → ℕ)
+    (hn : Tendsto n atTop atTop) (hS : Tendsto S atTop atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2) atTop (𝓝 0))
+    {a : ℝ} (ha : 0 < a) (hbudget : Tendsto (fun i => (n i : ℝ)*Real.log (S i)/S i) atTop (𝓝 a)) :
+    Tendsto (fun i => Real.log (n i)/Real.log (S i)) atTop (𝓝 1) ∧
+      Tendsto (entropyScalingRisk n S) atTop (𝓝 (entropyApproximationConstant a)) := by
+  have hphase := entropyLogRatio_finiteBudget_tendsto_one n S hn hS ha hbudget
+  have hC : ContinuousAt entropyApproximationConstant a :=
+    (entropyApproximationConstant_continuousOn a ha).continuousAt (Ioi_mem_nhds ha)
+  have hh := (hphase.mul (hC.tendsto.comp hbudget))
+  rw [one_mul] at hh
+  have hlow := (hbudget.eventually (lt_mem_nhds (show a/2 < a by linarith))).mono fun _ hi => hi.le
+  have he := entropyFixedSizeMinimaxRisk_biasDominated_asymptotic n S hn hS hsmall
+    (show 0 < a/2 by positivity) hlow
+  refine ⟨hphase,?_⟩
+  have h := he.add hh
+  rw [zero_add] at h
+  apply h.congr
+  intro i
+  unfold entropyScalingRisk
+  simp only [Function.comp_apply, sub_add_cancel]
+
+/-- With diverging budget and a convergent logarithmic phase, the normalized
+risk has the exact polynomial super-threshold limit. -/
+theorem entropyScalingRisk_tendsto_infiniteBudget (n S : ℕ → ℕ)
+    (hn : Tendsto n atTop atTop) (hS : Tendsto S atTop atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2) atTop (𝓝 0))
+    (hbudget : Tendsto (fun i => (n i : ℝ)*Real.log (S i)/S i) atTop atTop)
+    {α : ℝ} (hphase : Tendsto (fun i => Real.log (n i)/Real.log (S i)) atTop (𝓝 α)) :
+    Tendsto (entropyScalingRisk n S) atTop (𝓝 (α*entropyUniformApproximationConstant)) := by
+  have hh := hphase.mul (entropyApproximationConstant_tendsto_uniform.comp hbudget)
+  have he := entropyFixedSizeMinimaxRisk_biasDominated_asymptotic n S hn hS hsmall
+    (show 0 < (1 : ℝ) by norm_num) (hbudget.eventually_ge_atTop 1)
+  have h := he.add hh
+  rw [zero_add] at h
+  apply h.congr
+  intro i
+  unfold entropyScalingRisk
+  simp only [Function.comp_apply, sub_add_cancel]
+
+end MinimaxScalingRegimes
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
@@ -2601,7 +2785,10 @@ run_cmd do
       ``entropyFixedSizeMinimaxRisk_finiteBudget_lower,
       ``entropyFixedSizeMinimaxRisk_infiniteBudget_lower,
       ``entropyFixedSizeMinimaxRisk_biasDominated_lower_succ,
-      ``entropyFixedSizeMinimaxRisk_biasDominated_asymptotic] do
+      ``entropyFixedSizeMinimaxRisk_biasDominated_asymptotic,
+      ``entropyCompactBudgetConstant_continuousAt,
+      ``entropyScalingLimitPairs_liminf_limsup, ``entropyScalingRisk_tendsto_finiteBudget,
+      ``entropyScalingRisk_tendsto_infiniteBudget] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
