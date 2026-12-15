@@ -81,7 +81,8 @@ private def output (step : PairTraversalStep) (follower : List ℕ) : List Bool 
   | .single _ => [true]
   | .marked gaps _ => List.replicate (min gaps.sum (follower.take gaps.sum).sum) false
 
-private def shortfall (step : PairTraversalStep) (follower : List ℕ) : ℕ :=
+/-- Missing zeros in one follower reservation. -/
+def shortfall (step : PairTraversalStep) (follower : List ℕ) : ℕ :=
   match step with
   | .single _ => 0
   | .marked gaps _ => gaps.sum - (follower.take gaps.sum).sum

@@ -60,7 +60,8 @@ private theorem pairLcs_unit_consecutive_cells (v q : ℕ) (first second : List 
     simp only [Nat.zero_mul,Nat.succ_mul,Nat.add_comm v] at *
     omega
 
-private theorem phaseWindowStarts_eq_map {B v φ : ℕ} (hv : 0 < v) (hφ : φ < v) :
+/-- The complete cells of a phase in increasing order of cell index. -/
+theorem phaseWindowStarts_eq_map {B v φ : ℕ} (hv : 0 < v) (hφ : φ < v) :
     phaseWindowStarts B v φ =
       (Finset.range ((B-φ)/v)).map
         ⟨(fun i => φ+i*v), fun _ _ h => (Nat.mul_left_inj hv.ne').mp (Nat.add_left_cancel h)⟩ := by
@@ -85,7 +86,8 @@ private theorem phaseWindowStarts_eq_map {B v φ : ℕ} (hv : 0 < v) (hφ : φ <
     change φ+i*v+v ≤ B
     omega
 
-private theorem real_window_gain_of_nat (g : List ℕ) (x v : ℕ) :
+/-- The real excess agrees with the excess of the actual gap slice. -/
+theorem real_window_gain_of_nat (g : List ℕ) (x v : ℕ) :
     pairCellExcess (fun i => (g.getD i 0 : ℝ)) x v = (pairNatCellExcess g x v : ℝ) := by
   rw [pairCellExcess,windowZeroCount_list,pairNatCellExcess]
   let z := ((g.drop x).take v).sum

@@ -13,6 +13,8 @@ import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairExtraction
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairDirect
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairMarking
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairMarkConcentration
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairLeaderPlan
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairTraversalMean
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SubintervalDeficit
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignatureCount
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignaturePigeonhole
@@ -425,6 +427,9 @@ run_cmd do
       ``pairPieceProduct_tail, ``pairMarkConcentration, ``phaseCells_zeroMass_le,
       ``pairPieceMarkWeight_nonneg, ``pairPieceMarkWeight_sum_one,
       ``pairPieceMarkedExcess_mean, ``pairPieceMarkedExcess_bounds, ``pairActualMarks_tail,
+      ``phaseWindowStarts_eq_map, ``real_window_gain_of_nat,
+      ``exists_pairLeader_consecutive_plan, ``pairPieceMark_positive_excess, ``exists_pairLeader_piece_plan,
+      ``pairTraversal_skip_mean_lower,
       ``nestedResidual_counts, ``nestedTokenDemandCount, ``thresholdTokenDemandCount,
       ``nestedTokenDemandSandwich, ``thresholdTokenDemandSandwich,
       ``demandUnpairedAt_iff_label, ``mem_observedResidual_iff_label, ``removeCommonPrefix, ``slidingDeficit_eq_total, ``integerIntervalDeficitLipschitz,
