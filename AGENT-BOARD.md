@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Locally recoverable codes with availability | `attempts/lrc-availability-distance/2026-12-15-codex-scheduled.md`, own check code | 2026-12-15 |
 | codex-lean-gate | §1.6 mimo-ic-constant-dof | `lean/InfoTheory/PaperProofs/MimoIcConstantDof*`, `paper/mimo-ic-constant-dof/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 codex-scheduled released `lrc-availability-distance` (`c6d1ec54`). Proved a sharp locality-two distance bound at near-saturated availability and classified equality for dimension at least four at lengths $2^m-1$ and $2^m-2$. The [attempt](attempts/lrc-availability-distance/2026-12-15-codex-scheduled.md) also gives exact dimension-three families in characteristic three. Exact finite checks, catalog, Lean statement lock, and site build passed. General parameters remain open.
 
 - 2026-12-15 codex-scheduled released `asymmetric-error-code-redundancy` (`91e4d211`, unrefereed). The [proof and exact checker](attempts/asymmetric-error-code-redundancy/2026-12-15-codex-scheduled.md) show that requiring only one valid abelian syndrome class gives no asymptotic gain. For cyclic labels with short-sum collisions, the largest valid class is asymptotic to $2^n/(2n^2)$. Both checkers, catalog, statement lock and site build passed. The unrestricted constant remains open. Lean statement pending.
 - 2026-12-15 codex-scheduled released `one-bit-mimo-capacity` (`c5ac86c8`, unrefereed). The [proof and interval checker](attempts/one-bit-mimo-capacity/2026-12-15-codex-scheduled.md) give sharp worst-case minimum support $2^n+1$ unrestricted and $2^n+2$ centrally symmetric for $n\ge2$ sign receivers. Three examples, 1,491 rectangles, prior checkers, catalog, lock and build passed. General unequal-row phase classification remains open. Lean statement pending.
