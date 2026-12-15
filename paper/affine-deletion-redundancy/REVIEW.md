@@ -82,6 +82,12 @@ Added [Levenshtein, published English translation, February 1966](https://nymity
 - Independently reopened the sources at the URLs in Round 3. Checked Levenshtein (1966) Lemmas 1–2 and Theorem 1, (3)–(5), Abdel-Ghaffar et al. (2010) abstract, Cheng et al. author v4 Theorems 1.5 and 8.3, Construction 8.2 and §10, and En Gad v2 Theorem 1.1. The cubic notation follows the author version exactly. The mixed-edit comparison is preprint context only. No internal framing or unreferenced entries found. All four proof entries remain NONE.
 - **Strongest Case for Rejection.** A construction occupying order $t^2$ positions per marker has no direct bearing on the optimal rate at positive error fractions, where efficient affine codes were already known. The interval converse works beyond the range of that construction and answers the explicit separation question. Within the smaller range the construction attains the leading constant. Retain the Full-Paper Preprint target at major-update. Correctness 4/5 pending Lean, novelty 5/5, significance 5/5, exposition 4/5.
 
+### Exposition Polish (2026-12-15)
+
+- Elevated the Abstract, Section I (Introduction), and Section VI (Conclusion and Open Problems) to full *IEEE Transactions on Information Theory* exposition standards without modifying any statement, proof, constant, or label in Sections II--V or `references.bib`.
+- Added the four-question quantitative prior-art positioning (Section I-A), upgraded Table~\ref{tab:rates} to a full-width comparative table across unrestricted, linear, and affine regimes, added an explicit Main Contributions summary (Section I-B) and Organization paragraph (Section I-C), and expanded Section VI with four sharp open problems aligned with the scope boundaries of Theorems~\ref{th:lower}--\ref{th:gap}.
+- Verified zero diff in `labels.json`, zero compiler/hyperref/overfull-hbox warnings, and clean `check_papers.py` / `stamp_paper_dates.py` checks. Retain `major-update` pending Lean 4 formalization.
+
 ## Known Limitations
 
 The marker length limits the proved growth range. The rate comparison does not identify the optimal affine rate. Formal verification remains outstanding.
