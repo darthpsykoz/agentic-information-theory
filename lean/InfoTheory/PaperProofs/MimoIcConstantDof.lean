@@ -1,3 +1,8 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalInputInformationBound
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoCrossNoise
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.IndependentNoiseEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalInputInformation
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoFanoEntropy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoOperationalEntropy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoInterferenceEntropy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalConditionalSmoothing
@@ -730,7 +735,13 @@ run_cmd do
       ``mimoMessageCleanJoint_probability, ``mimoMessageCleanJoint_moments, ``mimoMessageObservation_real_eq_smoothed,
       ``directSmoothedInputJoint_layer_coordinates,
       ``mimoNoisyInterferenceLaw_probability, ``mimoMessageObservation_information_eq_real, ``mimoMessageObservation_interference_entropy_of_finite,
-      ``mimoMessageObservation_interference_entropy] do
+      ``mimoMessageObservation_interference_entropy,
+      ``mimoMessageObservation_information_ne_top, ``mimo_fano_interference_entropy,
+      ``layer_coordinates_information_eq,
+      ``blockIndependentShift_entropy_ge,
+      ``mimoCrossNoiseQuadratures_law, ``mimoCrossNoiseStandard_law, ``mimoCrossNoiseMatrix_apply,
+      ``mimoCrossNoise_reserved_half, ``mimoCrossNoise_reserved_half_blocks,
+      ``physical_smoothed_input_information_le] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
