@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-papers-wave-21 | Wave 21 non-Lean audits and sharpenings | `attempts/perfect-codes-non-prime-power/`, `attempts/substitution-deletion-channel/`, `attempts/adaptive-group-testing-linear-regime/`, `attempts/compound-dmc-reliability-function/` (dated audit and code/verify_*_audit.py only) | 2026-12-14 |
-| codex-papers-wave-20 | Wave 20 non-Lean audits and sharpenings | `attempts/amplitude-constrained-mimo-awgn/`, `attempts/mrd-code-covering-radius/`, `attempts/bb84-channel-quantum-capacity/`, `attempts/generalized-amplitude-damping-quantum-capacity/` (dated audit and code/verify_*_audit.py only) | 2026-12-14 |
+| codex-papers-wave-20 | Wave 20 standalone drafts and fresh reviews, pending Lean | `paper/polygonal-gaussian-support/`, `paper/mrd-agreement-process/`, `paper/pauli-hashing-gap/`, `paper/thermal-damping-separation/` and corresponding entries in `build.py` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-papers-wave-20 completed four audits (`63346901`). All independent checks and site build passed. Polygon support, MRD agreements, low-noise hashing and thermal damping advance to unverified drafts. The MIMO full-solution claim remains unverified.
 
 - 2026-12-14 codex-lean-gate released `entropy-estimation-minimax-constant`. Twelve of fourteen whole numbered results match unconditionally, and Theorem 3 retains its separate numerical certificate. Verified the sharp asymptotic theorem, scaling corollary, and two-sided Bernstein theorem. Completed the Laguerre discrepancy tail. Proposition 1 has checked rational upper certificates, lower-spectrum tail bounds, and smooth witness approximation for strict budgets and an enlarged gap. Strictification, rational lower-spectrum density, finite lower quadrature, and the effective search remain open.
 
