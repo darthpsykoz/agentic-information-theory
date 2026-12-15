@@ -8,8 +8,7 @@ import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashLimits
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.CoherentInformation
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.NestedFlash
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.MoreCapable
-import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.OperationalPower
-import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.OperationalFano
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.OperationalConverse
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
@@ -305,7 +304,8 @@ run_cmd do
       ``complexGainInformation_regular_of_IMMSE, ``fadingInputInformation_eq_integral_of_IMMSE,
       ``fading_moreCapable_of_truncation_order, ``fading_moreCapableAtPower_iff_truncationOrder,
       ``fading_moreCapable_characterization, ``integrable_and_mean_of_truncation_order,
-      ``fading_capacity_moreCapable_prerequisites, ``continuous_uniformMessage_fano,
+      ``fading_capacity_moreCapable_prerequisites, ``continuous_uniformMessage_fano_full,
+      ``FadingBroadcastCode.jointLaw_error_eq, ``FadingBroadcastCode.rate_fano,
       ``fadingBroadcastBlockLaw_rectangle, ``FadingBroadcastCode.enforcePower_word_bound,
       ``FadingBroadcastCode.enforcePower_averageError_le, ``fading_strict_rate_split,
       ``fadingWordEnergy_iid_outage_tendsto, ``exists_fading_power_constrained_code] do

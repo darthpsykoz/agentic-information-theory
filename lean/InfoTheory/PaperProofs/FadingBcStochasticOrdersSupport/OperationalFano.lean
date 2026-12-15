@@ -111,9 +111,97 @@ theorem continuous_uniformMessage_fano {M Y : Type*} [Fintype M]
   rw [show Real.log q = -Real.log (Fintype.card M : ℝ) from Real.log_inv _] at h
   linarith
 
+private theorem uniform_jointMeasure_le {M Y : Type*} [Fintype M]
+    [MeasurableSpace M] [MeasurableSingletonClass M] [MeasurableSpace Y]
+    (ρ : Measure (M × Y)) [IsProbabilityMeasure ρ] (hM : 0 < Fintype.card M)
+    (huniform : ∀ m : M, ρ.fst {m} = (Fintype.card M : ℝ≥0∞)⁻¹) :
+    ρ ≤ (Fintype.card M : ℝ≥0∞) • (ρ.fst.prod ρ.snd) := by
+  classical
+  apply Measure.le_iff.mpr
+  intro s hs
+  let A (m : M) : Set Y := Prod.mk m ⁻¹' s
+  have hA (m : M) : MeasurableSet (A m) := measurable_prodMk_left hs
+  have hdecomp : s = ⋃ m : M, ({m} : Set M) ×ˢ A m := by
+    ext z
+    simp only [mem_iUnion, mem_prod, mem_singleton_iff]
+    exact ⟨fun hz => ⟨z.1, rfl, hz⟩, by rintro ⟨m, rfl, h⟩; exact h⟩
+  have hcard : (Fintype.card M : ℝ≥0∞) ≠ 0 := by exact_mod_cast hM.ne'
+  calc
+    ρ s ≤ ∑ m : M, ρ (({m} : Set M) ×ˢ A m) := by
+      rw [hdecomp]
+      exact (measure_iUnion_le _).trans_eq (tsum_fintype _)
+    _ ≤ ∑ m : M, ρ.snd (A m) := by
+      apply Finset.sum_le_sum
+      intro m _
+      rw [Measure.snd_apply (hA m), ← univ_prod]
+      exact measure_mono (prod_mono_left (subset_univ _))
+    _ = _ := by
+      rw [smul_apply, Measure.prod_apply hs, lintegral_fintype]
+      simp only [huniform, smul_eq_mul, Finset.mul_sum, ← mul_assoc, A]
+      apply Finset.sum_congr rfl
+      intro m _
+      rw [mul_right_comm, ENNReal.mul_inv_cancel hcard (ENNReal.natCast_ne_top _), one_mul]
+
+/-- Mutual information with a uniform finite message is finite for every
+measurable output. This discharges the finiteness hypothesis of Fano
+independently of the fade and input moments. -/
+theorem uniform_jointInformation_ne_top {M Y : Type*} [Fintype M]
+    [MeasurableSpace M] [MeasurableSingletonClass M] [MeasurableSpace Y]
+    (ρ : Measure (M × Y)) [IsProbabilityMeasure ρ] (hM : 0 < Fintype.card M)
+    (huniform : ∀ m : M, ρ.fst {m} = (Fintype.card M : ℝ≥0∞)⁻¹) :
+    jointInformation ρ ≠ ⊤ := by
+  let prod := ρ.fst.prod ρ.snd
+  let K : ℝ≥0∞ := Fintype.card M
+  have hK : K ≠ ⊤ := ENNReal.natCast_ne_top _
+  have hdom : ρ ≤ K • prod := uniform_jointMeasure_le ρ hM huniform
+  have hac : ρ ≪ prod := fun s hs => le_antisymm
+    (by simpa [smul_apply, hs] using ((Measure.le_iff'.mp hdom) s)) bot_le
+  have hRN : ρ.rnDeriv prod ≤ᵐ[prod] fun _ => K := by
+    apply ae_le_of_forall_setLIntegral_le_of_sigmaFinite (ρ.measurable_rnDeriv prod)
+    intro s hs _
+    rw [Measure.setLIntegral_rnDeriv hac, lintegral_const, Measure.restrict_apply_univ]
+    exact (Measure.le_iff'.mp hdom) s
+  have hKpos : 0 < K.toReal := by dsimp [K]; exact_mod_cast hM
+  have hK₁ : 1 ≤ K.toReal := by dsimp [K]; exact_mod_cast hM
+  have hKL : (fun x => ENNReal.ofReal (klFun (ρ.rnDeriv prod x).toReal)) ≤ᵐ[prod]
+      fun _ => ENNReal.ofReal (K.toReal * Real.log K.toReal + 1) := by
+    filter_upwards [hRN] with x hx
+    let t := (ρ.rnDeriv prod x).toReal
+    have ht : 0 ≤ t := ENNReal.toReal_nonneg
+    have hle : t ≤ K.toReal := ENNReal.toReal_mono hK hx
+    apply ENNReal.ofReal_le_ofReal
+    rw [klFun_apply]
+    change t*Real.log t + 1-t ≤ _
+    by_cases h : t = 0
+    · simpa [h] using mul_nonneg hKpos.le (Real.log_nonneg hK₁)
+    · have hlog := Real.log_le_log (lt_of_le_of_ne ht (Ne.symm h)) hle
+      calc
+        _ ≤ t*Real.log K.toReal+1 := by linarith only [mul_le_mul_of_nonneg_left hlog ht, ht]
+        _ ≤ _ := add_le_add_left (mul_le_mul_of_nonneg_right hle (Real.log_nonneg hK₁)) 1
+  unfold jointInformation
+  rw [klDiv_eq_lintegral_klFun_of_ac hac]
+  exact (lt_of_le_of_lt (lintegral_mono_ae hKL) (by simp : (∫⁻ _ : M × Y,
+    ENNReal.ofReal (K.toReal * Real.log K.toReal + 1) ∂prod) < ⊤)).ne
+
+/-- The operational Fano estimate including a singleton message. -/
+theorem continuous_uniformMessage_fano_full {M Y : Type*} [Fintype M]
+    [MeasurableSpace M] [MeasurableSingletonClass M] [MeasurableSpace Y]
+    (ρ : Measure (M × Y)) [IsProbabilityMeasure ρ] (hM : 0 < Fintype.card M)
+    (huniform : ∀ m : M, ρ.fst {m} = (Fintype.card M : ℝ≥0∞)⁻¹)
+    (decode : Y → M) (hdecode : Measurable decode) :
+    let e := (ρ {z | decode z.2 ≠ z.1}).toReal
+    Real.log (Fintype.card M : ℝ) ≤ (jointInformation ρ).toReal +
+      Real.log 2 + e*Real.log (Fintype.card M : ℝ) := by
+  rcases eq_or_lt_of_le (Nat.succ_le_iff.mpr hM) with h₁ | h₂
+  · simpa [← h₁] using add_nonneg (ENNReal.toReal_nonneg (a := jointInformation ρ))
+      (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2))
+  · exact continuous_uniformMessage_fano ρ h₂ huniform decode hdecode
+      (uniform_jointInformation_ne_top ρ hM huniform)
+
 open Lean in
 run_cmd do
-  for result in #[``continuous_uniformMessage_fano] do
+  for result in #[``continuous_uniformMessage_fano, ``uniform_jointInformation_ne_top,
+      ``continuous_uniformMessage_fano_full] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
