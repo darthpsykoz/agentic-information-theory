@@ -1061,6 +1061,205 @@ theorem pair_superposition_random_coding_bound (W : BroadcastChannel X Y₁ Y₂
   obtain ⟨clouds, hclouds⟩ := InfoTheory.Known.CostConstrainedCoding.exists_le_of_weighted_sum_le_cc w bcErr B hw0 hw1 hexp_le
   exact ⟨fun m₁ m₂ => (clouds m₂).2 m₁, dec₁Of clouds, dec₂Of clouds, hclouds⟩
 
+private lemma bc_two_rpow_neg_le_of_ge {ε c : ℝ} (hε : 0 < ε) (hc : 0 < c)
+    {n : ℕ} (hn : log2 (1 / c) / ε ≤ (n : ℝ)) :
+    (2 : ℝ) ^ (-((n : ℝ) * ε)) ≤ c := by
+  have h1 : log2 (1 / c) ≤ (n : ℝ) * ε := (div_le_iff₀ hε).mp hn
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  have hlog : Real.log (1 / c) ≤ (n : ℝ) * ε * Real.log 2 := by
+    unfold log2 at h1; exact (div_le_iff₀ hlog2).mp h1
+  have hexp : 1 / c ≤ (2 : ℝ) ^ ((n : ℝ) * ε) := by
+    calc 1 / c
+      _ = Real.exp (Real.log (1 / c)) := (Real.exp_log (by positivity)).symm
+      _ ≤ Real.exp ((n : ℝ) * ε * Real.log 2) := Real.exp_le_exp.mpr hlog
+      _ = Real.exp (Real.log 2 * ((n : ℝ) * ε)) := by ring_nf
+      _ = (2 : ℝ) ^ ((n : ℝ) * ε) := (Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2) _).symm
+  have hpos : (0 : ℝ) < (2 : ℝ) ^ (-((n : ℝ) * ε)) := Real.rpow_pos_of_pos (by norm_num) _
+  have hmul1 : (2 : ℝ) ^ (-((n : ℝ) * ε)) * (2 : ℝ) ^ ((n : ℝ) * ε) = 1 := by
+    rw [← Real.rpow_add (by norm_num : (0 : ℝ) < 2), neg_add_cancel, Real.rpow_zero]
+  have hmul2 : (1 / c) * (2 : ℝ) ^ (-((n : ℝ) * ε)) ≤ 1 :=
+    calc (1 / c) * (2 : ℝ) ^ (-((n : ℝ) * ε))
+      _ ≤ (2 : ℝ) ^ ((n : ℝ) * ε) * (2 : ℝ) ^ (-((n : ℝ) * ε)) :=
+          mul_le_mul_of_nonneg_right hexp (le_of_lt hpos)
+      _ = 1 := by rw [mul_comm, hmul1]
+  have hmul3 := mul_le_mul_of_nonneg_left hmul2 (le_of_lt hc)
+  have hsimp : c * ((1 / c) * (2 : ℝ) ^ (-((n : ℝ) * ε))) = (2 : ℝ) ^ (-((n : ℝ) * ε)) := by
+    field_simp [ne_of_gt hc]
+  linarith
+
+private lemma bc_max_one_floor_two_rpow_le (n : ℕ) {R : ℝ} (hR : 0 ≤ R) :
+    ((Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R))) : ℕ) : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) * R) := by
+  have hge1 : (1 : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) * R) :=
+    calc (1 : ℝ) = (2 : ℝ) ^ (0 : ℝ) := (Real.rpow_zero 2).symm
+      _ ≤ (2 : ℝ) ^ ((n : ℝ) * R) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by positivity)
+  have hfl : 1 ≤ Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R)) := Nat.le_floor (by exact_mod_cast hge1)
+  change ((max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R))) : ℕ) : ℝ) ≤ _
+  rw [max_eq_right hfl]
+  exact Nat.floor_le (by positivity)
+
+private lemma bc_sub_one_max_floor_le (n : ℕ) {R : ℝ} (hR : 0 ≤ R) :
+    (((Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R))) - 1 : ℕ) : ℝ)) ≤
+      (2 : ℝ) ^ ((n : ℝ) * R) := by
+  have hle : ((Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R))) - 1 : ℕ) : ℝ) ≤
+      ((Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R))) : ℕ) : ℝ) :=
+    Nat.cast_le.mpr (Nat.sub_le _ 1)
+  exact le_trans hle (bc_max_one_floor_two_rpow_le n hR)
+
+
+private theorem pair_code_error_eq {n M₁ M₂ : ℕ} (W : BroadcastChannel X Y₁ Y₂)
+    (enc : Fin M₁ → Fin M₂ → Fin n → X)
+    (dec₁ : (Fin n → Y₁) → Fin M₁ × Fin M₂) (dec₂ : (Fin n → Y₂) → Fin M₂) :
+    let C : CommonPrivateCode W n M₂ M₁ 1 :=
+      ⟨fun m => enc m.2.1 m.1, fun y => ((dec₁ y).2,(dec₁ y).1), fun y => (dec₂ y,0)⟩
+    C.averageError = ((1 : ℝ) / ((M₁ * M₂ : ℕ) : ℝ)) *
+      ∑ m₁ : Fin M₁, ∑ m₂ : Fin M₂, ∑ y : Fin n → Y₁ × Y₂,
+        (if dec₁ (fun i => (y i).1) ≠ (m₁,m₂) ∨ dec₂ (fun i => (y i).2) ≠ m₂
+          then (W.power n).trans (enc m₁ m₂) y else 0) := by
+  classical
+  dsimp only [CommonPrivateCode.averageError]
+  rw [Fintype.sum_prod_type]
+  simp only [Fintype.sum_prod_type, Finset.univ_unique, Finset.sum_singleton, Nat.mul_one]
+  simp only [div_eq_mul_inv,one_mul, mul_comm M₂ M₁]
+  rw [mul_comm _ (((M₁ * M₂ : ℕ) : ℝ)⁻¹), Finset.sum_comm]
+  congr 1
+  refine Finset.sum_congr rfl fun m₁ _ => Finset.sum_congr rfl fun m₂ _ => ?_
+  unfold CommonPrivateCode.errorAt
+  refine Finset.sum_congr rfl fun y _ => ?_
+  change (if ((dec₁ (fun i => (y i).1)).2,(dec₁ (fun i => (y i).1)).1) = (m₂,m₁) ∧
+    (dec₂ (fun i => (y i).2),(0 : Fin 1)) = (m₂,0) then 0 else _) = _
+  by_cases h₁ : dec₁ (fun i => (y i).1) = (m₁,m₂) <;>
+    by_cases h₂ : dec₂ (fun i => (y i).2) = m₂ <;> simp_all [Prod.ext_iff,and_comm]
+
+/-- The active strict cuts suffice for the exact common/private code model. -/
+theorem pair_superposition_achievable (W : BroadcastChannel X Y₁ Y₂)
+    (Pux : ProbDist (U × X)) {R₁ R₂ : ℝ} (hR₁0 : 0 ≤ R₁) (hR₂0 : 0 ≤ R₂)
+    (hR₂ : R₂ = 0 ∨ R₂ < mutualInfo ((bcAuxJoint W Pux).map (fun z => (z.1.1, z.2.2))))
+    (hR₁ : R₁ = 0 ∨ R₁ < condMutualInfo ((bcAuxJoint W Pux).map (fun z => (z.1.2, z.2.1, z.1.1))))
+    (hRsum : R₂ = 0 ∨ R₁ + R₂ < mutualInfo ((bcAuxJoint W Pux).map (fun z => (z.1.2, z.2.1)))) :
+    IsCommonPrivateAchievable W (rates R₂ R₁ 0) := by
+  let J := bcAuxJoint W Pux
+  let I2 := mutualInfo (J.map (fun z => (z.1.1, z.2.2)))
+  let I1 := condMutualInfo (J.map (fun z => (z.1.2, z.2.1, z.1.1)))
+  let Isum := mutualInfo (J.map (fun z => (z.1.2, z.2.1)))
+  -- Pick a single positive gap `Δ` across all active (nonzero-rate) constraints
+  let g1 : ℝ := if R₁ = 0 then 1 else I1 - R₁
+  let g2 : ℝ := if R₂ = 0 then 1 else I2 - R₂
+  let g3 : ℝ := if R₂ = 0 then 1 else Isum - (R₁ + R₂)
+  have hg1 : 0 < g1 := by
+    dsimp only [g1]; split_ifs with h
+    · exact zero_lt_one
+    · linarith [hR₁.resolve_left h]
+  have hg2 : 0 < g2 := by
+    dsimp only [g2]; split_ifs with h
+    · exact zero_lt_one
+    · linarith [hR₂.resolve_left h]
+  have hg3 : 0 < g3 := by
+    dsimp only [g3]; split_ifs with h
+    · exact zero_lt_one
+    · linarith [hRsum.resolve_left h]
+  let ε : ℝ := min (min g1 g2) g3 / 5
+  have hε : 0 < ε := by dsimp only [ε]; positivity
+  refine ⟨fun j => ?_, fun δ hδ => ?_⟩
+  · fin_cases j
+    · exact hR₂0
+    · exact hR₁0
+    · exact le_rfl
+  have hδ5 : 0 < δ / 5 := by linarith
+  obtain ⟨N₁, hN₁⟩ := sup_aep_prob_tendsto_one W Pux hε hδ5
+  obtain ⟨N₂, hN₂⟩ := joint_aep_prob_tendsto_one (J.map (fun z => (z.1.1, z.2.2))) hε hδ5
+  obtain ⟨N₃, hN₃⟩ := exists_nat_ge (log2 (1 / (δ / 5)) / ε)
+  refine ⟨max (max N₁ N₂) N₃, fun n hn => ?_⟩
+  change ∃ C : CommonPrivateCode W n (messageCount n R₂) (messageCount n R₁)
+    (messageCount n 0), C.averageError ≤ δ
+  rw [messageCount_zero]
+  let M₁ := messageCount n R₁
+  let M₂ := messageCount n R₂
+  have hM₁ : 0 < M₁ := lt_of_lt_of_le Nat.zero_lt_one (le_max_left 1 _)
+  have hM₂ : 0 < M₂ := lt_of_lt_of_le Nat.zero_lt_one (le_max_left 1 _)
+  obtain ⟨enc, dec₁, dec₂, hbound⟩ := pair_superposition_random_coding_bound W Pux n M₁ M₂ hM₁ hM₂ ε
+  refine ⟨⟨fun m => enc m.2.1 m.1,fun y => ((dec₁ y).2,(dec₁ y).1),fun y => (dec₂ y,0)⟩, ?_⟩
+  rw [pair_code_error_eq W enc dec₁ dec₂]
+  have hn1 : N₁ ≤ n := le_trans (le_trans (le_max_left N₁ N₂) (le_max_left _ N₃)) hn
+  have hn2 : N₂ ≤ n := le_trans (le_trans (le_max_right N₁ N₂) (le_max_left _ N₃)) hn
+  have hn3 : log2 (1 / (δ / 5)) / ε ≤ (n : ℝ) :=
+    le_trans hN₃ (by exact_mod_cast le_trans (le_max_right _ N₃) hn)
+  have hpow_le : (2 : ℝ) ^ (-((n : ℝ) * ε)) ≤ δ / 5 := bc_two_rpow_neg_le_of_ge hε hδ5 hn3
+  have ht1 : 1 - ∑ t ∈ supTypicalSet W Pux n ε,
+      (iidDist (J.map (fun z => (z.1, z.2.1))) n).pmf (supZipEquiv U X Y₁ n t) ≤ δ / 5 := by
+    have := hN₁ n hn1; linarith
+  have ht2 : 1 - ∑ xy ∈ jointTypicalSet (J.map (fun z => (z.1.1, z.2.2))) n ε,
+      (jointIidDist (J.map (fun z => (z.1.1, z.2.2))) n).pmf xy ≤ δ / 5 := by
+    have := hN₂ n hn2; linarith
+  have ht3 : ((M₁ - 1 : ℕ) : ℝ) * (2 : ℝ) ^ (-((n : ℝ) * (I1 - 4 * ε))) ≤ δ / 5 := by
+    by_cases h0 : R₁ = 0
+    · have hM1_eq : M₁ = 1 := by dsimp only [M₁]; rw [h0]; simp
+      rw [hM1_eq]; simp; linarith
+    · have hgap : 5 * ε ≤ I1 - R₁ := by
+        have h1 : 5 * ε ≤ g1 := by
+          dsimp only [ε]
+          have := le_trans (min_le_left (min g1 g2) g3) (min_le_left g1 g2)
+          linarith
+        simpa [g1, h0] using h1
+      calc ((M₁ - 1 : ℕ) : ℝ) * (2 : ℝ) ^ (-((n : ℝ) * (I1 - 4 * ε)))
+        _ ≤ (2 : ℝ) ^ ((n : ℝ) * R₁) * (2 : ℝ) ^ (-((n : ℝ) * (I1 - 4 * ε))) :=
+            mul_le_mul_of_nonneg_right (bc_sub_one_max_floor_le n hR₁0) (by positivity)
+        _ = (2 : ℝ) ^ ((n : ℝ) * R₁ + -((n : ℝ) * (I1 - 4 * ε))) :=
+            (Real.rpow_add (by norm_num : (0 : ℝ) < 2) _ _).symm
+        _ ≤ (2 : ℝ) ^ (-((n : ℝ) * ε)) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith)
+        _ ≤ δ / 5 := hpow_le
+  have ht4 : (((M₂ - 1 : ℕ) * M₁ : ℕ) : ℝ) * (2 : ℝ) ^ (-((n : ℝ) * (Isum - 3 * ε))) ≤ δ / 5 := by
+    by_cases h0 : R₂ = 0
+    · have hM2_eq : M₂ = 1 := by dsimp only [M₂]; rw [h0]; simp
+      rw [hM2_eq]; simp; linarith
+    · have hgap : 5 * ε ≤ Isum - (R₁ + R₂) := by
+        have h1 : 5 * ε ≤ g3 := by dsimp only [ε]; linarith [min_le_right (min g1 g2) g3]
+        simpa [g3, h0] using h1
+      have hMprod : (((M₂ - 1 : ℕ) * M₁ : ℕ) : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) * (R₁ + R₂)) := by
+        rw [Nat.cast_mul]
+        calc ((M₂ - 1 : ℕ) : ℝ) * (M₁ : ℝ)
+          _ ≤ (2 : ℝ) ^ ((n : ℝ) * R₂) * (2 : ℝ) ^ ((n : ℝ) * R₁) :=
+              mul_le_mul (bc_sub_one_max_floor_le n hR₂0) (bc_max_one_floor_two_rpow_le n hR₁0)
+                (Nat.cast_nonneg _) (by positivity)
+          _ = (2 : ℝ) ^ ((n : ℝ) * (R₁ + R₂)) := by
+              rw [← Real.rpow_add (by norm_num : (0 : ℝ) < 2)]; congr 1; ring
+      calc (((M₂ - 1 : ℕ) * M₁ : ℕ) : ℝ) * (2 : ℝ) ^ (-((n : ℝ) * (Isum - 3 * ε)))
+        _ ≤ (2 : ℝ) ^ ((n : ℝ) * (R₁ + R₂)) * (2 : ℝ) ^ (-((n : ℝ) * (Isum - 3 * ε))) :=
+            mul_le_mul_of_nonneg_right hMprod (by positivity)
+        _ = (2 : ℝ) ^ ((n : ℝ) * (R₁ + R₂) + -((n : ℝ) * (Isum - 3 * ε))) :=
+            (Real.rpow_add (by norm_num : (0 : ℝ) < 2) _ _).symm
+        _ ≤ (2 : ℝ) ^ (-((n : ℝ) * ε)) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith)
+        _ ≤ δ / 5 := hpow_le
+  have ht5 : ((M₂ - 1 : ℕ) : ℝ) * (2 : ℝ) ^ (-((n : ℝ) * (I2 - 3 * ε))) ≤ δ / 5 := by
+    by_cases h0 : R₂ = 0
+    · have hM2_eq : M₂ = 1 := by dsimp only [M₂]; rw [h0]; simp
+      rw [hM2_eq]; simp; linarith
+    · have hgap : 5 * ε ≤ I2 - R₂ := by
+        have h1 : 5 * ε ≤ g2 := by
+          dsimp only [ε]
+          have := le_trans (min_le_left (min g1 g2) g3) (min_le_right g1 g2)
+          linarith
+        simpa [g2, h0] using h1
+      calc ((M₂ - 1 : ℕ) : ℝ) * (2 : ℝ) ^ (-((n : ℝ) * (I2 - 3 * ε)))
+        _ ≤ (2 : ℝ) ^ ((n : ℝ) * R₂) * (2 : ℝ) ^ (-((n : ℝ) * (I2 - 3 * ε))) :=
+            mul_le_mul_of_nonneg_right (bc_sub_one_max_floor_le n hR₂0) (by positivity)
+        _ = (2 : ℝ) ^ ((n : ℝ) * R₂ + -((n : ℝ) * (I2 - 3 * ε))) :=
+            (Real.rpow_add (by norm_num : (0 : ℝ) < 2) _ _).symm
+        _ ≤ (2 : ℝ) ^ (-((n : ℝ) * ε)) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith)
+        _ ≤ δ / 5 := hpow_le
+  linarith
+
+
+/-- The strong marginal mutual information agrees with the sum-rate
+information in the pair-decoding packing bound. -/
+theorem pairSuperposition_strongInputInfo (W : BroadcastChannel X Y₁ Y₂) (Pux : ProbDist (U × X)) :
+    mutualInfo ((bcAuxJoint W Pux).map (fun z => (z.1.2,z.2.1))) =
+      (marginalFst W).mutualInfo Pux.snd := by
+  rw [bcAuxJoint_map_XY1]
+  rfl
+
 end Packing
 
 end InfoTheory.PaperProofs.CorrelatedSourcesBcSeparation
