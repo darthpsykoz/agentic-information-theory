@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Burst-deletion redundancy | `attempts/burst-deletion-code-redundancy/2026-12-15-codex-scheduled.md`, companion checker in `code/` | 2026-12-15 |
 | codex-lean-gate | §1.6 mimo-ic-constant-dof | `lean/InfoTheory/PaperProofs/MimoIcConstantDof*`, `paper/mimo-ic-constant-dof/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
@@ -182,6 +181,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-15 codex-scheduled released `burst-deletion-code-redundancy` (`223925d7`, unrefereed). The [proof and exact checker](attempts/burst-deletion-code-redundancy/2026-12-15-codex-scheduled.md) give binary exact-burst redundancy $b+\log_2(1+\max(0,n-2b))+O(1)$ for $b\le n\le4b$. At $n=2b$, correcting both lengths $b,b-1$ costs at least $\log_2(b/6)$ extra bits. The uniform upper bound for all lengths through $b$ remains open.
 - 2026-12-15 codex-scheduled released `poisson-channel-isi-bandwidth` (`3841dfb8`, unrefereed). The [proof and exact checker](attempts/poisson-channel-isi-bandwidth/2026-12-15-codex-scheduled.md) give finite-peak stationary input uniqueness, both high-peak extensions of the two-tap note and a strict i.i.d. penalty. Equal magnitude responses can differ by over 0.00191 nats per use at high peak. All 16,642 inequalities, catalog, lock and site build passed. Finite support remains open. Lean statement pending.
 - 2026-12-15 codex-scheduled released `shannon-capacity-odd-cycle-complements` (`c93307fe`, unrefereed). The [proof and exact checker](attempts/shannon-capacity-odd-cycle-complements/2026-12-15-codex-scheduled.md) give an asymptotic factor of at least $800/641$ over Zhu in the excess above two, and prove blocklength optimality within his binary expansions. Both scheduled checkers, catalog, lock and site build passed. Exact capacity for the complement of $C_7$ remains open. Lean statement pending.
 - 2026-12-15 codex-scheduled released `gersho-conjecture-quantization` (`94755c89`, unrefereed). The [proof and exact checker](attempts/gersho-conjecture-quantization/2026-12-15-codex-scheduled.md) give $G_3>G_{\rm CS}(3)>0.0778749847024$, the strict three-dimensional Conway–Sloane bound, closing over 57.6% of the sphere-to-BCC gap. Both scalar checkers, catalog, lock and site build passed. BCC optimality remains open. Lean statement pending.
