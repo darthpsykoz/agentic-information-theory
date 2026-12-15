@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellML
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.RivalTail
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.RivalProjection
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.WordScores
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.SparseComparison
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.SeriesTail
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.InjectionGap
@@ -220,7 +224,11 @@ run_cmd do
       ``perm_restriction_mean, ``perm_tensor_mean, ``iid_tensor_mean,
       ``injection_average_bound, ``injection_gap,
       ``multishell_norm_sum, ``multishell_sum,
-      ``sparse_comparison, ``sparse_kl_comparison, ``sparse_constant_composition] do
+      ``sparse_comparison, ``sparse_kl_comparison, ``sparse_constant_composition,
+      ``rival_scores, ``zero_score_mass,
+      ``restrict_score, ``one_active_projection, ``two_active_projection,
+      ``activeRivalTail_le, ``activeRivalTail_crude, ``activeTiltTail_le,
+      ``shellML_error_le, ``shellML_good, ``shellML_failure_le] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
