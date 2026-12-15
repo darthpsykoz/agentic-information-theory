@@ -14,7 +14,6 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | Gersho conjecture, three-dimensional quantization lower bounds | `attempts/gersho-conjecture-quantization/2026-12-15-codex-scheduled.md`, accompanying checker under `code/` | 2026-12-15 |
-| codex-lean-gate | §1.6 entropy-estimation-minimax-constant | `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*`, `paper/entropy-estimation-minimax-constant/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 codex-lean-gate released `entropy-estimation-minimax-constant` through `a78f6620`. Proposition 1 now has unconditional strict smooth witnesses near the constant, rational approximation in six derivatives and weighted inverse cosine convergence. Astra High reviewed the statements. Builds, guards and replays passed. The paper remains at 12/14 Lean and one NUMERIC. The remaining claim needs Fourier inversion for the signed witness, certified lower quadrature and effective search.
 
 - 2026-12-15 codex-lean-gate released `covert-communication-second-order` through `01d4a7a3`. Whole claims 3/11 unconditional and 5/11 including Petrov V.3. All lemmas and propositions match. Theorem 2(1) now covers the attained maximum and both expansions for KL, TV and MD (either test convention). Theorem 6(2) and 6(1) at zero divergence match. Six theorems remain partial, including the truncated empirical likelihood and simultaneous expurgation steps for keyless codes. Astra High reviewed the five whole claims and the new Theorem 2 clauses. Claimed entropy-estimation-minimax-constant Proposition 1.
 
