@@ -1,3 +1,8 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReceiveFrameComplement
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerVolumeReindex
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianReferenceBounds
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.CanonicalComplement
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoCrossInterferenceSplit
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.CanonicalPairEntropy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoCrossSplitLaw
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.FlagReceiveFrames
@@ -777,7 +782,12 @@ run_cmd do
       ``reverse_hull_frames,
       ``flag_receive_layers_orthogonal, ``flag_receive_frame_orthonormal,
       ``mimoSmoothedCrossLaw_eq_draw,
-      ``canonical_entropy_eq_positive_reference, ``canonical_pair_entropy_chain] do
+      ``canonical_entropy_eq_positive_reference, ``canonical_pair_entropy_chain,
+      ``mimoNoisyInterferenceLaw_split,
+      ``canonical_independent_complement_lower,
+      ``vectorGaussian_standard_kl_ne_top,
+      ``layerVolumeReindex_map,
+      ``receive_frame_complement] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
