@@ -349,12 +349,46 @@ theorem dummyPadding_transfer {n k K T : ℕ} (hk : k ≤ n) (hkK : k ≤ K) (hK
   obtain ⟨hfill,hf,hfn⟩ := fillDecoder_kernel hA hq hqn
   exact ⟨P σ,fillDecoder k A (Q σ),hf,hfn,havg.trans (originalDecoderSuccess_mono hp _ hfill)⟩
 
+/-- Actual output simulation from a seed of independent positive-pool
+bits. The known dummy mask and the seed can be prepared before decoding. -/
+def simulateDummyWord {J Test : Type*} [DecidableEq J]
+    (pool : Test → Finset J) (D : Finset J) (seed y : Test → Bool) : Test → Bool :=
+  fun j => if (pool j ∩ D).Nonempty then seed j else y j
+
+/-- The executable coordinatewise simulation realizes the exact
+probability kernel used in the padding proof. -/
+theorem simulateDummyWord_mass {J Test : Type*} [DecidableEq J] [Fintype Test]
+    [DecidableEq Test] (p : ℝ) (pool : Test → Finset J) (D : Finset J) (y z : Test → Bool) :
+    (∑ seed : Test → Bool,
+      if simulateDummyWord pool D seed y = z then ∏ j, (if seed j then 1-p else p) else 0) =
+        dummySimulationMass p pool D y z := by
+  classical
+  have hFactor (seed : Test → Bool) :
+      (if simulateDummyWord pool D seed y = z then ∏ j, (if seed j then 1-p else p) else 0) =
+      ∏ j, if (if (pool j ∩ D).Nonempty then seed j else y j) = z j then
+        (if seed j then 1-p else p) else 0 := by
+    rw [Fintype.prod_ite_zero]
+    simp only [funext_iff,simulateDummyWord]
+  simp only [hFactor,dummySimulationMass]
+  rw [← Fintype.piFinset_univ,Finset.sum_prod_piFinset
+    (g := fun j bit => if (if (pool j ∩ D).Nonempty then bit else y j) = z j then
+      (if bit then 1-p else p) else 0)]
+  refine Finset.prod_congr rfl fun j _ => ?_
+  rw [Fintype.sum_bool]
+  by_cases hm : (pool j ∩ D).Nonempty
+  · cases z j <;> simp [dummyRowMass,hm]
+  · by_cases hy : z j = y j
+    · rw [hy]
+      simp [dummyRowMass,hm]
+    · simp [dummyRowMass,hm,hy,Ne.symm hy]
+
 open Lean in
 run_cmd do
   for decl in #[``uniformPermutation_supportAverage, ``dummySimulationMass_nonneg,
       ``dummySimulationMass_sum, ``dummySimulation_pushforward,
       ``paddedDecoder_successAt, ``paddedDecoder_subprobability,
-      ``dummyPadding_success_average, ``fillDecoder_kernel, ``originalDecoderSuccess_mono, ``dummyPadding_transfer] do
+      ``dummyPadding_success_average, ``fillDecoder_kernel, ``originalDecoderSuccess_mono, ``dummyPadding_transfer,
+      ``simulateDummyWord_mass] do
     let forbidden := (← Lean.collectAxioms decl).filter
       (· ∉ [``propext, ``Classical.choice, ``Quot.sound])
     unless forbidden.isEmpty do

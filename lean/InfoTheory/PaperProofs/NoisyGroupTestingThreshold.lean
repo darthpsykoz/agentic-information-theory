@@ -21,6 +21,7 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.DummyPadding
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.PaddingSparsity
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.SpexRecovery
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.PhaseRegimes
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.PhaseBoundaries
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
@@ -523,6 +524,120 @@ theorem groupTesting_exactRecovery_tests_sharp {θ p : ℝ} (hθ : θ ∈ Set.Io
   have ht : t n (D n)-C ≤ cost n (D n) := le_max_right _ _
   change t n (D n) < β
   linarith only [ht,hn]
+
+private theorem threshold_eq_of_pool_max {θ p x : ℝ} (hx : x ∈ Set.Icc (Real.log 2) 1)
+    (hmax : ∀ y ∈ Set.Icc (Real.log 2) 1,
+      min (rowInformation p y/(1-θ)) (rowDeletion θ p y) ≤
+        min (rowInformation p x/(1-θ)) (rowDeletion θ p x)) :
+    threshold θ p = min (rowInformation p x/(1-θ)) (rowDeletion θ p x) := by
+  refine IsGreatest.csSup_eq ⟨⟨x,hx,rfl⟩,?_⟩
+  rintro _ ⟨y,hy,rfl⟩
+  exact hmax y hy
+
+/-- The information-limited branch of Proposition 1. -/
+theorem groupTesting_phase_information {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) (1/2))
+    (θ : Set.Ioo (0 : ℝ) 1) (h : θ ≤ informationCriticalExponent hp) :
+    (1-(θ : ℝ))*threshold θ p/Real.log 2 = 1-binaryEntropy p/Real.log 2 ∧
+      ∀ x ∈ Set.Icc (Real.log 2) 1, x ≠ Real.log 2 →
+        min (rowInformation p x/(1-θ)) (rowDeletion θ p x) < threshold θ p := by
+  have hsign := (criticalExponents_signs hp θ).1.mp h
+  obtain ⟨hv,hs⟩ := rowObjective_information_limited θ.2 hp (sub_nonneg.mp hsign)
+  have hl : Real.log 2 ∈ Set.Icc (Real.log 2) 1 :=
+    ⟨le_rfl,(Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)).trans (by norm_num)⟩
+  have hB := threshold_eq_of_pool_max (θ := θ) (p := p) hl (fun y hy => by
+    by_cases he : y = Real.log 2
+    · rw [he]
+    · exact (hs y hy he).le)
+  refine ⟨?_,fun y hy he => (hs y hy he).trans_eq hB.symm⟩
+  rw [hB.trans hv,rowInformation_at_balanced]
+  have hτ := sub_pos.mpr θ.2.2
+  have hL := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  field_simp [hτ.ne',hL.ne']
+
+/-- The balanced branch has exactly one crossing on the rising deletion
+segment and a unique optimal normalized pool size. -/
+theorem groupTesting_phase_balanced {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) (1/2))
+    (θ : Set.Ioo (0 : ℝ) 1)
+    (h₀ : informationCriticalExponent hp < θ) (h₁ : θ < deletionCriticalExponent hp) :
+    ∃ x ∈ Set.Ioo (Real.log 2) (deletionOptimizer hp θ : ℝ),
+      rowInformation p x/(1-θ) = rowDeletion θ p x ∧
+      (∀ y ∈ Set.Icc (Real.log 2) (deletionOptimizer hp θ : ℝ),
+        rowInformation p y/(1-θ) = rowDeletion θ p y → y = x) ∧
+      threshold θ p = rowInformation p x/(1-θ) ∧
+      (1-(θ : ℝ))*threshold θ p/Real.log 2 < 1-binaryEntropy p/Real.log 2 ∧
+      ∀ y ∈ Set.Icc (Real.log 2) 1, y ≠ x →
+        min (rowInformation p y/(1-θ)) (rowDeletion θ p y) < threshold θ p := by
+  obtain ⟨_,hleft,hright,_⟩ := criticalExponents_signs hp θ
+  obtain ⟨hxF,_,hz⟩ := deletionOptimizer_spec hp θ
+  obtain ⟨x,hx,he,hunique,hlow,hs⟩ := rowObjective_balanced θ.2 hp hxF hz
+    (sub_neg.mp (hleft.mp h₀)) (sub_pos.mp (hright.mp h₁))
+  have hx' : x ∈ Set.Icc (Real.log 2) 1 := ⟨hx.1.le,hx.2.le.trans hxF.2.le⟩
+  have hB := threshold_eq_of_pool_max (θ := θ) (p := p) hx' (fun y hy => by
+    by_cases h : y = x
+    · rw [h]
+    · exact (hs y hy h).le)
+  have hBI := hB.trans (min_eq_left he.le)
+  refine ⟨x,hx,he,hunique,hBI,?_,fun y hy h => (hs y hy h).trans_eq hB.symm⟩
+  have hτ := sub_pos.mpr θ.2.2
+  have hL := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  have hlt : threshold θ p < rowInformation p (Real.log 2)/(1-θ) := hB.trans_lt hlow
+  have h' := div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hlt hτ) hL
+  rw [rowInformation_at_balanced] at h'
+  convert h' using 1
+  field_simp [hτ.ne',hL.ne']
+
+/-- The deletion-limited branch of Proposition 1. -/
+theorem groupTesting_phase_deletion {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) (1/2))
+    (θ : Set.Ioo (0 : ℝ) 1) (h : deletionCriticalExponent hp ≤ θ) :
+    let x := (deletionOptimizer hp θ : ℝ)
+    x ∈ Set.Ioo (Real.log 2) 1 ∧ threshold θ p = rowDeletion θ p x ∧
+      (1-(θ : ℝ))*threshold θ p/Real.log 2 < 1-binaryEntropy p/Real.log 2 ∧
+      ∀ y ∈ Set.Icc (Real.log 2) 1, y ≠ x →
+        min (rowInformation p y/(1-θ)) (rowDeletion θ p y) < threshold θ p := by
+  intro x
+  obtain ⟨hx,hm,_⟩ := deletionOptimizer_spec hp θ
+  have hsign := sub_nonpos.mp ((criticalExponents_signs hp θ).2.2.2.mp h)
+  obtain ⟨he,hlow,hs⟩ := rowObjective_deletion_limited θ.2 hp hx hm hsign
+  have hB := threshold_eq_of_pool_max (θ := θ) (p := p) (show x ∈ Set.Icc (Real.log 2) 1 from ⟨hx.1.le,hx.2.le⟩)
+    (fun y hy => by
+      by_cases he : y = x
+      · rw [he]
+      · exact (hs y hy he).le)
+  refine ⟨hx,hB.trans he,?_,fun y hy he => (hs y hy he).trans_eq hB.symm⟩
+  have hτ := sub_pos.mpr θ.2.2
+  have hL := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  have hlt := div_lt_div_of_pos_right (mul_lt_mul_of_pos_left (hB.trans_lt hlow) hτ) hL
+  rw [rowInformation_at_balanced] at hlt
+  convert hlt using 1
+  field_simp [hτ.ne',hL.ne']
+
+/-- A decoder in the printed model may output a set of any cardinality.
+Its restriction to the true support size has total mass at most one.
+Completing that family retains the strong converse. -/
+theorem strongConverse_randomized_subprobability {θ p ε : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
+    {γ : ℝ} (hγ : 0 < γ) :
+    ∀ᶠ n : ℕ in atTop, ∀ (T : ℕ)
+      (μ : MeasureTheory.Measure (Fin T → Finset (Fin n))) [MeasureTheory.IsProbabilityMeasure μ]
+      (decoder : (Fin T → Finset (Fin n)) → Finset (Fin n) → (Fin T → Bool) → ℝ),
+      let k := ⌊(n : ℝ)^θ⌋₊
+      (T : ℝ) ≤ (1-ε)*k*Real.log n/threshold θ p →
+      (∀ pool S y, 0 ≤ decoder pool S y) → (∀ pool y, ∑ S ∈ supports k, decoder pool S y ≤ 1) →
+      (∫ pool, originalDecoderSuccess p pool k (decoder pool) ∂μ) ≤ γ := by
+  classical
+  filter_upwards [strongConverse_randomized hθ hp hε hγ] with n hn T μ hμ decoder k hT hd hnorm
+  have hk : k ≤ n := floorSparsity_le hθ n
+  have hne : (supports k : Finset (Finset (Fin n))).Nonempty := by
+    apply Finset.card_pos.mp
+    simpa [supports] using Nat.choose_pos hk
+  obtain ⟨A,hA⟩ := hne
+  let completed := fun pool => fillDecoder k A (decoder pool)
+  have hK pool := fillDecoder_kernel hA (hd pool) (hnorm pool)
+  have hmono : (∫ pool, originalDecoderSuccess p pool k (decoder pool) ∂μ) ≤
+      ∫ pool, originalDecoderSuccess p pool k (completed pool) ∂μ :=
+    MeasureTheory.integral_mono MeasureTheory.Integrable.of_finite MeasureTheory.Integrable.of_finite
+      (fun pool => originalDecoderSuccess_mono ⟨hp.1.le,hp.2.le.trans (by norm_num)⟩ pool (hK pool).1)
+  exact hmono.trans (hn T μ completed hT (fun pool => (hK pool).2.1) (fun pool => (hK pool).2.2))
 
 open Lean Elab Command in
 run_cmd do
