@@ -1,3 +1,9 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoDirectInterferenceDPI
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.VarianceEntropyLower
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedEntropyLower
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockSmoothingEnergy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoDirectSplitDPI
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoDirectPostprocess
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.OperationalConverseCapacity
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockPowerEntropy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalNoiseBlockSplit
@@ -625,7 +631,13 @@ run_cmd do
       ``physicalNoiseStandardCoordinates_law, ``physicalNoiseMatrix_apply, ``physical_noise_split,
       ``physical_noise_split_half, ``physical_noise_split_half_all_blocks,
       ``map_density_equiv, ``block_scaled_gaussian_entropy,
-      ``mimoSumCapacity_le_of_finite_code_bounds, ``upper_dof_of_finite_code_bounds] do
+      ``mimoSumCapacity_le_of_finite_code_bounds, ``upper_dof_of_finite_code_bounds,
+      ``independentPostprocessJoint_probability, ``independentPostprocessJoint_information_le, ``mimo_direct_information_of_postprocess,
+      ``directSmoothedInputJoint_probability, ``directRealObservation_postprocess, ``directRealObservation_information_le,
+      ``vectorGaussian_coordinate_sq_integral, ``smoothedBlock_energy_le,
+      ``bounded_density_ajn_entropy_lower,
+      ``gaussianDensityCeiling_pos, ``varianceConditional_entropy_lower,
+      ``directRealObservation_probability, ``directInterferedObservation_information_le] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
