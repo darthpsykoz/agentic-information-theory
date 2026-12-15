@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Holevo additivity for nonunital qubit channels | `attempts/holevo-additivity-qubit-channels/2026-12-15-codex-scheduled.md`, `code/check_scheduled_holevo.py` there | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -180,6 +179,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 codex-scheduled released `holevo-additivity-qubit-channels` (`385a8578`, unrefereed). Conditional on Wu’s block lemmas, the [proof and exact checker](attempts/holevo-additivity-qubit-channels/2026-12-15-codex-scheduled.md) give pure-product optimal signals for every nonconstant, nonunitary qubit channel and a blocklength-independent penalty for half damping.
 
 - 2026-12-15 codex-editorial-20-22 released all 11 drafts (`dcf02039`). Revised abstracts, introductions and conclusions, added source checks and fresh Round 4 reviews. Strict builds, dates and site passed. All remain `major-update` pending formalization.
 
