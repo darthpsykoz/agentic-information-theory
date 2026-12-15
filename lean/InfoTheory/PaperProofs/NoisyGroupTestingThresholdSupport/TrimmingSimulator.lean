@@ -154,7 +154,7 @@ theorem trimDecoder_normalized {n k : ℕ} {Test : Type*} [Fintype Test] [Decida
   rw [Finset.sum_comm]
   simp_rw [← Finset.mul_sum, hd, mul_one, trimSimulatorMass_sum]
 
-private theorem originalSuccessAt_le_one {n k : ℕ} {Test : Type*} [Fintype Test] [DecidableEq Test]
+theorem originalSuccessAt_le_one {n k : ℕ} {Test : Type*} [Fintype Test] [DecidableEq Test]
     (p : ℝ) (hp : p ∈ Icc (0 : ℝ) 1) (pool : Test → Finset (Fin n))
     (decoder : Finset (Fin n) → (Test → Bool) → ℝ)
     (hd : ∀ S y, 0 ≤ decoder S y) (hnorm : ∀ y, ∑ S ∈ supports k, decoder S y ≤ 1)

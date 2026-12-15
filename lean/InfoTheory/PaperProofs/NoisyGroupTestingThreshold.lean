@@ -19,6 +19,7 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.GlobalInformatio
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.SupportCountRate
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.DummyPadding
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.PaddingSparsity
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.SpexRecovery
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
@@ -347,6 +348,180 @@ theorem rateBudget_strongConverseSlack {θ p R : ℝ} (hθ : θ ∈ Set.Ioo (0 :
     R*(1-ε)/B*((k : ℝ)*Real.log n) at h'
   convert h'.le using 1
   ring
+
+/-- The actual floor-sparse recovery problem admits every fixed multiplier
+above the threshold, conditional on the published statistical guarantee. -/
+theorem groupTesting_above_threshold {θ p β ε : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedSpexFixedSlackSuccess θ p)
+    (hβ : 1/threshold θ p < β) (hε : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, ∃ D : RecoveryDesign n ⌊(n : ℝ)^θ⌋₊,
+      (D.tests : ℝ) ≤ β*⌊(n : ℝ)^θ⌋₊*Real.log n ∧ 1-ε ≤ D.success p := by
+  obtain ⟨x,hx,β',hβ',hb',hI,hLocal⟩ := threshold_spex_parameters hθ hp hβ
+  have hx₀ : 0 < x := (Real.log_pos (by norm_num)).trans_le hx.1
+  exact spex_floor_recovery_at_budget hθ hp cited hx₀ hb' hβ'.2 hI hLocal hε
+
+/-- Every positive rate below the formula is achieved by a single sequence
+of designs and decoders, conditional on the statistical SPEX theorem. -/
+theorem groupTesting_rate_achievable {θ p R : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedSpexFixedSlackSuccess θ p)
+    (hR : 0 < R) (hbelow : R < (1-θ)*threshold θ p/Real.log 2) :
+    GroupTestingRateAchievable θ p R := by
+  let B := threshold θ p
+  let b := (1-θ)/Real.log 2
+  let k (n : ℕ) := ⌊(n : ℝ)^θ⌋₊
+  let budget (n : ℕ) := Real.log (n.choose (k n) : ℝ)/Real.log 2/R
+  let A (n : ℕ) := {D : RecoveryDesign n (k n) // (D.tests : ℝ) ≤ budget n}
+  have hB : 0 < B := threshold_pos hθ hp
+  have hR' : R < b*B := by simpa [B,b,mul_div_right_comm] using hbelow
+  have hbr : 1/B < b/R := (div_lt_div_iff₀ hB hR).mpr (by simpa using hR')
+  obtain ⟨β,hβ,hbβ⟩ := exists_between hbr
+  have hβb : β*R < b := (lt_div_iff₀ hR).mp hbβ
+  have hL : Tendsto (fun n : ℕ => Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hevent : ∀ᶠ n : ℕ in atTop, β*(k n : ℝ)*Real.log n ≤ budget n := by
+    filter_upwards [(supportCount_bits_normalization hθ).eventually_const_lt hβb,
+      hL.eventually_ge_atTop 1,eventually_ge_atTop (1 : ℕ)] with n h hh hn
+    have hk : (0 : ℝ) < k n := by
+      change (0 : ℝ) < (⌊(n : ℝ)^θ⌋₊ : ℝ)
+      exact_mod_cast Nat.floor_pos.mpr (Real.one_le_rpow (by exact_mod_cast hn) hθ.1.le)
+    have h' := (lt_div_iff₀ (mul_pos hk (zero_lt_one.trans_le hh))).mp h
+    apply (le_div_iff₀ hR).mpr
+    change β*R*((k n : ℝ)*Real.log n) < Real.log (n.choose (k n) : ℝ)/Real.log 2 at h'
+    convert h'.le using 1
+    ring
+  have hne (n : ℕ) : Nonempty (A n) := by
+    obtain ⟨D,hD⟩ := exists_zero_test_design (floorSparsity_le hθ n)
+    refine ⟨⟨D,?_⟩⟩
+    rw [hD,Nat.cast_zero]
+    have hpos : (1 : ℝ) ≤ n.choose (k n) := by exact_mod_cast Nat.choose_pos (floorSparsity_le hθ n)
+    exact div_nonneg (div_nonneg (Real.log_nonneg hpos) (Real.log_nonneg (by norm_num))) hR.le
+  let cost := fun n (D : A n) => 1-D.1.success p
+  have hnn (n) (D : A n) : 0 ≤ cost n D :=
+    sub_nonneg.mpr (D.1.success_le_one ⟨hp.1.le,hp.2.le.trans (by norm_num)⟩ (floorSparsity_le hθ n))
+  have htol (ε : ℝ) (hε : 0 < ε) : ∀ᶠ n : ℕ in atTop, ∃ D, cost n D ≤ ε := by
+    filter_upwards [hevent,groupTesting_above_threshold hθ hp cited hβ hε] with n hh hD
+    obtain ⟨D,hT,hS⟩ := hD
+    exact ⟨⟨D,hT.trans hh⟩, by change 1-D.success p ≤ ε; linarith only [hS]⟩
+  obtain ⟨D,hD⟩ := select_vanishing_cost hne cost hnn htol
+  refine ⟨hR,fun n => (D n).1.pointMass,fun n => (D n).2,?_⟩
+  simpa [cost] using (tendsto_const_nhds (x := (1 : ℝ))).sub hD
+
+/-- The full strong converse gives the operational capacity upper bound. -/
+theorem groupTesting_rate_le_limit {θ p R : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (h : GroupTestingRateAchievable θ p R) :
+    R ≤ (1-θ)*threshold θ p/Real.log 2 := by
+  obtain ⟨_,D,hD,hT⟩ := h
+  by_contra! hR
+  obtain ⟨ε,hε,hevent⟩ := rateBudget_strongConverseSlack hθ hp hR
+  have hhigh := hT.eventually_const_lt (show (1/2 : ℝ) < 1 by norm_num)
+  have hlow := strongConverse_randomized hθ hp hε (show 0 < (1/2 : ℝ) by norm_num)
+  obtain ⟨n,hn,hl,hh⟩ := (hevent.and (hlow.and hhigh)).exists
+  let d := D n
+  letI := d.probability
+  exact (not_lt_of_ge (hl d.tests d.law d.decoder ((hD n).trans hn) d.nonneg d.normalized)) hh
+
+/-- Exact statistical capacity conditional on the published SPEX success
+guarantee. -/
+theorem groupTesting_capacity {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedSpexFixedSlackSuccess θ p) :
+    groupTestingCapacity θ p = (1-θ)*threshold θ p/Real.log 2 := by
+  let C := (1-θ)*threshold θ p/Real.log 2
+  let rates := {R | GroupTestingRateAchievable θ p R}
+  have hC : 0 < C := div_pos (mul_pos (sub_pos.mpr hθ.2) (threshold_pos hθ hp))
+      (Real.log_pos (by norm_num))
+  have hbound (R : ℝ) (hR : R ∈ rates) : R ≤ C := groupTesting_rate_le_limit hθ hp hR
+  have hne : rates.Nonempty :=
+    ⟨C/2,groupTesting_rate_achievable hθ hp cited (by positivity) (by linarith)⟩
+  have hb : BddAbove rates := ⟨C,hbound⟩
+  apply le_antisymm (csSup_le hne hbound)
+  apply le_of_not_gt
+  intro h
+  obtain ⟨r,hr,hcr⟩ := exists_between (show max (sSup rates) 0 < C from max_lt h hC)
+  have hr₀ : 0 < r := (le_max_right _ _).trans_lt hr
+  have hmem : r ∈ rates := groupTesting_rate_achievable hθ hp cited hr₀ hcr
+  exact (not_lt_of_ge (le_csSup hb hmem)) ((le_max_left _ _).trans_lt hr)
+
+/-- Every successful sequence eventually exceeds every smaller fixed test
+multiplier. The conclusion applies to randomized designs. -/
+theorem groupTesting_exactRecovery_tests_lower {θ p β : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (hβ : β < 1/threshold θ p)
+    (D : ∀ n : ℕ, RandomizedRecoveryDesign n ⌊(n : ℝ)^θ⌋₊)
+    (hD : Tendsto (fun n => (D n).success p) atTop (𝓝 1)) :
+    ∀ᶠ n : ℕ in atTop,
+      β < ((D n).tests : ℝ)/((⌊(n : ℝ)^θ⌋₊ : ℝ)*Real.log n) := by
+  let B := threshold θ p
+  have hB : 0 < B := threshold_pos hθ hp
+  have hmul : β*B < 1 := (lt_div_iff₀ hB).mp hβ
+  let ε := min (1/2) ((1-β*B)/2)
+  have hε : ε ∈ Set.Ioo (0 : ℝ) 1 :=
+    ⟨lt_min (by norm_num) (by linarith), (min_le_left _ _).trans_lt (by norm_num)⟩
+  have hβ' : β < (1-ε)/B := (lt_div_iff₀ hB).mpr
+    (by linarith only [hmul,min_le_right (1/2 : ℝ) ((1-β*B)/2)])
+  have hL : Tendsto (fun n : ℕ => Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  filter_upwards [strongConverse_randomized hθ hp hε (show (0 : ℝ) < 1/2 by norm_num),
+    hD.eventually_const_lt (show (1/2 : ℝ) < 1 by norm_num),
+    eventually_ge_atTop (1 : ℕ),hL.eventually_ge_atTop 1] with n hn hS hn₁ hLn
+  let d := D n
+  letI := d.probability
+  let k := ⌊(n : ℝ)^θ⌋₊
+  have hk : (0 : ℝ) < k := by
+    change (0 : ℝ) < (⌊(n : ℝ)^θ⌋₊ : ℝ)
+    exact_mod_cast Nat.floor_pos.mpr (Real.one_le_rpow (by exact_mod_cast hn₁) hθ.1.le)
+  have hden := mul_pos hk (zero_lt_one.trans_le hLn)
+  by_contra! h
+  have hT : (d.tests : ℝ) ≤ (1-ε)*k*Real.log n/B := by
+    calc
+      _ ≤ β*((k : ℝ)*Real.log n) := (div_le_iff₀ hden).mp h
+      _ ≤ (1-ε)/B*((k : ℝ)*Real.log n) := mul_le_mul_of_nonneg_right hβ'.le hden.le
+      _ = _ := by ring
+  exact (not_lt_of_ge (hn d.tests d.law d.decoder hT d.nonneg d.normalized)) hS
+
+/-- There is a single successful sequence whose test count has the
+optimal first-order coefficient. -/
+theorem groupTesting_exactRecovery_tests_sharp {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedSpexFixedSlackSuccess θ p) :
+    ∃ D : ∀ n : ℕ, RecoveryDesign n ⌊(n : ℝ)^θ⌋₊,
+      Tendsto (fun n => (D n).success p) atTop (𝓝 1) ∧
+        Tendsto (fun n => ((D n).tests : ℝ)/((⌊(n : ℝ)^θ⌋₊ : ℝ)*Real.log n))
+          atTop (𝓝 (1/threshold θ p)) := by
+  let C := 1/threshold θ p
+  let k (n : ℕ) := ⌊(n : ℝ)^θ⌋₊
+  let A (n : ℕ) := RecoveryDesign n (k n)
+  let t := fun n (D : A n) => (D.tests : ℝ)/((k n : ℝ)*Real.log n)
+  let cost := fun n (D : A n) => max (1-D.success p) (t n D-C)
+  have hne (n : ℕ) : Nonempty (A n) := by
+    obtain ⟨D,_⟩ := exists_zero_test_design (floorSparsity_le hθ n)
+    exact ⟨D⟩
+  have herror (n : ℕ) (D : A n) : 0 ≤ 1-D.success p :=
+    sub_nonneg.mpr (D.success_le_one ⟨hp.1.le,hp.2.le.trans (by norm_num)⟩ (floorSparsity_le hθ n))
+  have hnn (n) (D : A n) : 0 ≤ cost n D := (herror n D).trans (le_max_left _ _)
+  have hL : Tendsto (fun n : ℕ => Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have htol (ε : ℝ) (hε : 0 < ε) : ∀ᶠ n : ℕ in atTop, ∃ D, cost n D ≤ ε := by
+    filter_upwards [groupTesting_above_threshold hθ hp cited (show C < C+ε by linarith) hε,
+      eventually_ge_atTop (1 : ℕ),hL.eventually_ge_atTop 1] with n hD hn hLn
+    obtain ⟨D,hT,hS⟩ := hD
+    have hk : (0 : ℝ) < k n := by
+      change (0 : ℝ) < (⌊(n : ℝ)^θ⌋₊ : ℝ)
+      exact_mod_cast Nat.floor_pos.mpr (Real.one_le_rpow (by exact_mod_cast hn) hθ.1.le)
+    have hden := mul_pos hk (zero_lt_one.trans_le hLn)
+    have ht : t n D ≤ C+ε := (div_le_iff₀ hden).mpr (by simpa only [mul_assoc] using hT)
+    exact ⟨D,max_le (by linarith only [hS]) (by linarith only [ht])⟩
+  obtain ⟨D,hD⟩ := select_vanishing_cost hne cost hnn htol
+  have h0 : Tendsto (fun n => 1-(D n).success p) atTop (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hD
+      (fun n => herror n (D n)) (fun n => le_max_left _ _)
+  have h1 : Tendsto (fun n => (D n).success p) atTop (𝓝 1) := by
+    simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub h0
+  have hr : Tendsto (fun n => ((D n).pointMass).success p) atTop (𝓝 1) := by simpa using h1
+  refine ⟨D,h1,tendsto_order.mpr ⟨fun β hβ => groupTesting_exactRecovery_tests_lower hθ hp hβ
+    (fun n => (D n).pointMass) hr,?_⟩⟩
+  intro β hβ
+  filter_upwards [hD.eventually_lt_const (sub_pos.mpr hβ)] with n hn
+  have ht : t n (D n)-C ≤ cost n (D n) := le_max_right _ _
+  change t n (D n) < β
+  linarith only [ht,hn]
 
 open Lean Elab Command in
 run_cmd do
