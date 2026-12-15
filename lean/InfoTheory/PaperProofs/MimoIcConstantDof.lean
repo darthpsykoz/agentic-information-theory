@@ -1,3 +1,13 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TreatingInterference
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.InformationScoreAC
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.InformationScore
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TestRates
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.IidThreshold
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TinEnsemble
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TinSelection
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TinNoise
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TestDecoder
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.CodebookDraw
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.JacobianCriterion
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.JacobianNecessary
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ChartVariation
@@ -256,7 +266,19 @@ run_cmd do
       ``exists_free_variations,
       ``chartLink_variation,
       ``jacobian_necessary,
-      ``jacobian_criterion, ``jacobian_generic] do
+      ``jacobian_criterion, ``jacobian_generic,
+      ``independent_select, ``independent_select_extra, ``inputOutputLaw_prob,
+      ``intended_symbol, ``competing_symbol, ``iid_pair_map,
+      ``exists_test_decoder, ``test_decoder_error,
+      ``tinNoiseLaw_map_add, ``coherentGaussianDensity_setIntegral_eq_tinNoise,
+      ``exists_good_book, ``measurable_tinOutput, ``tinOutput_block,
+      ``tinJointLaw_prob, ``measurable_tinCandidates, ``tin_user_error,
+      ``tin_power, ``tinFailure_measurable, ``tin_average_error, ``tin_block_feasible,
+      ``iid_exp_moment, ``iid_threshold_Q, ``iid_threshold_P, ``iid_threshold,
+      ``eventually_rate_test,
+      ``exists_information_score_of_not_ac,
+      ``exists_information_score_of_ac,
+      ``tin_achievable_of_scores, ``treating_interference_as_noise] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
