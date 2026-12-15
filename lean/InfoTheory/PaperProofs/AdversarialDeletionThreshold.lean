@@ -33,6 +33,8 @@ import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SubintervalDef
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignatureCount
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignaturePigeonhole
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairMain
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiDirectActual
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairUniqueShortening
 
 /-! Scalar checks for the single-ended and two-ended adversarial deletion converses. -/
 
@@ -419,6 +421,88 @@ theorem positiveBinaryRate_listSizeLowerBound
   have h := hlower ε hε (L + 1) (by omega) hmargin
   simpa using h
 
+/-- Theorem 1 at the explicit gains used for every binary list size at least two. -/
+def FixedListCommonSubsequenceBound : Prop :=
+  ∀ j : ℕ, 3≤j → ∃ A : ℝ, ∀ᶠ n : ℕ in atTop,
+    ∀ C : Finset (List Bool), (∀ w∈C,w.length=n) →
+      2^(log2 (n : ℝ)^A) < (C.card : ℝ) →
+        ∃ S : Finset (List Bool), S⊆C ∧ j≤S.card ∧ ∃ z : List Bool,
+          (1/2+deletionMargin j)*(n : ℝ)≤(z.length : ℝ) ∧ ∀ w∈S,z.Sublist w
+
+/-- The side and master inequalities ensure that the closed binary deletion
+cutoff is positive. -/
+theorem listGain_lt_one {j : ℕ} (hj : 3≤j) : listGain j < 1 := by
+  let J : ℝ := j
+  let m := middleFraction j
+  let t := 1/2-m
+  let D := t/(J^2*(J-1))
+  let c := 1/J-(J-1)*D/t
+  let k := ((J-1)*D/t)/c
+  let r := listGain j
+  have h := listParameters hj
+  change m ∈ Set.Ioo (0 : ℝ) 1 ∧ 0<D ∧ 0<t ∧ 0<r ∧
+      t+m*D≤(1-m)/2 ∧ 0<c ∧ 0<k ∧ k≤1 ∧ D≤k*(1-D) ∧
+      (m*k)^(1-1/J)*r^(1/J) < m*D-(2*m+2+1/c)*r at h
+  obtain ⟨hm,hD,ht,hr,hside,hc,hk,hk₁,hDk,hmaster⟩ := h
+  have hnonneg : 0≤(m*k)^(1-1/J)*r^(1/J) :=
+    mul_nonneg (Real.rpow_nonneg (mul_nonneg hm.1.le hk.le) _) (Real.rpow_nonneg hr.le _)
+  have hc₀ : 0≤1/c := by positivity
+  have hcoef : 1≤2*m+2+1/c := by linarith [hm.1]
+  have hrS := mul_le_mul_of_nonneg_right hcoef hr.le
+  have hSB : m*D<1/2 := by linarith [hm.1]
+  change r<1
+  linarith
+
+/-- The full fixed-list-size operational implication in Theorem 3(1),
+including uniform blocklength and the exact closed endpoint. -/
+theorem binaryFixedList_operationalConsequence (hMulti : FixedListCommonSubsequenceBound)
+    (L : ℕ) (hL : 2≤L) :
+    let θ := 1/2-deletionMargin (L+1)
+    (∃ A : ℝ, ∀ᶠ n : ℕ in atTop, ∀ δ ∈ Set.Icc θ 1,
+      (maxDeletionListSize Bool n ⌊δ*(n : ℝ)⌋₊ L : ℝ)≤2^(log2 (n : ℝ)^A)) ∧
+    (∀ δ ∈ Set.Icc θ 1, deletionListRate Bool L δ=0) ∧
+    deletionListThreshold Bool L≤θ ∧ θ<1/2 := by
+  let θ := 1/2-deletionMargin (L+1)
+  have hj : 3≤L+1 := by omega
+  have hθp : 0<θ := by
+    dsimp only [θ,deletionMargin]
+    rw [ite_eq_right (by omega)]
+    linarith [listGain_lt_one hj]
+  have hθlt : θ<1/2 := by
+    dsimp only [θ]
+    linarith [deletionMargin_pos (j:=L+1) (by omega)]
+  obtain ⟨A,hA⟩ := hMulti (L+1) hj
+  have hB : ∀ᶠ n : ℕ in atTop, ∀ δ ∈ Set.Icc θ 1,
+      (maxDeletionListSize Bool n ⌊δ*(n : ℝ)⌋₊ L : ℝ)≤2^(log2 (n : ℝ)^A) := by
+    filter_upwards [hA] with n hn δ hδ
+    refine maxDeletionListSize_le_of_commonSubsequence Bool hδ.2 ?_
+    intro C hC hCt
+    obtain ⟨S,hS,hSc,z,hz,hs⟩ := hn C hC hCt
+    have hcoef : 1-δ≤1/2+deletionMargin (L+1) := by
+      have hh := hδ.1
+      dsimp only [θ] at hh
+      linarith
+    exact ⟨S,hS,by omega,z,(mul_le_mul_of_nonneg_right hcoef (Nat.cast_nonneg n)).trans hz,hs⟩
+  have hzero (δ : ℝ) (hδ : δ∈Set.Icc θ 1) : deletionListRate Bool L δ=0 :=
+    (zeroDeletionListRate_of_quasipolynomial Bool (by omega) δ A
+      (hB.mono fun n hn => hn δ hδ)).1
+  exact ⟨⟨A,hB⟩,hzero,deletionListThreshold_le_of_zero_above Bool hθp.le
+    (fun δ hδ => hzero δ ⟨hδ.1.le,hδ.2⟩),hθlt⟩
+
+/-- The paper's all-list-size zero-rate implication, with the two-ended
+branch already proved and the fixed-list-size LCS as an explicit premise. -/
+theorem binaryList_operationalZeroRate (hMulti : FixedListCommonSubsequenceBound)
+    (L : ℕ) (hL : 1≤L) (δ : ℝ) (hδ : δ∈Set.Ioc (1/2-deletionMargin (L+1)) 1) :
+    deletionListRate Bool L δ=0 := by
+  rcases eq_or_lt_of_le hL with h | h
+  · subst L
+    have hf : 1/2-deletionMargin (1+1)=(1-pairGain)/2 := by
+      norm_num [deletionMargin] <;> ring
+    rw [hf] at hδ
+    obtain ⟨A,hA,hzero⟩ := adversarial_deletion_binary_unique_threshold.1 δ hδ
+    exact hzero
+  · exact (binaryFixedList_operationalConsequence hMulti L h).2.1 δ ⟨hδ.1.le,hδ.2⟩
+
 run_cmd do
   for result in #[``mem_wordsOfLength, ``wordsOfLength_card, ``exists_maxDeletionListSize_code,
       ``card_le_maxDeletionListSize, ``maxDeletionListSize_le_alphabet_pow,
@@ -516,7 +600,12 @@ run_cmd do
       ``pairWordRemainder_sum_le, ``pairWordPaddedLogLength_le, ``pairActualSignature_common_header,
       ``pairActualSignature_common_block, ``pairWordBadWidth_le, ``pairWordBlockGaps_flatten,
       ``pairDistinct_of_actual_signatureClass, ``adversarial_deletion_twoEnded_witness, ``adversarial_deletion_twoEnded_pair,
-      ``adversarial_deletion_pairCommonSubsequence, ``adversarial_deletion_binary_unique_threshold] do
+      ``adversarial_deletion_pairCommonSubsequence, ``adversarial_deletion_binary_unique_threshold,
+      ``adversarial_deletion_binary_unique_shortening, ``listGain_lt_one,
+      ``binaryFixedList_operationalConsequence, ``binaryList_operationalZeroRate,
+      ``multiDirect_collision_card, ``multiDirect_product_mean, ``multiDirect_weighted_power,
+      ``multiDirect_mean_lt_of_injective, ``multiDirect_truncatedTotal_bound, ``multiDirect_cell_witness,
+      ``multiDirect_signature_bound, ``multiDirect_phase_capacity, ``multiDirect_zeroScale_capacity] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
