@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiLength
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiShift
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MiddleRegularity
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiDirectLayout
@@ -635,7 +636,9 @@ run_cmd do
       ``Rotation.middle_progression, ``Rotation.middle_local, ``Rotation.middle_regularity,
       ``Rotation.iid_atoms, ``Rotation.pair_atoms, ``Rotation.shifts, ``Rotation.atom_sum,
       ``Rotation.deficit_total, ``Rotation.follower_sum, ``Rotation.event_loss_le,
-      ``Rotation.event_average, ``Rotation.loss_average, ``Rotation.total_savings, ``Rotation.stopping_bound, ``Rotation.shifted_word] do
+      ``Rotation.event_average, ``Rotation.loss_average, ``Rotation.total_savings, ``Rotation.stopping_bound, ``Rotation.shifted_word,
+      ``Rotation.scan_cutoff, ``Rotation.schedule_cutoff, ``Rotation.floor_rate, ``Rotation.net_identity,
+      ``Rotation.length_gain, ``Rotation.finite_gain, ``Rotation.eventual_slack] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
