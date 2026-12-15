@@ -15,6 +15,11 @@ import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairMarking
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairMarkConcentration
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairLeaderPlan
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairTraversalMean
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairPrefixPlan
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairReverse
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairTwoEndedAveraging
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairTwoEndedParameters
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairPrefixMarkLaw
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SubintervalDeficit
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignatureCount
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignaturePigeonhole
@@ -429,7 +434,20 @@ run_cmd do
       ``pairPieceMarkedExcess_mean, ``pairPieceMarkedExcess_bounds, ``pairActualMarks_tail,
       ``phaseWindowStarts_eq_map, ``real_window_gain_of_nat,
       ``exists_pairLeader_consecutive_plan, ``pairPieceMark_positive_excess, ``exists_pairLeader_piece_plan,
-      ``pairTraversal_skip_mean_lower,
+      ``pairTraversal_skip_mean_lower, ``phaseError_le_markPhaseError,
+      ``pairPiece_end_le, ``pairPieceWidth_sum, ``pairPieceWidth_le, ``pairGapPiece_length,
+      ``pairGapPieces_flatten, ``exists_pairLeader_prefix_plan, ``pairSlice_window_eq,
+      ``pairPieceMarkWeight_global, ``pairPieceMarkedExcess_global, ``exists_pairLeader_prefix_global_plan,
+      ``windowZeroCount_reverse, ``slidingDeficit_reverse, ``slidingDeficit_full_reverse,
+      ``pairProfile_reverse, ``pairLocalRegularity_reverse,
+      ``pairTraversal_noCross_budget, ``pairTraversal_markedWidth_bounds, ``pairGood_expectation_lower,
+      ``pairTwoEnded_averaging, ``pairTraversal_mean_algebra, ``pairTwoEnded_tail_constants,
+      ``pairTwoEnded_skip_mean_bound, ``pairTwoEnded_good_skip_mean, ``pairTwoEnded_mark_averaging,
+      ``pairTwoEnded_parameter_bounds,
+      ``pairPieceProductWeight_nonneg, ``pairPieceProductWeight_sum_one, ``pairPieceProduct_sum_mean,
+      ``pairPieceMarkedWidth_mean, ``pairPrefixMarkWeight_nonneg, ``pairPrefixMarkWeight_sum_one,
+      ``pairPrefixMarkedExcess_mean, ``pairPrefixMarkedWidth_mean, ``pairPrefixMarkedExcess_bounds,
+      ``pairPieceMarkedWidth_bounds, ``pairPrefixMarkedWidth_bounds,
       ``nestedResidual_counts, ``nestedTokenDemandCount, ``thresholdTokenDemandCount,
       ``nestedTokenDemandSandwich, ``thresholdTokenDemandSandwich,
       ``demandUnpairedAt_iff_label, ``mem_observedResidual_iff_label, ``removeCommonPrefix, ``slidingDeficit_eq_total, ``integerIntervalDeficitLipschitz,

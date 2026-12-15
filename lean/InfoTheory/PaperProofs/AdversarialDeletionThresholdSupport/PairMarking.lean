@@ -196,7 +196,7 @@ noncomputable def pairMarkPhaseError (B l : ℕ) (k β : ℝ) : ℝ :=
 noncomputable def pairMarkError (B l ν : ℕ) (k β : ℝ) : ℝ :=
   (ν : ℝ)*(1+2*(1+k)/β)*pairMarkPhaseError B l k β
 
-private theorem phaseError_le_markPhaseError {B l v : ℕ} {k β a : ℝ}
+theorem phaseError_le_markPhaseError {B l v : ℕ} {k β a : ℝ}
     (ha : 0 ≤ a) (hah : a ≤ k+β) (hv : (v : ℝ) < 110*(B : ℝ)/l) :
     pairPhaseError B l v a ≤ pairMarkPhaseError B l k β := by
   have hc : 0 ≤ 8+4*a := by linarith

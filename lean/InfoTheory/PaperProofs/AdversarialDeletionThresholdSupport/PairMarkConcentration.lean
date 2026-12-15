@@ -17,7 +17,7 @@ noncomputable def pairPieceProductWeight (p : ∀ j, Ω j → ℝ) (ω : ∀ j, 
   ∏ j, p j (ω j)
 
 omit [DecidableEq J] [∀ j, Fintype (Ω j)] in
-private theorem productWeight_nonneg (p : ∀ j, Ω j → ℝ) (hp : ∀ j x, 0 ≤ p j x) (ω : ∀ j, Ω j) :
+theorem pairPieceProductWeight_nonneg (p : ∀ j, Ω j → ℝ) (hp : ∀ j x, 0 ≤ p j x) (ω : ∀ j, Ω j) :
     0 ≤ pairPieceProductWeight p ω := Finset.prod_nonneg fun j _ => hp j (ω j)
 
 private theorem productWeight_product_mean (p f : ∀ j, Ω j → ℝ) :
@@ -49,6 +49,20 @@ private theorem productWeight_one_mean (p : ∀ j, Ω j → ℝ) (hp : ∀ j, �
     Finset.prod_eq_one fun j hj => by simp [momentAt,(Finset.mem_erase.mp hj).1,hp]
   rw [he,mul_one]
   simp [momentAt]
+
+theorem pairPieceProductWeight_sum_one (p : ∀ j, Ω j → ℝ)
+    (hp : ∀ j, ∑ x, p j x = 1) : ∑ ω, pairPieceProductWeight p ω = 1 := by
+  classical
+  simpa only [Finset.prod_const_one,mul_one,hp] using
+    productWeight_product_mean p (fun _ _ => 1)
+
+theorem pairPieceProduct_sum_mean (p f : ∀ j, Ω j → ℝ)
+    (hp : ∀ j, ∑ x, p j x = 1) :
+    (∑ ω : ∀ j, Ω j, pairPieceProductWeight p ω * (∑ j, f j (ω j))) =
+      ∑ j, ∑ x, p j x*f j x := by
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun i _ => productWeight_one_mean p hp i (f i)
 
 private theorem productWeight_two_mean (p : ∀ j, Ω j → ℝ) (hp : ∀ j, ∑ x, p j x = 1)
     {i j : J} (hij : j ≠ i) (f : Ω i → ℝ) (g : Ω j → ℝ) :
@@ -131,7 +145,7 @@ theorem pairPieceProduct_tail (p f : ∀ j, Ω j → ℝ)
   have hmarkov (ω : ∀ j, Ω j) :
       (if (∑ j, m j)+t < ∑ j, f j (ω j) then pairPieceProductWeight p ω else 0) ≤
         pairPieceProductWeight p ω*(∑ j, c j (ω j))^2/t^2 := by
-    have hpω := productWeight_nonneg p hp₀ ω
+    have hpω := pairPieceProductWeight_nonneg p hp₀ ω
     split_ifs with h
     · apply (le_div_iff₀ (by positivity)).mpr
       have h' : t ≤ ∑ j, c j (ω j) := by
@@ -263,6 +277,24 @@ theorem pairPieceMarkedExcess_mean (g : ℕ → ℝ) (a N v : ℕ) (k β : ℝ) 
     pairMarkWeight (fun x : phaseWindowStarts N v φ =>
       pairMarkProbability (pairCellExcess g (a+x.val) v) k β v) mark *
       ∑ x : phaseWindowStarts N v φ, if mark x then pairCellExcess g (a+x.val) v else 0
+  change (∑ φ : Fin v, F φ.val) = ∑ φ ∈ Finset.range v, F φ
+  exact Fin.sum_univ_eq_sum_range F v
+
+/-- Total width of the complete cells marked in a realized piece. -/
+noncomputable def pairPieceMarkedWidth (N v : ℕ) (ω : PairPieceOutcome N v) : ℝ :=
+  ∑ x : phaseWindowStarts N v ω.1.val, if ω.2 x then (v : ℝ) else 0
+
+theorem pairPieceMarkedWidth_mean (g : ℕ → ℝ) (a N v : ℕ) (k β : ℝ) :
+    (∑ ω : PairPieceOutcome N v, pairPieceMarkWeight g a N v k β ω *
+      pairPieceMarkedWidth N v ω) =
+      pairMarksMean g a N v k β (fun _ => v) := by
+  rw [Fintype.sum_sigma,pairMarksMean_eq_sum_marks]
+  simp only [pairPieceMarkWeight,pairPieceMarkedWidth,div_mul_eq_mul_div,← Finset.sum_div]
+  congr 1
+  let F (φ : ℕ) := ∑ mark : ↥(phaseWindowStarts N v φ) → Bool,
+    pairMarkWeight (fun x : phaseWindowStarts N v φ =>
+      pairMarkProbability (pairCellExcess g (a+x.val) v) k β v) mark *
+      ∑ x : phaseWindowStarts N v φ, if mark x then (v : ℝ) else 0
   change (∑ φ : Fin v, F φ.val) = ∑ φ ∈ Finset.range v, F φ
   exact Fin.sum_univ_eq_sum_range F v
 
