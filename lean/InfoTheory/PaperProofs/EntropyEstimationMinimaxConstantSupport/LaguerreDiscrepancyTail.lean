@@ -794,7 +794,8 @@ noncomputable def tensorMass {α : Type*} (p : α → ℝ) {n : ℕ} (x : Fin n 
 noncomputable def discreteMassTV {α : Type*} (p q : α → ℝ) : ℝ :=
   (∑' k, |p k - q k|) / 2
 
-private theorem tensorMass_summable {α : Type*} {p : α → ℝ} (hp : Summable p) (n : ℕ) :
+/-- A finite product of a summable mass is summable, with the exact powered total mass. -/
+theorem tensorMass_summable {α : Type*} {p : α → ℝ} (hp : Summable p) (n : ℕ) :
     Summable (tensorMass (n := n) p) ∧ (∑' x : Fin n → α, tensorMass p x) = (∑' y, p y)^n := by
   classical
   induction n with
@@ -1074,7 +1075,7 @@ run_cmd do
       ``mixedPoissonMass_discrepancy_tail_log, ``poissonTest_gamma_jensen, ``entropyHeavyTail,
       ``mixedPoissonMass_denominator, ``mixedPoissonMass_negPrior_denominator, ``discreteChiSquare,
       ``mixedPoissonMass_chiSquare_bound, ``mixedPoissonMass_hasSum, ``tensorMass,
-      ``discreteMassTV, ``discreteChiSquare_tensor, ``four_discreteMassTV_sq_le_chiSquare,
+      ``discreteMassTV, ``tensorMass_summable, ``discreteChiSquare_tensor, ``four_discreteMassTV_sq_le_chiSquare,
       ``mixedPoissonMass_chiSquare_asymptotic, ``mixedPoissonMass_product_tv_tendsto,
       ``entropyWitnessPriors_probability, ``entropyWitnessPriors_product_tv_tendsto] do
     let axioms ← Lean.collectAxioms declaration
