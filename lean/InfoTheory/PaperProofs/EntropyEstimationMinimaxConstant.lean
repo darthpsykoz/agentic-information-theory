@@ -2417,6 +2417,122 @@ theorem entropyFixedSizeMinimaxRisk_infiniteBudget_lower {ι : Type*} {l : Filte
   have habs := le_abs_self (witnessIntegral σ entropyTarget_c0)
   linarith only [hi,hval,habs]
 
+/-- Matching lower half along arbitrary bias-dominated budget trajectories. -/
+theorem entropyFixedSizeMinimaxRisk_biasDominated_lower_succ {ι : Type*} {l : Filter ι}
+    (n d : ι → ℕ) (hn : Tendsto n l atTop) (hd : Tendsto d l atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (d i+1 : ℕ)^4/((d i+1 : ℕ) : ℝ)^2) l (𝓝 0))
+    {c : ℝ} (hc : 0 < c)
+    (hbudget : ∀ᶠ i in l, c ≤ (n i : ℝ)*Real.log (d i+1 : ℕ)/(d i+1 : ℕ))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ i in l, entropyApproximationConstant ((n i : ℝ)*Real.log (d i+1 : ℕ)/(d i+1 : ℕ))-ε ≤
+      (n i : ℝ)*Real.log (d i+1 : ℕ)/(d i+1 : ℕ) * Real.sqrt (entropyFixedSizeMinimaxRisk (n i) (d i+1)) := by
+  classical
+  let A (i : ι) := (n i : ℝ)*Real.log (d i+1 : ℕ)/(d i+1 : ℕ)
+  let R (i : ι) := A i * Real.sqrt (entropyFixedSizeMinimaxRisk (n i) (d i+1))
+  by_contra hcontra
+  let bad : Set ι := {i | R i < entropyApproximationConstant (A i)-ε}
+  have hbad : ∃ᶠ i in l, i ∈ bad := by simpa only [bad, Set.mem_ofPred, not_le] using (not_eventually.mp hcontra)
+  letI : NeBot (l ⊓ 𝓟 bad) := frequently_mem_iff_neBot.mp hbad
+  let U := Ultrafilter.of (l ⊓ 𝓟 bad)
+  have hUl : (U : Filter ι) ≤ l := (Ultrafilter.of_le _).trans inf_le_left
+  have hUb : (U : Filter ι) ≤ 𝓟 bad := (Ultrafilter.of_le _).trans inf_le_right
+  have hbad' : ∀ᶠ i in (U : Filter ι), R i < entropyApproximationConstant (A i)-ε := le_principal_iff.mp hUb
+  have hlow : ∀ᶠ i in (U : Filter ι), c ≤ A i := hUl hbudget
+  suffices habsurd : ∀ᶠ _ in (U : Filter ι), False from
+    (NeBot.ne (inferInstance : NeBot (U : Filter ι))) (eventually_false_iff_eq_bot.mp habsurd)
+  by_cases hInf : Tendsto A (U : Filter ι) atTop
+  · have hl := entropyFixedSizeMinimaxRisk_infiniteBudget_lower n d (hn.mono_left hUl)
+      (hd.mono_left hUl) (hsmall.mono_left hUl) hInf (show 0 < ε/2 by positivity)
+    filter_upwards [hbad',hl,hlow] with i hi hri hci
+    have hC := entropyApproximationConstant_le_uniform (hc.le.trans hci)
+    change entropyUniformApproximationConstant-ε/2 ≤ R i at hri
+    linarith only [hi,hri,hC,hε]
+  · rw [tendsto_atTop] at hInf
+    obtain ⟨b,hb⟩ := not_forall.mp hInf
+    have hhigh : ∀ᶠ i in (U : Filter ι), A i < b := by
+      let s : Set ι := {i | b ≤ A i}
+      have h : sᶜ ∈ U := Ultrafilter.compl_mem_iff_notMem.mpr (show s ∉ U from hb)
+      change ∀ᶠ i in (U : Filter ι), i ∈ sᶜ at h
+      exact h.mono (fun i hi => lt_of_not_ge hi)
+    have hbox : ∀ᶠ i in (U : Filter ι), A i ∈ Icc c b := by
+      filter_upwards [hlow,hhigh] with i hi hj using ⟨hi,hj.le⟩
+    obtain ⟨a,ha,hta⟩ := (isCompact_Icc (a := c) (b := b)).ultrafilter_le_nhds' (U.map A) (by
+      change ∀ᶠ i in (U : Filter ι), A i ∈ Icc c b
+      exact hbox)
+    have hA : Tendsto A (U : Filter ι) (𝓝 a) := by
+      change Filter.map A (U : Filter ι) ≤ 𝓝 a
+      simpa only [Ultrafilter.coe_map] using hta
+    have ha0 : 0 < a := hc.trans_le ha.1
+    have hAw : Tendsto A (U : Filter ι) (𝓝[Ioi 0] a) :=
+      tendsto_nhdsWithin_iff.mpr ⟨hA,hlow.mono fun _ hi => hc.trans_le hi⟩
+    have hcont : Tendsto entropyApproximationConstant (𝓝[Ioi 0] a)
+        (𝓝 (entropyApproximationConstant a)) := entropyApproximationConstant_continuousOn a ha0
+    have hC := (hcont.comp hAw).eventually (gt_mem_nhds (show entropyApproximationConstant a <
+      entropyApproximationConstant a+ε/3 by linarith))
+    have hl := entropyFixedSizeMinimaxRisk_finiteBudget_lower n d (hn.mono_left hUl)
+      (hd.mono_left hUl) (hsmall.mono_left hUl) ha0 hA (show 0 < ε/3 by positivity)
+    filter_upwards [hbad',hl,hC] with i hbi hri hci
+    change entropyApproximationConstant a-ε/3 ≤ R i at hri
+    change entropyApproximationConstant (A i) < entropyApproximationConstant a+ε/3 at hci
+    linarith only [hbi,hri,hci,hε]
+
+/-- The exact normalized Shannon minimax asymptotic of Theorem 1 in its
+printed logarithm-of-sample-size normalization. -/
+theorem entropyFixedSizeMinimaxRisk_biasDominated_asymptotic {ι : Type*} {l : Filter ι}
+    (n S : ι → ℕ) (hn : Tendsto n l atTop) (hS : Tendsto S l atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2) l (𝓝 0))
+    {c : ℝ} (hc : 0 < c)
+    (hbudget : ∀ᶠ i in l, c ≤ (n i : ℝ)*Real.log (S i)/S i) :
+    Tendsto (fun i => (n i : ℝ)*Real.log (n i)/(S i : ℝ) *
+      Real.sqrt (entropyFixedSizeMinimaxRisk (n i) (S i)) -
+      Real.log (n i)/Real.log (S i) * entropyApproximationConstant ((n i : ℝ)*Real.log (S i)/S i)) l (𝓝 0) := by
+  let d (i : ι) := S i-1
+  have hd : Tendsto d l atTop := by
+    rw [tendsto_atTop]
+    intro N
+    filter_upwards [hS.eventually_ge_atTop (N+1)] with i hi
+    unfold d
+    omega
+  have hEq : ∀ᶠ i in l, d i+1 = S i := by
+    filter_upwards [hS.eventually_gt_atTop 0] with i hi
+    unfold d
+    omega
+  have hsmall' : Tendsto (fun i => (n i : ℝ)*Real.log (d i+1 : ℕ)^4/((d i+1 : ℕ) : ℝ)^2) l (𝓝 0) :=
+    hsmall.congr' (hEq.mono fun i hi => by dsimp only; rw [hi])
+  have hbudget' : ∀ᶠ i in l, c ≤ (n i : ℝ)*Real.log (d i+1 : ℕ)/(d i+1 : ℕ) := by
+    filter_upwards [hbudget,hEq] with i hi he
+    rwa [he]
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  have hup := entropyFixedSizeMinimaxRisk_biasDominated_upper n S hn hS hsmall hc hbudget
+    (show 0 < ε/4 by positivity)
+  have hlo := entropyFixedSizeMinimaxRisk_biasDominated_lower_succ n d hn hd hsmall' hc hbudget'
+    (show 0 < ε/4 by positivity)
+  have hS' : Tendsto (fun i => (S i : ℝ)) l atTop := tendsto_natCast_atTop_atTop.comp hS
+  filter_upwards [hup,hlo,hEq,hn.eventually_gt_atTop 0,hS'.eventually_gt_atTop 1,
+    entropyAchievability_sampleSize_eventually_le n S hS hsmall] with i hui hli hie hni hsi hnS
+  rw [hie] at hli
+  have hn0 : 0 < (n i : ℝ) := Nat.cast_pos.mpr hni
+  have hS0 : 0 < (S i : ℝ) := zero_lt_one.trans hsi
+  have hL : 0 < Real.log (S i : ℝ) := Real.log_pos hsi
+  let ratio := Real.log (n i)/Real.log (S i)
+  have hratio0 : 0 ≤ ratio := div_nonneg (Real.log_nonneg (by exact_mod_cast hni)) hL.le
+  have hratio2 : ratio ≤ 2 := by
+    rw [show ratio = Real.log (n i)/Real.log (S i) by rfl, div_le_iff₀ hL]
+    simpa only [Real.log_pow, Nat.cast_ofNat] using Real.log_le_log hn0 hnS
+  let A := (n i : ℝ)*Real.log (S i)/(S i : ℝ)
+  let R := Real.sqrt (entropyFixedSizeMinimaxRisk (n i) (S i))
+  let C := entropyApproximationConstant A
+  change C-ε/4 ≤ A*R at hli
+  change A*R ≤ C+ε/4 at hui
+  have hErr : |A*R-C| ≤ ε/4 := abs_le.mpr ⟨by linarith only [hli], by linarith only [hui]⟩
+  have he : (n i : ℝ)*Real.log (n i)/(S i : ℝ)*R-ratio*C = ratio*(A*R-C) := by
+    unfold ratio A
+    field_simp [hL.ne', hS0.ne'] <;> ring
+  change dist ((n i : ℝ)*Real.log (n i)/(S i : ℝ)*R-ratio*C) 0 < ε
+  rw [Real.dist_eq, sub_zero, he, abs_mul, abs_of_nonneg hratio0]
+  exact ((mul_le_mul hratio2 hErr (abs_nonneg _) (by norm_num)).trans_lt (by linarith))
+
 end FixedSizeConverse
 
 run_cmd do
@@ -2483,7 +2599,9 @@ run_cmd do
       ``entropyFixedSizeMinimaxRisk_biasDominated_log_n_upper,
       ``entropyFixedSizeMinimaxRisk_smoothWitness_lower,
       ``entropyFixedSizeMinimaxRisk_finiteBudget_lower,
-      ``entropyFixedSizeMinimaxRisk_infiniteBudget_lower] do
+      ``entropyFixedSizeMinimaxRisk_infiniteBudget_lower,
+      ``entropyFixedSizeMinimaxRisk_biasDominated_lower_succ,
+      ``entropyFixedSizeMinimaxRisk_biasDominated_asymptotic] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
