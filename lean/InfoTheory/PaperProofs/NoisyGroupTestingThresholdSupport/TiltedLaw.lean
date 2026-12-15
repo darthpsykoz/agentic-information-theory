@@ -167,7 +167,8 @@ theorem deletionTiltLaw_mean_nonneg {d : ℕ} (p : ℝ) (hp : p ∈ Ioo (0 : ℝ
     (sub_nonneg.mpr (symmetricTiltMass_order hp hs)))
     (symmetricTiltNormalizer_pos hp (q j).property).le
 
-private theorem tiltGain_hasDeriv (p s : ℝ) :
+/-- The derivative of the gain in the tilt coordinate. -/
+theorem tiltGain_hasDeriv (p s : ℝ) :
     HasDerivAt (tiltGain p) (logLikelihoodStep p * (upMass p s-downMass p s)) s := by
   have hu := (((hasDerivAt_id s).neg.mul_const (logLikelihoodStep p)).exp).const_mul (1-p)
   have hd := (((hasDerivAt_id s).mul_const (logLikelihoodStep p)).exp).const_mul p
@@ -177,13 +178,9 @@ private theorem tiltGain_hasDeriv (p s : ℝ) :
     simp only [id_eq, Pi.neg_apply]
     ring
 
-private theorem tiltGain_strictMono {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2)) :
-    StrictMonoOn (tiltGain p) (Icc 0 (1/2)) := by
-  refine strictMonoOn_of_deriv_pos (convex_Icc _ _)
-    (fun x _ => (tiltGain_hasDeriv p x).continuousAt.continuousWithinAt) ?_
-  intro s hs
-  rw [interior_Icc] at hs
-  rw [(tiltGain_hasDeriv p s).deriv]
+/-- The gain derivative is strictly positive at every interior admissible tilt. -/
+theorem tiltGain_slope_pos {p s : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2)) (hs : s ∈ Ioo (0 : ℝ) (1/2)) :
+    0 < logLikelihoodStep p * (upMass p s-downMass p s) := by
   apply mul_pos (symmetricTiltStep_pos hp)
   apply sub_pos.mpr
   have hl := symmetricTiltStep_pos hp
@@ -194,6 +191,15 @@ private theorem tiltGain_strictMono {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2)) :
     mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
       (mul_le_mul_of_nonneg_right (neg_le_neg hs.2.le) hl.le)) (by linarith [hp.2])
   exact hlt.trans_le hle
+
+private theorem tiltGain_strictMono {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2)) :
+    StrictMonoOn (tiltGain p) (Icc 0 (1/2)) := by
+  refine strictMonoOn_of_deriv_pos (convex_Icc _ _)
+    (fun x _ => (tiltGain_hasDeriv p x).continuousAt.continuousWithinAt) ?_
+  intro s hs
+  rw [interior_Icc] at hs
+  rw [(tiltGain_hasDeriv p s).deriv]
+  exact tiltGain_slope_pos hp hs
 
 private theorem tiltGain_zero (p : ℝ) : tiltGain p 0 = 0 := by
   unfold tiltGain
@@ -208,6 +214,24 @@ private theorem tiltGain_nonneg {p s : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2))
     (hs : s ∈ Icc (0 : ℝ) (1/2)) : 0 ≤ tiltGain p s := by
   rw [← tiltGain_zero p]
   exact (tiltGain_strictMono hp).monotoneOn (by norm_num) hs hs.1
+
+/-- An allowed tilt has nonnegative gain strictly below one. -/
+theorem tiltGain_mem_Ico {p s : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2))
+    (hs : s ∈ Icc (0 : ℝ) (1/2)) : tiltGain p s ∈ Ico (0 : ℝ) 1 := by
+  refine ⟨tiltGain_nonneg hp hs, ?_⟩
+  unfold tiltGain
+  have hp' : 0 < 1-p := by linarith [hp.2]
+  have h₁ := mul_pos hp' (Real.exp_pos (-s*logLikelihoodStep p))
+  have h₂ := mul_pos hp.1 (Real.exp_pos (s*logLikelihoodStep p))
+  linarith
+
+/-- An interior tilt gives a strictly positive gain below one. -/
+theorem tiltGain_mem_Ioo {p s : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2))
+    (hs : s ∈ Ioo (0 : ℝ) (1/2)) : tiltGain p s ∈ Ioo (0 : ℝ) 1 := by
+  have hs' : s ∈ Icc (0 : ℝ) (1/2) := ⟨hs.1.le,hs.2.le⟩
+  refine ⟨?_, (tiltGain_mem_Ico hp hs').2⟩
+  rw [← tiltGain_zero p]
+  exact tiltGain_strictMono hp (by norm_num) hs' hs.1
 
 private theorem deletionTiltRowMass_untilt {p q s : ℝ} (hp : p ∈ Ioo (0 : ℝ) (1/2))
     (hq : q ∈ Icc (0 : ℝ) 1) (z : Fin 3) :
@@ -369,7 +393,9 @@ run_cmd do
       ``deletionTiltLaw_real_singleton, ``deletionTiltLaw_all_active, ``deletionTiltLaw_independent,
       ``deletionTiltLaw_mean, ``deletionTiltLaw_mean_nonneg, ``deletionTiltLaw_untilt,
       ``deletionTiltLaw_variance_bound, ``deletionTiltLaw_variance_budget,
-      ``tiltGain_half_pos, ``deletionTiltLaw_exists_driftMatch, ``deletionTiltBudget_bounds] do
+      ``tiltGain_hasDeriv, ``tiltGain_slope_pos, ``tiltGain_half_pos, ``tiltGain_mem_Ico,
+      ``tiltGain_mem_Ioo, ``deletionTiltLaw_exists_driftMatch,
+      ``deletionTiltBudget_bounds] do
     let axioms ← Lean.collectAxioms decl
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

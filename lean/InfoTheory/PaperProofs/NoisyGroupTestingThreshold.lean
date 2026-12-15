@@ -12,6 +12,7 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.WeakEvidenceConc
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.VanishingStrongScores
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.LocalEvidenceConverse
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.TrimmingSimulator
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.OptimizedDeletionDerivatives
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
@@ -19,14 +20,6 @@ import Mathlib.Tactic
 /-! The finite aggregation step in the noisy group-testing converse. -/
 
 namespace InfoTheory.PaperProofs.NoisyGroupTestingThreshold
-
-noncomputable def binaryEntropy (p : ℝ) : ℝ :=
-  -p * Real.log p - (1 - p) * Real.log (1 - p)
-
-noncomputable def rowInformation (p x : ℝ) : ℝ :=
-  binaryEntropy (p + (1 - 2 * p) * Real.exp (-x)) - binaryEntropy p
-
-noncomputable def clip (x : ℝ) : ℝ := min 1 (max (Real.log 2) x)
 
 noncomputable def threshold (θ p : ℝ) : ℝ :=
   sSup ((fun x => min (rowInformation p x / (1 - θ)) (rowDeletion θ p x)) ''
@@ -82,6 +75,37 @@ theorem aggregateConverse {ι : Type*} (rows : Finset ι) (hrows : rows.Nonempty
     _ = (rows.card : ℝ) * min (rowInformation p z / (1 - θ)) (rowDeletion θ p z) := by
           rw [mul_min_of_nonneg _ _ hT.le]
     _ ≤ _ := mul_le_mul_of_nonneg_left hmax hT.le
+
+/-- Proposition 4. Both exact single-letter quantities improve under clipping
+and are twice continuously differentiable and strictly concave on the whole
+closed clipping interval, with negative second derivatives. -/
+theorem rowObjectives_clipping_concavity {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) :
+    let S := Set.Icc (Real.log 2) 1
+    (∀ x, 0 ≤ x → rowInformation p x ≤ rowInformation p (clip x) ∧
+      rowDeletion θ p x ≤ rowDeletion θ p (clip x)) ∧
+    ContDiffOn ℝ 2 (rowInformation p) S ∧ ContDiffOn ℝ 2 (rowDeletion θ p) S ∧
+    StrictConcaveOn ℝ S (rowInformation p) ∧ StrictConcaveOn ℝ S (rowDeletion θ p) ∧
+    (∀ x ∈ S, deriv (deriv (rowInformation p)) x < 0 ∧ deriv (deriv (rowDeletion θ p)) x < 0) := by
+  obtain ⟨hI, hIconc⟩ := rowInformation_concave hp
+  obtain ⟨hF, hFneg, hFconc⟩ := rowDeletion_concave hθ hp
+  exact ⟨fun x hx => ⟨rowInformation_le_clip hp hx, rowDeletion_le_clip hθ hp hx⟩,
+    hI, hF, hIconc, hFconc, fun x hx => ⟨rowInformation_deriv2_neg hp hx, hFneg x hx⟩⟩
+
+/-- Finite Jensen aggregation in Theorem 1 with all single-letter shape
+and boundedness requirements discharged. -/
+theorem aggregateConverse_verified {ι : Type*} (rows : Finset ι) (hrows : rows.Nonempty)
+    (x : ι → ℝ) (hx : ∀ j ∈ rows, 0 ≤ x j) {θ p : ℝ}
+    (hθ : θ ∈ Set.Ioo (0 : ℝ) 1) (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) :
+    min ((∑ j ∈ rows, rowInformation p (x j)) / (1 - θ))
+      (∑ j ∈ rows, rowDeletion θ p (x j)) ≤ (rows.card : ℝ)*threshold θ p := by
+  obtain ⟨hclip,_,hF,hIconc,hFconc,_⟩ := rowObjectives_clipping_concavity hθ hp
+  refine aggregateConverse rows hrows x hx θ p hθ.2 (fun y hy => (hclip y hy).1)
+    (fun y hy => (hclip y hy).2) hIconc.concaveOn hFconc.concaveOn ?_
+  obtain ⟨c,hc⟩ := isCompact_Icc.bddAbove_image hF.continuousOn
+  refine ⟨c, ?_⟩
+  rintro _ ⟨y,hy,rfl⟩
+  exact (min_le_right _ _).trans (hc ⟨y,hy,rfl⟩)
 
 open Lean Elab Command in
 run_cmd do

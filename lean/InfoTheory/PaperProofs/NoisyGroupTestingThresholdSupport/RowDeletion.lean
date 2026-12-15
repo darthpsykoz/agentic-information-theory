@@ -156,7 +156,8 @@ private theorem deletionTiltMaximum_lipschitz {θ p q q' : ℝ} (hθ : 0 < θ) (
       rw [hmax]; exact sub_le_sub_left hdom _
     _ ≤ _ := (le_abs_self _).trans (tiltMoment_lipschitz hθ hθ' hp hp' hu hv hs)
 
-private theorem rowDeletion_eq_mul_max {θ p x : ℝ} (hθ : 0 < θ) (hθ' : θ < 1)
+/-- Pull out the nonnegative normalized row size from the deletion maximum. -/
+theorem rowDeletion_eq_mul_max {θ p x : ℝ} (hθ : 0 < θ) (hθ' : θ < 1)
     (hp : 0 < p) (hp' : p < 1 / 2) (hx : 0 ≤ x) :
     rowDeletion θ p x = x * deletionTiltMaximum θ p (Real.exp (-x)) := by
   have hq : Real.exp (-x) ∈ Set.Icc (0 : ℝ) 1 :=
@@ -366,5 +367,12 @@ theorem uniformRowDeletion (θ p : ℝ) (hθ : 0 < θ) (hθ' : θ < 1)
       have hmul := mul_lt_mul_of_pos_left (show 16 * η + 34 * ρ < 100 * a by linarith)
         (Real.exp_pos (1 : ℝ))
       nlinarith only [hmul, haMul]
+
+open Lean in
+run_cmd do
+  let axioms ← Lean.collectAxioms ``rowDeletion_eq_mul_max
+  let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+  unless extra.isEmpty do
+    throwError "rowDeletion_eq_mul_max depends on disallowed axioms: {extra}"
 
 end InfoTheory.PaperProofs.NoisyGroupTestingThreshold
