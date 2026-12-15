@@ -5,6 +5,7 @@
 \usepackage{mathtools}
 \usepackage{bm}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{cite}
 \usepackage{graphicx}
 \usepackage{xcolor}
@@ -50,161 +51,242 @@ Source archive \url{https://github.com/gokhanmergen/agentic-information-theory}.
 \thispagestyle{plain}
 
 \begin{abstract}
-A matrix lies within rank distance $n-k-1$ of a codeword precisely when the two maps agree on a subspace of dimension $t=k+1$. For a uniformly random matrix and a fixed maximum rank distance code, we approximate the collection of all such agreements, retaining both the codeword and the subspace. The code may be nonlinear and has size $q^{mk}$ in the space of $m$-by-$n$ matrices over the field of order $q$, with $m\ge n$ and $1\le k<n$. The approximating law draws a Poisson number of independent uniform pairs, with mean $\lambda$ equal to the number of $t$-subspaces divided by $q^m$. As $n$ grows with $m=t(n-t)+c$ for fixed $q$ and fixed integer $c$, convergence in total variation holds exactly when $k=o(n)$. For $R=\lfloor n/(2t)\rfloor\ge12$ and $\lambda\le R/8$, we bound the error by $e^{-\lambda}$ times an explicit factor below one that decays exponentially in $R$. Thus the covering radius equals $n-k$, and the fraction of deep holes admits a relative estimate even when the mean grows. The proof stops a generating function expansion when the selected subspaces first fail to form a direct sum. Averaging Fourier coefficients over embeddings controls further matches inside the span, where the received matrix has no remaining randomness once the labels are fixed.
+Let $C$ be an arbitrary, possibly nonlinear, maximum rank distance (MRD) code of size
+$q^{mk}$ in the space of $m\times n$ matrices over $\F$ ($m\ge n\ge 2$, $1\le k<n$). Every
+matrix lies within rank distance $n-k$ of $C$, whereas distance at most $n-k-1$ is
+equivalent to agreeing with a codeword on a subspace of dimension $t=k+1$. For a uniform
+received matrix $A$, we study the labelled agreement process $X$ recording every matching
+pair of a $t$-subspace and a codeword, and approximate $X$ by a Poisson process $Y$ drawing
+$\Poi(\lambda)$ independent uniform pairs with replacement, where $\lambda=\gb{n}{t}/q^m$.
+Whenever $R=\lfloor n/(2t)\rfloor\ge 12$ and $\lambda\le R/8$, we prove
+$\TV(X,Y)\le e^{-\lambda}\eta_R$ with $\eta_R=3(4/5)^R+(3R+128R^2)(3/8)^R<1$. Because the
+error scales with the empty-configuration mass $e^{-\lambda}$, every such code achieves
+maximal covering radius $n-k$ and admits a relative deep-hole estimate even as $\lambda$
+grows---including at critical height $m=t(n-t)$ for $t\le n/64$ and down to
+$m\ge t(n-t)-\log_q(n/t)+7$ for fixed $q$ and $t=o(n)$---along with a Poisson list-size
+approximation. Conversely, along $m=t(n-t)+c$ for fixed $q$ and integer $c$, total
+variation convergence of $X$ holds if and only if $t=o(n)$. The proof combines a
+generating-function expansion stopped at the first directness failure with an
+embedding-averaged Fourier bound exploiting input and output uniformity of MRD codes.
 \end{abstract}
 \begin{IEEEkeywords}
 Covering radius, deep holes, maximum rank distance codes, Poisson approximation, rank metric.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{H}{ow} many codewords can explain a received matrix if the error has
-rank at most $r$? View an $m$-by-$n$ matrix as a linear map from $\F^n$ to $\F^m$.
-An error of rank at most $r$ leaves a subspace of dimension $n-r$ on which the
-received matrix agrees with the transmitted word. A decoder can therefore ask a
-more detailed question about each candidate. On which subspaces could the input
-have passed through unchanged?
+\IEEEPARstart{M}{aximum} rank distance (MRD) codes---originating in the classical
+constructions of Delsarte, Gabidulin, and Roth---are the rank-metric analogues of maximum
+distance separable codes. Viewing an $m \times n$ matrix over $\F$ ($m \ge n \ge 2$) as a
+linear map from $V = \F^n$ to $H = \F^m$ and setting $Q := q^m$, an MRD code
+$C \subseteq \Hom(V, H)$ of cardinality $Q^k$ ($1 \le k < n$) achieves the Singleton-type
+minimum rank distance $n - k + 1$. Because no two distinct codewords can agree on a
+$k$-dimensional subspace, restriction to any prescribed $k$-subspace of $V$ is a bijection
+from $C$ onto $\Hom(\F^k, H)$. Consequently, for every received matrix $A \in \Hom(V, H)$,
+every $k$-subspace identifies a unique matching codeword, so $A$ lies within rank distance
+$n - k$ of $C$ and the covering radius satisfies the universal upper bound
+$\rho(C) \le n - k$~\cite{BR}.
 
-Let $m\ge n$, $1\le k<n$, and $Q=q^m$. A maximum rank distance (MRD) code $C$
-of size $Q^k$ has minimum distance $n-k+1$. On any prescribed $k$-dimensional
-subspace the codewords have distinct restrictions, and there are just enough
-codewords to realize every restriction once. Thus for every received matrix $A$,
-each $k$-space specifies a unique candidate. Increase the agreement dimension by
-one to $t=k+1$, or equivalently reduce the error radius by one to $r=n-t$.
-Now even the existence of a candidate depends on $A$. We study a uniform $A$
-for an arbitrary fixed MRD code and retain every matching pair $(U,B)$ of a
-$t$-space and a codeword.
+Reducing the decoding radius by a single rank---from $n - k$ to $r := n - k - 1 = n - t$,
+where $t := k + 1$---induces an abrupt structural transition. A matrix $A$ satisfies
+$\rk(A - B) \le n - t$ for some codeword $B \in C$ if and only if $A|_U = B|_U$ on at least
+one $t$-dimensional subspace $U \subseteq V$, and the uniqueness of $B$ for a given $U$
+persists. Existence, however, is no longer automatic: a matrix $A$ admitting no matching
+pair $(U, B)$ is a \emph{deep hole} at distance $n - k$ from $C$, and the existence of even
+one deep hole certifies $\rho(C) = n - k$. For structured algebraic families such as
+generalized Gabidulin codes, $\rho(C) = n - k$ follows from nesting inside a larger MRD
+code~\cite[Prop.~15]{GY}, and families of deep holes can be constructed via linearized
+interpolating polynomials~\cite{FWW}. For an arbitrary---and possibly nonlinear---MRD code,
+neither nesting nor polynomial interpolation is available from the parameters alone. Indeed,
+Byrne and Ravagnani~\cite{BR} exhibited a binary $4 \times 4$ MRD code of minimum distance
+$4$ ($k = 1$) whose covering radius is strictly smaller, $\rho(C) = 2 < 3$, so every matrix
+has a matching pair at radius $n - k - 1$.
 
-\subsection{Covering at one rank below the upper bound}
-A matrix with no matching pair has distance exactly $n-k$ from $C$. Finding
-one such matrix proves that the covering radius $\rho(C)$ attains its general
-upper bound $n-k$~\cite{BR}. For generalized Gabidulin codes, Gadouleau and
-Yan~\cite[Prop.~15]{GY} obtain equality using a nested code of larger dimension.
-Fang, Wang and Wan~\cite{FWW} identify classes of deep holes of Gabidulin codes
-through their interpolating polynomials. Neither a nesting nor a polynomial
-description is available from the parameters alone. Indeed, Byrne and
-Ravagnani~\cite{BR} exhibit a binary $4$-by-$4$ MRD code of minimum distance four
-and covering radius two. Every matrix in that example has a match at the smaller
-radius.
-
-To quantify the effect of the matrix dimensions, let $N=\gb{n}{t}$ count the
-$t$-spaces, with brackets denoting Gaussian coefficients. Each space has a match
-with probability $Q^k/Q^t=1/Q$. The expected number of matches is
-$\lambda=N/Q$, so the union bound gives
+This motivates studying the full random configuration of agreements at radius $n - k - 1$
+for an \emph{arbitrary} fixed MRD code $C$ and a uniformly random received matrix
+$A \in \Hom(V, H)$. Let $N := \gb{n}{t}$ count the $t$-subspaces of $V$. Each $t$-subspace
+has a unique matching codeword with probability $Q^k / Q^t = 1/Q$, so the expected number of
+matching pairs $(U, B)$ is $\lambda := N / Q$, and the union bound immediately gives
 \[
- p_C:=\Pr\{\min_{B\in C}\rk(A-B)=n-k\}\ \ge\ 1-\lambda .
+  p_C \;:=\; \Pr\Bigl\{\min_{B \in C} \rk(A - B) = n - k\Bigr\} \;\ge\; 1 - \lambda.
 \]
-For $k=1$ this threshold also has a geometric interpretation. The graphs of
-distinct codewords intersect trivially, and the graph of a missed matrix must
-meet each of them in dimension at most one. The graph count of Gruica
-\emph{et al.}~\cite{GRSZ}, with full graph dimension and intersection bound
-one, gives the sufficient condition $\lambda<1$.
+Whenever $\lambda < 1$, deep holes exist trivially. Once $\lambda \ge 1$---and in particular
+at and below the \emph{critical height} $m = t(n - t)$, where the rank balls of radius
+$n - t$ have total volume exceeding the ambient space $Q^n$---first-moment and
+sphere-covering arguments break down completely.
 
-For $\mathbb F_Q$-linear codes, covering can also be studied through the columns
-of a parity-check matrix. They are independent over $\F$, since a base-field
-dependence would give a word of rank one. Regarding the parity-check matrix
-as a generator of the dual, the saturating-system criterion of Bonini, Borello
-and Byrne~\cite[Thms.~3.5 and 4.3]{BBB} gives the necessary condition
-$\gb{n}{r}\ge Q^{n-k-r}$ for radius $r$. At $r=n-t$ this again reads
-$\lambda\ge1$. Marino, Neri and Vallefuoco~\cite{MNV} give a complementary
-formulation through the generator matrix of the original extension-field-linear
-code. Our analysis requires only the restriction property and therefore also
-applies to nonlinear codes.
+\subsection{Prior Art, Technical Barriers, and Quantitative Positioning}
 
-Counting codewords instead of pairs offers a possible improvement. A codeword
-whose error has nullity $t+1$ already accounts for $\gb{t+1}{t}$ pairs, but
-contributes only once to a list. Write $v_r$ for the size of a rank ball of
-radius $r$. The mean list size $\mu=Q^{k-n}v_{n-t}$ in the sphere-covering
-bound of Gadouleau and Yan~\cite[Prop.~6]{GY} satisfies
-\begin{equation}\label{eq:shell}
- \lambda\prod_{i=0}^{n-t-1}(1-q^{i-m})\le\mu\le\lambda .
-\end{equation}
-The lower estimate counts just the shell of rank $n-t$ by choosing the kernel
-and an injection of its quotient into $\F^m$. The upper estimate counts each
-listed word at least once. Complete coverage with $\mu=1$ would require
-the balls to partition the space. The strict sphere bound of~\cite[Prop.~6]{GY}
-excludes this possibility for $0<r<n$.
+To position our results sharply against the rank-metric covering and list-decoding
+literature (summarized in Table~\ref{tab:prior}), we address four benchmark questions:
 
-At the critical height $m=t(n-t)$, with $q$ fixed and $t=o(n)$, geometric
-summation shows that the product tends to one. Equation~\eqref{eq:N} gives
-$\liminf\lambda\ge(1-q^{-1})^{-1}>1$, so $\liminf\mu>1$ as well.
-The balls have enough total volume to cover the space. Even the overlap
-correction in~\cite[Prop.~8]{GY} leaves room for complete coverage.
-Proposition~\ref{prop:overlap} in the Appendix evaluates the corresponding
-expression and, in particular, the bound on the union of $Q^k$ balls
-in~\cite[Lemma~2]{GY09}. The distinct integer program in~\cite[Prop.~1]{GY09}
-constrains counts of codewords at individual distances from a point. We leave
-its evaluation open.
+\begin{enumerate}
+  \item \emph{Strongest existing bounds and criteria:}
+  For $k = 1$, viewing codewords as $n$-dimensional graphs in $\F^n \oplus \F^m$ that
+  pairwise intersect trivially, the evasive-subspace count of Gruica \emph{et
+  al.}~\cite{GRSZ} (with full graph dimension and intersection bound~$1$) recovers the
+  sufficient condition $\lambda < 1$ for deep holes. For $\mathbb{F}_Q$-linear MRD codes,
+  the columns of a parity-check matrix are $\F$-linearly independent (as a base-field
+  dependence would yield a rank-one codeword); treating this matrix as the generator of the
+  dual, the saturating-system criterion of Bonini, Borello, and Byrne~\cite[Thms.~3.5 and
+  4.3]{BBB} yields the necessary condition $\gb{n}{r} \ge Q^{n - k - r}$ for covering
+  radius~$r$, which at $r = n - t$ again reads $\lambda \ge 1$. Marino, Neri, and
+  Vallefuoco~\cite{MNV} give a complementary generator-matrix characterization via covering
+  lifts and clubs for extension-field-linear codes. Unlike these linear-algebraic criteria,
+  our analysis uses only the $k$-subspace restriction property and therefore applies to
+  nonlinear MRD codes as well.
 
-\begin{table}[t]
-\caption{Tests for radius $n-k$ and the distribution of matches. Here $r=n-t$ and $R=\lfloor n/(2t)\rfloor$.}
-\label{tab:prior}
+  Counting matched codewords rather than pairs yields the mean list size
+  $\mu := Q^{k - n} v_{n - t}$, where $v_r$ is the cardinality of a rank ball of radius~$r$.
+  A codeword at distance $n - t - 1$ already accounts for $\gb{t+1}{t}$ matching pairs while
+  contributing only once to a list. The sphere-covering bound of Gadouleau and
+  Yan~\cite[Prop.~6]{GY}---which rules out perfect packing for $0 < r < n$, so $\mu \le 1$
+  forces $\rho(C) = n - k$---relates $\mu$ to $\lambda$ via
+  \begin{equation}\label{eq:shell}
+    \lambda \prod_{i=0}^{n-t-1}(1 - q^{i-m}) \;\le\; \mu \;\le\; \lambda,
+  \end{equation}
+  where the lower bound counts the rank-$(n-t)$ shell (choosing a $t$-dimensional kernel and
+  an injection of its quotient into $\F^m$) and the upper bound counts each listed codeword
+  at least once. At the critical height $m = t(n - t)$ with fixed $q$ and $t = o(n)$,
+  geometric summation shows that the product in~\eqref{eq:shell} tends to~$1$, while
+  \eqref{eq:N} yields $\liminf \lambda \ge (1 - q^{-1})^{-1} > 1$, hence
+  $\liminf \mu > 1$ as well. Thus the balls have more than enough total volume to cover
+  $\Hom(V, H)$. Even correcting for pairwise ball intersections via~\cite[Prop.~8]{GY} and
+  the union bound on $Q^k$ balls in~\cite[Lemma~2]{GY09} fails to detect uncovered matrices:
+  Proposition~\ref{prop:overlap} in the Appendix proves that the overlap-corrected bound
+  evaluates to $(1 + o(1)) Q^k v_{n-t} > Q^n$ uniformly over $0 \le \ell \le k$. (The
+  distinct integer-program bound of~\cite[Prop.~1]{GY09}, which constrains codeword counts
+  at individual distances from a point, is not evaluated here.)
+
+  The role of randomness also separates our setting from random-code list decoding. Yuan and
+  Zhu~\cite[Thm.~1.1]{YZ} prove average-radius list-decoding bounds for random Gabidulin
+  codes simultaneously over all centers at relative radius $1 - k/n - \varepsilon$,
+  for $0 < \varepsilon < 1 - k/n$ and extension degree $m = O(n/\varepsilon^2)$. Their list
+  parameter $L = \lceil 2(1 - k/n)/\varepsilon \rceil$ requires the block-length condition
+  $n \ge 4 L \lceil \log_q(L + 1) \rceil / \varepsilon$, which explicitly excludes the
+  one-rank gap $\varepsilon = 1/n$. We treat precisely this boundary radius $r = n - k - 1$
+  ($\varepsilon = 1/n$), reversing the randomness: the MRD code $C$ is fixed and arbitrary,
+  while the received matrix $A$ is uniform.
+
+  \item \emph{Specific technical barrier---deterministic dependence inside a span:}
+  When matched $t$-subspaces $U_1, \dots, U_s$ form a direct sum $S = \bigoplus_{i=1}^s U_i$,
+  the values of $A$ on a basis of $S$ are independent, so the match events are mutually
+  independent. Moreover, any additional $t$-subspace $W$ meeting $S$ in dimension
+  $1 \le j < t$ still requires $t - j$ fresh independent values of $A$ outside $S$, so its
+  conditional match probability remains exactly $Q^{k-j} Q^{-(t-j)} = 1/Q$. The genuine
+  obstruction occurs for subspaces $W$ lying \emph{entirely inside} $S$. Already for two
+  disjoint matched $t$-subspaces $U_1$ and $U_2$, their direct sum $U_1 \oplus U_2$ contains
+  the graph of every linear isomorphism $U_1 \to U_2$. Once both codeword labels
+  $B_1, B_2 \in C$ are fixed, linearity of $A$ completely determines $A|_W$ on every such
+  graph, leaving \emph{zero} fresh randomness in $A$ to test a further match. Furthermore,
+  proving $p_C > 0$ when $\lambda$ grows with $n$ requires approximating the empty-event
+  probability on the exponentially small scale $e^{-\lambda}$, not merely up to $o(1)$
+  additive error.
+
+  \item \emph{New conceptual and analytical ingredients:}
+  Two mechanisms overcome these barriers without assuming linearity of $C$. First, we
+  exploit a dual uniformity property of arbitrary MRD codes (Section~\ref{sec:fourier}):
+  bijective restriction on $k$-subspaces annihilates every nontrivial trace character of
+  rank at most $k$, which forces \emph{output uniformity}---every surjection
+  $H \to \F^k$ pushes a uniform codeword onto a uniform map in $\Hom(V, \F^k)$. Averaging
+  the Fourier inversion formula over both codeword labels and random embeddings
+  $F : (\F^t)^s \to V$ kills every subspace $W \subseteq S$ carrying a nonzero singular
+  coordinate projection (returning its match probability to $1/Q$) and extracts a Fourier
+  second-moment saving of $q^{-nk/2}$ per active invertible projection beyond the first
+  (Lemmas~\ref{lem:energy} and~\ref{lem:extra}), overpowering the $q^{(h-1)t^2}$ graph
+  multiplicity inside $S$ whenever $n \ge 24t$. Second, in Section~\ref{sec:expand}, we
+  expand the multivariate probability generating function of the labelled agreement process
+  $X$ sequentially and \emph{stop each branch at its first failure of directness} (or upon
+  reaching $R = \lfloor n/(2t) \rfloor$ selections). Because the unexpanded factors on a
+  stopped branch form a monomial of $\ell_1$-norm~$1$, subsequent dependent matches never
+  require separate enumeration, and the truncation error carries an explicit factor
+  $e^{-\lambda}$ decaying exponentially in $R$.
+
+  \item \emph{Sharpness and remaining gaps:}
+  Theorem~\ref{thm:law} delivers a non-asymptotic relative estimate on the $e^{-\lambda}$
+  scale for all $R \ge 12$ and $\lambda \le R/8$, certifying $\rho(C) = n - k$ at critical
+  height for every MRD code with $t \le n/64$ (covering positive code rates) and pinning
+  down $p_C = e^{-\lambda}(1 + o(1))$ uniformly across the logarithmic window
+  $m \ge t(n - t) - \log_q(n/t) + 7$ when $t = o(n)$ (Corollary~\ref{cor:window}). At any
+  fixed offset $m = t(n - t) + c$ ($q, c$ fixed), Theorem~\ref{thm:threshold} shows that
+  total variation convergence of the \emph{full labelled process} is sharp: it holds if and
+  only if $t = o(n)$, because at positive rate a fixed number of labelled matches encodes
+  more information than the $Q^n$ possible matrices can support. Whether the scalar list
+  size $L(A)$ or the empty-list probability $p_C$ still follows the Poisson law at positive
+  rate, and how far below the logarithmic window maximal covering radius persists, remain
+  open.
+\end{enumerate}
+
+\begin{table}[!t]
 \centering
-\small
-\begin{tabular}{@{}p{0.37\linewidth}p{0.27\linewidth}p{0.30\linewidth}@{}}
+\caption{Comparison of Covering-Radius Tests at Radius $r = n - t$ ($t = k + 1$) and Distributional Bounds ($R = \lfloor n/(2t) \rfloor$)}
+\label{tab:prior}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}X @{}}
 \toprule
-Method & Scope & Conclusion\\
+Method / Result & Code Class and Regime & Covering or Distributional Guarantee \\
 \midrule
-Sphere bound~\cite{GY} & MRD, $0<r<n$ & $\mu\le1$ forces $\rho=n-k$\\
-Overlap test~\cite{GY,GY09}, evaluated in Proposition~\ref{prop:overlap} & Fixed $q$, $t=o(n)$, $m=t(n-t)$ & Covered-count bound exceeds $Q^n$ eventually\\
-Graph count~\cite{GRSZ} & MRD, $k=1$ & $\lambda<1$ suffices\\
-Saturating systems~\cite{BBB} & $\mathbb F_Q$-linear MRD & $\rho=r$ requires $\lambda\ge1$\\
-Theorem~\ref{thm:law} & All MRD, $R\ge12$, $\lambda\le R/8$ & $p_C\ge e^{-\lambda}(1-\eta_R)>0$\\
-Theorem~\ref{thm:threshold} & All MRD, fixed $q,c$, $m=t(n-t)+c$ & Labelled Poisson convergence iff $t=o(n)$\\
+Sphere-covering bound~\cite{GY} & All MRD, $0 < r < n$ & $\mu \le 1$ forces $\rho(C) = n - k$; fails once $\mu > 1$ \\
+Pairwise overlap bound~\cite{GY,GY09} (Prop.~\ref{prop:overlap}) & Fixed $q$, $t = o(n)$, $m = t(n-t)$ & Union bound is $(1+o(1))Q^k v_r > Q^n$ uniformly in $\ell \le k$ \\
+Evasive-subspace count~\cite{GRSZ} & All MRD, $k = 1$ & $\lambda < 1$ suffices for $\rho(C) = n - 1$ \\
+Saturating systems~\cite{BBB,MNV} & $\mathbb{F}_Q$-linear MRD & $\rho(C) = r$ requires $\lambda \ge 1$ (dual/lift criteria) \\
+Random Gabidulin list decoding~\cite{YZ} & Random Gabidulin, $r = n - k - \varepsilon n$ & All-center average-radius bound; length condition excludes $\varepsilon = 1/n$ \\
+\midrule
+\textbf{Theorem~\ref{thm:law} \& Corollary~\ref{cor:list}} & \textbf{All MRD (incl.\ nonlinear), $R \ge 12$, $\lambda \le R/8$} & \textbf{$\TV(X,Y) \le e^{-\lambda}\eta_R < e^{-\lambda}$; forces $\rho(C)=n-k$, $|e^\lambda p_C - 1| \le \eta_R$, and Poisson list-size law} \\
+\textbf{Theorem~\ref{thm:threshold} \& Corollary~\ref{cor:window}} & \textbf{All MRD, fixed $q, c$, $m = t(n-t) + c$ or $m \ge t(n-t) - \log_q(n/t) + 7$} & \textbf{Labelled Poisson convergence iff $t = o(n)$; $\rho(C) = n-k$ at $m=t(n-t)$ for $t \le n/64$; $p_C = e^{-\lambda}(1+o(1))$ in log window} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\subsection{A distributional answer}
-The missing information in the mean is how the matches occur together.
-Section~\ref{sec:notation} introduces their counting measure $X$ and a
-comparison process $Y$ obtained by drawing a Poisson number of independent
-uniform pairs with replacement, with mean count $\lambda$. Write
-$R=\lfloor n/(2t)\rfloor$. For $R\ge12$ and $\lambda\le R/8$,
-Theorem~\ref{thm:law} gives
-\[
- \TV(X,Y)\le e^{-\lambda}\eta_R,\qquad
- \eta_R=3(4/5)^R+(3R+128R^2)(3/8)^R<1 .
-\]
-The factor $e^{-\lambda}$ is the probability that the comparison process is
-empty. Controlling the error on this scale proves $p_C>0$ even when the mean
-is large. At critical height, every MRD code with $t\le n/64$ has maximal
-radius. For fixed $q$ and $t=o(n)$ the relative estimate
-$p_C=e^{-\lambda}(1+o(1))$ holds uniformly down to
-$m\ge t(n-t)-\log_q(n/t)+7$. Table~\ref{tab:prior} compares the tests.
+\subsection{Main Contributions}
+For an arbitrary fixed MRD code $C \subseteq \Hom(V, H)$ and uniform $A \in \Hom(V, H)$,
+let $X$ denote the counting measure of all matching pairs $(U, B) \in \mathcal{G} \times C$
+satisfying $A|_U = B|_U$, and let $Y$ be the Poisson comparison process obtained by drawing
+$J \sim \Poi(\lambda)$ independent uniform pairs from $\mathcal{G} \times C$ with
+replacement. Our main results are:
+\begin{itemize}
+  \item \emph{Non-asymptotic labelled Poisson law on the $e^{-\lambda}$ scale
+  (Theorem~\ref{thm:law}):} Setting $R = \lfloor n/(2t) \rfloor$, whenever $R \ge 12$ and
+  $\lambda \le R/8$,
+  \[
+    \TV(X, Y) \;\le\; e^{-\lambda}\eta_R, \qquad
+    \eta_R \;=\; 3(4/5)^R + (3R + 128R^2)(3/8)^R \;<\; 1.
+  \]
+  Because $\Pr(Y = 0) = e^{-\lambda}$ and $X = 0$ is equivalent to $d(A, C) = n - k$, this
+  immediately implies $\rho(C) = n - k$ and the relative deep-hole estimate
+  $|e^\lambda p_C - 1| \le \eta_R$, even when $\lambda$ diverges with~$n$.
+  \item \emph{Rank-metric list-size approximation (Corollary~\ref{cor:list}):} Projecting
+  $X$ onto its distinct codeword labels yields
+  $\TV(L(A), J) \le e^{-\lambda}\eta_R + \lambda^2 / (2Q^k)$ for the list size
+  $L(A) = |\{B \in C : \rk(A - B) \le n - t\}|$, accounting explicitly for repeated codeword
+  labels in $Y$.
+  \item \emph{Exact threshold for labelled convergence (Theorem~\ref{thm:threshold}):} For
+  fixed $q$ and integer $c$ along admissible sequences with $m = t(n - t) + c$,
+  $\TV(X, Y) \to 0$ holds if and only if $t = o(n)$ (with necessity asserted strictly for
+  the full labelled process).
+  \item \emph{Critical-height covering, logarithmic window, and limiting deep-hole density
+  (Corollary~\ref{cor:window}):} At critical height $m = t(n - t)$, every MRD code with
+  $t \le n/64$ has maximal covering radius $n - k$. For fixed $q$ and $t = o(n)$,
+  $p_C = e^{-\lambda}(1 + o(1))$ holds uniformly over all MRD codes and heights
+  $m \ge t(n - t) - \log_q(n/t) + 7$; if in addition $t \to \infty$ at $m = t(n - t) + c$,
+  then $p_C \to \exp\!\bigl(-q^{-c} / \prod_{i=1}^\infty (1 - q^{-i})\bigr)$.
+  \item \emph{Evaluation of pairwise ball-overlap bounds (Proposition~\ref{prop:overlap}):}
+  At critical height $m = t(n - t)$ with fixed $q$ and $t = o(n)$, the ball-intersection
+  expression of~\cite[eq.~(2)]{GY} (and~\cite[Lemma~2]{GY09} at $\ell = k$) remains
+  $(1 + o(1)) Q^k v_{n-t} > Q^n$ uniformly over $0 \le \ell \le k$, confirming that pairwise
+  overlap corrections do not detect uncovered matrices in this regime.
+\end{itemize}
 
-Section~\ref{sec:main} also identifies the cost of keeping both labels.
-At $m=t(n-t)+c$ with $q$ and the integer $c$ fixed,
-Theorem~\ref{thm:threshold} gives convergence in total variation exactly
-when $t=o(n)$. If $t/n$ stays bounded below, a fixed number of labelled
-matches can specify more data than the $Q^n$ possible received matrices can
-realize. This count of configurations gives no converse for the scalar list size. Corollary~\ref{cor:list} gives a list-size approximation
-by allowing for repeated codeword labels in $Y$.
-
-The choice of what to randomize matters here. Yuan and Zhu~\cite[Thm.~1.1]{YZ}
-give an average-radius list-decoding guarantee for random Gabidulin codes
-simultaneously over centers at relative radius $1-k/n-\varepsilon$.
-For $0<\varepsilon<1-k/n$ they obtain this guarantee with high probability
-at a suitable extension degree $m=O(n/\varepsilon^2)$. Their
-$L=\lceil2(1-k/n)/\varepsilon\rceil$ requires
-$n\ge4L\lceil\log_q(L+1)\rceil/\varepsilon$, excluding $\varepsilon=1/n$.
-Our radius has precisely this gap, with a fixed code and a random center.
-
-\subsection{Dependence inside a span}
-Match events on a direct sum of subspaces are independent. The first
-difficulty already occurs for two disjoint matched spaces. Their sum contains
-the graph of every isomorphism between them. Once we know both codeword
-labels, linearity of $A$ fixes its values on every one of these graphs.
-No fresh values remain to test a further match.
-
-Section~\ref{sec:fourier} averages over the labels and embeddings of the
-direct family. A nonzero singular coordinate projection of an additional
-space inside the span forces its match probability back to $1/Q$ after
-averaging the labels. When all nonzero projections are invertible, the
-Fourier estimate gains a factor $q^{-nk/2}$ in the excess bound for each
-active projection beyond the first. This offsets the number of possible
-graphs. Section~\ref{sec:expand} uses this estimate just once per branch
-of a generating function expansion, stopping at the first failure of
-directness so that later dependent matches need no separate count.
+\subsection{Organization}
+Section~\ref{sec:notation} fixes notation, records the $k$-subspace restriction property of
+MRD codes, and defines the agreement process $X$ and its Poisson comparison $Y$.
+Section~\ref{sec:main} states Theorem~\ref{thm:law} and derives Corollary~\ref{cor:list},
+Theorem~\ref{thm:threshold}, and Corollary~\ref{cor:window}. Section~\ref{sec:fourier}
+establishes output uniformity, the Fourier second-moment bounds (Lemma~\ref{lem:energy}),
+and the expected excess of dependent matches meeting a direct span (Lemma~\ref{lem:extra}).
+Section~\ref{sec:expand} completes the proof of Theorem~\ref{thm:law} via the stopped
+multivariate generating-function expansion. Section~VI synthesizes the results and states
+open problems. The Appendix proves Proposition~\ref{prop:overlap} comparing our regime with
+the ball-intersection test.
 
 \section{Preliminaries and Notation}\label{sec:notation}
 Let $q$ be a prime power, $m\ge n\ge2$ and $1\le k<n$. All maps and dimensions are over $\F$ unless specified. Write $V=\F^n$, $H=\F^m$, and $\Hom(V,H)$ for the space of linear maps. An MRD code $C\subseteq\Hom(V,H)$ has $Q^k$ elements with minimum rank distance $n-k+1$. The set $C$ may be nonlinear. Write $d(A,C)=\min_{B\in C}\rk(A-B)$ and $\rho(C)=\max_A d(A,C)$. A deep hole is a matrix attaining this maximum.
@@ -398,30 +480,57 @@ The tail ratios are at most $1/4$. Using $R!\ge(R/e)^R$ by integrating $\log x$,
 For the last comparison, $e^{3/8}<3/2$ and $e^{9/8}<16/5$ follow by summing through degree four and bounding the tail by $(x^5/5!)/(1-x/6)$ at each $x$. At $R=12$ the first term of $\eta_R$ is below $1/4$ and the second below $1/6$ by integer comparison. Both decrease thereafter since $(13/12)^2(3/8)<1$. This proves~\eqref{eq:law}.
 \end{IEEEproof}
 
-\section{Conclusion}
-At the critical height, the total volume of the rank balls can exceed the
-ambient volume while a positive fraction of matrices remains uncovered.
-The agreement law explains how this happens for every MRD code when
-$t=o(n)$. A typical collection of matches can be described by independently
-sampling their subspaces and codewords after drawing a Poisson count. The
-probability of zero matches then gives the fraction of matrices at distance
-$n-k$. Estimating the error relative to that probability also yields a
-finite covering-radius guarantee for some positive rates.
+\section{Conclusion and Open Problems}
+At and below the critical height $m = t(n - t)$, the rank balls of radius $n - k - 1$ around
+an MRD code have total volume strictly exceeding the ambient space $\Hom(\F^n, \F^m)$,
+rendering both sphere-covering bounds and pairwise ball-intersection corrections inconclusive
+(Proposition~\ref{prop:overlap}). Nevertheless, Theorem~\ref{thm:law} demonstrates that for
+every MRD code---linear or nonlinear---with $R = \lfloor n/(2t) \rfloor \ge 12$ and
+$\lambda \le R/8$, the full labelled agreement process $X$ is approximated in total
+variation by an independent Poisson process $Y$ with error $e^{-\lambda}\eta_R$ scaling
+directly with the empty-configuration probability. Coupling a stopped generating-function
+expansion with an embedding-averaged Fourier second-moment estimate neutralizes the
+deterministic graph-agreement dependencies inside direct spans using only the input and
+output uniformity of MRD codes. Consequently, maximal covering radius $\rho(C) = n - k$ and
+the relative deep-hole estimate $p_C = e^{-\lambda}(1 \pm \eta_R)$ persist even when the
+mean agreement count $\lambda$ grows with~$n$, covering all sublinear dimensions down to the
+logarithmic window~\eqref{eq:window} as well as positive rates up to $t \le n/64$ at
+critical height (Corollary~\ref{cor:window}), while Theorem~\ref{thm:threshold} identifies
+$t = o(n)$ as the exact threshold for labelled Poisson convergence at any fixed offset from
+critical height.
 
-At fixed offset from critical height, the support count prevents this full
-description whenever $t/n$ stays bounded below. Does the number of distinct
-codewords in the list still have an asymptotically Poisson law in that
-regime? Even the probability of an empty list could conceivably follow the
-Poisson prediction after the joint law fails. A proof would have to control
-dependencies without distinguishing every possible assignment of labels.
+Three natural open problems remain beyond the scope of the present results:
+\begin{enumerate}
+  \item \emph{Unlabelled list-size and deep-hole asymptotics at positive rate:}
+  Along $m = t(n - t) + c$ with $q, c$ fixed and $t/n \ge a > 0$, Theorem~\ref{thm:threshold}
+  rules out total variation convergence of the full labelled process $X$ via a support-size
+  obstruction ($Q^n$ possible matrices versus probability at most $e^{-\lambda}Q^{-tj}$ per
+  $j$-atom labelled outcome). Does the scalar list size $L(A)$ of Corollary~\ref{cor:list}
+  nevertheless converge in total variation to $\Poi(\lambda)$ at positive rates, or does the
+  deep-hole fraction $p_C$ still obey $p_C \sim e^{-\lambda}$ once the joint labelled law
+  breaks down? Answering either question requires controlling dependencies after projecting
+  out the agreement subspaces rather than tracking every labelled pair.
 
-A second question concerns the height needed for maximal radius. The present
-argument uses at most $\lfloor n/(2t)\rfloor$ selections and limits the
-mean to one eighth of that number. How far below the logarithmic window
-in~\eqref{eq:window} does the empty-event estimate persist? In particular,
-which rectangular dimensions admit a code whose balls of radius $n-k-1$
-cover every matrix? Such examples would help separate limitations of the
-truncated expansion from a change in the covering behavior itself.
+  \item \emph{Height threshold for maximal covering radius and rectangular deficits:}
+  Theorem~\ref{thm:law} truncates the generating-function expansion at
+  $R = \lfloor n/(2t) \rfloor$ selections and imposes $\lambda \le R/8$, restricting the
+  uniform relative estimate~\eqref{eq:window} to $m \ge t(n - t) - \log_q(n/t) + 7$. How far
+  below the critical height $m = t(n - t)$ does $p_C = e^{-\lambda}(1 + o(1))$---or at
+  minimum the worst-case identity $\rho(C) = n - k$---hold for every MRD code? Conversely,
+  which rectangular dimensions $m > n$ admit MRD codes with strict covering-radius deficit
+  $\rho(C) \le n - k - 1$ (generalizing the binary $4 \times 4$ example of~\cite{BR})?
+  Constructing or ruling out such rectangular examples would distinguish intrinsic changes
+  in covering geometry from artifacts of the $R$-step truncation.
+
+  \item \emph{Smaller radii $r \le n - k - 2$ and stronger covering-code relaxations:}
+  The Fourier vanishing in Lemma~\ref{lem:energy} exploits the exact boundary $t = k + 1$,
+  where $0 < \rk P < t$ coincides with $1 \le \rk P \le k$ so that every intermediate-rank
+  character vanishes by~\eqref{eq:zero}. At smaller radii $r = n - t$ with $t \ge k + 2$,
+  characters of rank $k < \rk P < t$ are no longer annihilated by $k$-subspace uniformity
+  alone. Extending the embedding-averaged Fourier analysis to $t \ge k + 2$---and
+  determining whether the integer-program bound of~\cite[Prop.~1]{GY09} succeeds at critical
+  height where pairwise overlap tests (Proposition~\ref{prop:overlap}) fail---remain open.
+\end{enumerate}
 
 \appendix[Comparison with the Ball Intersection Test]
 \begin{proposition}\label{prop:overlap}
