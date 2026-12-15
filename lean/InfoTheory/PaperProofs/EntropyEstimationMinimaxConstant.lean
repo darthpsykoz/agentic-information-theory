@@ -11,6 +11,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.AngularDec
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinWeights
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinUpperKernel
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinFejerWindow
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinEntropySeries
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentAffineMajorant
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDual
@@ -2931,6 +2932,7 @@ run_cmd do
       ``besselKernel_c0, ``entropyTarget_c0, ``entropyKernelIntegrand,
       ``entropyKernelConstant, ``entropyKernelIntegrand_integrable, ``bessel_entropy_kernel_identity,
       ``bessel_entropy_kernel_split, ``bernstein_hat_weight, ``bernstein_weight_tail,
+      ``bernsteinCosineEntropy_expansion, ``bernsteinCosineEntropy_uniform_absolute,
       ``bernsteinFejerWindow_eq, ``bernsteinFejerWindow_mem_Icc, ``bernsteinFejerWindow_cos_mul,
       ``bernsteinUpperDensity_dominates, ``bernsteinGridHat_gap_mass,
       ``bernsteinUpperDensity_gap_mass, ``bernsteinUpperDensity_excess,
