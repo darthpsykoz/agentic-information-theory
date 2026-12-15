@@ -54,7 +54,7 @@ The entry module `InfoTheory.PaperProofs.DirtyPaperWiretapCapacity` and its `Dir
 | Lemma 3 (Properties of the Scalar Gaussian Comparison Law) | `DirtyPaperWiretapCapacity.denominator_pos`, `phi_branches_eq` | `WEAKER` (strict positivity of the penalty denominator and agreement of the two rate branches, including zero residual; Gaussian mutual information and conditional-variance claims remain pending) |
 | Lemma 4 (ODE Comparison in the Interior Regime $0 < w < A$) | `DirtyPaperWiretapCapacity.mmse_comparison`, `interior_endpoint_comparison` | `WEAKER` (conditional scalar MMSE comparison and endpoint inequality; the derivation of the hypotheses from I-MMSE and conditional estimation remains pending) |
 | Lemma 5 (Continuity and Monotonicity of $\Phi(v, k)$) | `DirtyPaperWiretapCapacity.continuousOn_phi`, `antitone_phi`, `exists_phi_maximizer` | `MATCH` |
-| Lemma 6 (Continuous-Alphabet Gaussian Soft Covering) | `DirtyPaperWiretapCapacity.truncated_ratio_bound`, `soft_covering_bound` give the finite-codebook expected TV bound for measurable likelihood ratios on general alphabets, with the exact discarded mass and half-square-root term. The Gaussian exponential tail and asymptotic conclusion remain pending. | `WEAKER` |
+| Lemma 6 (Continuous-Alphabet Gaussian Soft Covering) | `DirtyPaperWiretapCapacity.truncated_ratio_bound`, `soft_covering_bound` give the finite-codebook expected TV bound for measurable likelihood ratios on general alphabets, with the exact discarded mass and half-square-root term. `iid_soft_covering`, `gaussianIota_pdf`, and `gaussian_soft_covering` establish the exponential conclusion for every blocklength with the stated floor, arbitrary positive marginal standard deviations and $\lvert\rho\rvert<1$. | `MATCH` |
 | Lemma 7 (Reliability and Strong Secrecy via Maximal Coupling) | Pending Lean 4 formalization | `NONE` |
 
 The continuation passed the targeted entry build, standard-axiom guard, and kernel replay of the entry and the three changed support modules `DirtyPaperWiretapCapacitySupport.Scalar`, `Optimizer`, and `InfiniteState`. The new proofs use no cited-theorem hypotheses. The manuscript can state the verified scalar limit independently of the operational identification in Theorem 1.
@@ -64,6 +64,8 @@ The entry module and `DirtyPaperWiretapCapacitySupport.FanoConverse`, `Operation
 `DirtyPaperWiretapCapacitySupport.BlockMoments` and the entry passed the targeted build, standard-axiom guards and kernel replays. Lemma 1 treats the independent tuple as a single random element and allows any square-integrable measurable signal satisfying the power constraint. It uses no cited-theorem premise.
 
 `DirtyPaperWiretapCapacitySupport.SoftCovering` and the entry passed the targeted build, standard-axiom guards and kernel replays. The bound integrates with respect to the target output probability law, using the conditional density relative to that law. It uses no cited-theorem premise.
+
+`DirtyPaperWiretapCapacitySupport.CoveringExponent`, `GaussianCovering` and the entry passed the targeted build, standard-axiom guards and individual kernel replays. Lemma 6 uses the conditional-to-marginal density ratio $L$, writes mutual information as the product-marginal integral of $L\log L$, and obtains integrability at order $3/2$ by Gaussian domination. Differentiation at order one supplies the exponential tail. The proof caps the likelihood at the threshold and uses no cited-theorem premise.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
