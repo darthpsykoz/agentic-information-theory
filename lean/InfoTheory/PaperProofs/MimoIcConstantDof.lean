@@ -1,3 +1,5 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.Achievability
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeDichotomy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeConfigurationRate
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeHighDigit
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeInterference
@@ -359,7 +361,10 @@ run_cmd do
       ``edgePackHigh_eq_flatten, ``edgeFlatten_complex, ``edgeFamilyLinear_eq_padded,
       ``edgeFrameInterference_digitLaw, ``edgeFrameInterference_exact_words,
       ``edgeHighAlphabetLaw_prob, ``edgeHighLaw_digit, ``edgeHighDigit_coord, ``edgeHighDigit_complex_mem,
-      ``edge_configuration_rate] do
+      ``edge_configuration_rate,
+      ``nested_uniform_common_support, ``envelopeDoF_crossing_eq, ``envelope_segment_common_support,
+      ``supported_nested_crossing, ``envelope_crossing_dichotomy,
+      ``crossMaps_eq_vertexCrossMap, ``configuration_physical, ``generic_achievability] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
