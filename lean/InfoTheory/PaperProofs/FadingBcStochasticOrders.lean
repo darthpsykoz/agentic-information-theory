@@ -9,6 +9,7 @@ import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.CoherentInformatio
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.NestedFlash
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.MoreCapable
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.OperationalConverse
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.OperationalInformation
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
@@ -306,6 +307,7 @@ run_cmd do
       ``fading_moreCapable_characterization, ``integrable_and_mean_of_truncation_order,
       ``fading_capacity_moreCapable_prerequisites, ``continuous_uniformMessage_fano_full,
       ``FadingBroadcastCode.jointLaw_error_eq, ``FadingBroadcastCode.rate_fano,
+      ``fading_relativeInformation_chain, ``fading_information_chain, ``fading_conditionalInformation_le,
       ``fadingBroadcastBlockLaw_rectangle, ``FadingBroadcastCode.enforcePower_word_bound,
       ``FadingBroadcastCode.enforcePower_averageError_le, ``fading_strict_rate_split,
       ``fadingWordEnergy_iid_outage_tendsto, ``exists_fading_power_constrained_code] do
