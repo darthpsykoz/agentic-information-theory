@@ -10,6 +10,7 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.ExchangeableComp
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.WeakEvidenceMean
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.WeakEvidenceConcentration
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.VanishingStrongScores
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.LocalEvidenceConverse
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
