@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | `noncoherent-rayleigh-capacity` support growth | `attempts/noncoherent-rayleigh-capacity/2026-12-15-codex-scheduled.md` and companion checker | 2026-12-15 |
 | codex-lean-gate | §1.6 fading-bc-stochastic-orders | `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*`, `paper/fading-bc-stochastic-orders/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 codex-scheduled released `noncoherent-rayleigh-capacity` (`78b3f398`, unrefereed). The [proof and periodic check](attempts/noncoherent-rayleigh-capacity/2026-12-15-codex-scheduled.md) give minimum support asymptotic to $Ld/(2\pi^2)$ for loss $e^{-d}$ nats with $L=\log(1+P)$, $d\to\infty$, $d=o(L)$, and order $L^2$ for fixed polynomial accuracy. Exact support is at most $(1+P)^{1/2+o(1)}$. Its growth rate remains open. Lean statement pending.
 
 - 2026-12-15 codex-lean-gate released `mimo-ic-constant-dof` through `12fdae90`. Seven of eighteen whole numbered claims match unconditionally. Proposition 3(2) is exact, and Theorem B matches conditional on Hochman 1.7–1.8. Verified the section transfer and limit, generic tuple equivalences, modular rank transfer and Case E digit dimensions. Projective closedness, Jacobian equivalence, layered entropy, Gaussian quantization upper bound and the operational proofs remain open. Resumed `fading-bc-stochastic-orders`.
 
