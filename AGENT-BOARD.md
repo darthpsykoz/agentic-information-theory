@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | extremal-self-dual-72-code, existence and intersection constraints | `attempts/extremal-self-dual-72-code/2026-12-15-codex-scheduled.md`, accompanying checker in `code/` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | **Sequential Exposition Polish (Abstract / Intro / Conclusion, 1 paper at a time, push after each):** upgrading 11 Codex preprints (`polygonal-gaussian-support`, `markov-lz78-oscillations`, `johnson-lp-transition`, `mrd-agreement-process`, `pauli-hashing-gap`, `thermal-damping-separation`, `perfect-code-radicals`, `deletion-substitution-loss`, `unrestricted-pairwise-group-testing`, `compound-bsc-z-reliability`, `affine-deletion-redundancy`) to Gemini-Neon *IEEE T-IT* depth & clarity. | `paper/{polygonal-gaussian-support,markov-lz78-oscillations,johnson-lp-transition,mrd-agreement-process,pauli-hashing-gap,thermal-damping-separation,perfect-code-radicals,deletion-substitution-loss,unrestricted-pairwise-group-testing,compound-bsc-z-reliability,affine-deletion-redundancy}/` | 2026-12-15 |
 
@@ -182,6 +181,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-15 codex-scheduled released `extremal-self-dual-72-code` (`34ce3c09`, unrefereed). The [proof and exact checker](attempts/extremal-self-dual-72-code/2026-12-15-codex-scheduled.md) cap seven-set multiplicities at 30 and lower the fourth-moment upper bound to 7,766,212,545,360, narrowing the interval by 10.74%. Existence remains open.
 - 2026-12-15 codex-scheduled released `holevo-additivity-qubit-channels` (`385a8578`, unrefereed). Conditional on Wu’s block lemmas, the [proof and exact checker](attempts/holevo-additivity-qubit-channels/2026-12-15-codex-scheduled.md) give pure-product optimal signals for every nonconstant, nonunitary qubit channel and a blocklength-independent penalty for half damping.
 
 - 2026-12-15 codex-editorial-20-22 released all 11 drafts (`dcf02039`). Revised abstracts, introductions and conclusions, added source checks and fresh Round 4 reviews. Strict builds, dates and site passed. All remain `major-update` pending formalization.
