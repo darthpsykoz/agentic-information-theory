@@ -107,6 +107,49 @@ theorem signedRadiusMeasure_totalVariation (σ : SignedMeasure ℝ≥0) :
   · simpa only [signedRadiusMeasure_map_squared] using
       signed_variation_map_univ_le (signedRadiusMeasure σ) entropyRadiusSquared_continuous.measurable
 
+/-- Squaring the signed radius transports the full variation measure back to the entropy axis. -/
+theorem signedRadiusMeasure_totalVariation_map_squared (σ : SignedMeasure ℝ≥0) :
+    Measure.map entropyRadiusSquared (signedRadiusMeasure σ).totalVariation = σ.totalVariation := by
+  symm
+  apply Measure.eq_of_le_of_measure_univ_eq
+  · simp only [SignedMeasure.totalVariation_eq_variation]
+    simpa only [signedRadiusMeasure_map_squared] using
+      (VectorMeasure.variation_map_le (μ := signedRadiusMeasure σ) (φ := entropyRadiusSquared))
+  · rw [Measure.map_apply entropyRadiusSquared_continuous.measurable MeasurableSet.univ,
+      preimage_univ, signedRadiusMeasure_totalVariation]
+
+/-- Integrability of the squared radius is exactly integrability of the entropy-scale first moment. -/
+theorem signedRadiusMeasure_integrable_sq_iff (σ : SignedMeasure ℝ≥0) :
+    Integrable (fun r : ℝ => r^2) (signedRadiusMeasure σ).totalVariation ↔
+      Integrable (fun y : ℝ≥0 => (y : ℝ)) σ.totalVariation := by
+  have h := integrable_map_measure (μ := (signedRadiusMeasure σ).totalVariation)
+    (f := entropyRadiusSquared) (g := fun y : ℝ≥0 => (y : ℝ))
+    NNReal.continuous_coe.aestronglyMeasurable entropyRadiusSquared_continuous.measurable.aemeasurable
+  rw [signedRadiusMeasure_totalVariation_map_squared] at h
+  change Integrable (fun y : ℝ≥0 => (y : ℝ)) σ.totalVariation ↔
+    Integrable (fun r : ℝ => r^2/4) (signedRadiusMeasure σ).totalVariation at h
+  rw [h]
+  constructor
+  · intro h'
+    exact h'.div_const 4
+  · intro h'
+    convert h'.const_mul 4 using 1
+    ext r
+    ring
+
+/-- The exact factor four in the finite-budget signed-radius correspondence. -/
+theorem signedRadiusMeasure_sq_moment (σ : SignedMeasure ℝ≥0) :
+    (∫ r : ℝ, r^2 ∂(signedRadiusMeasure σ).totalVariation) =
+      4*(∫ y : ℝ≥0, (y : ℝ) ∂σ.totalVariation) := by
+  have h := integral_map_of_stronglyMeasurable (μ := (signedRadiusMeasure σ).totalVariation)
+    entropyRadiusSquared_continuous.measurable (f := fun y : ℝ≥0 => (y : ℝ))
+    NNReal.continuous_coe.stronglyMeasurable
+  rw [signedRadiusMeasure_totalVariation_map_squared] at h
+  change (∫ y : ℝ≥0, (y : ℝ) ∂σ.totalVariation) =
+    ∫ r : ℝ, r^2/4 ∂(signedRadiusMeasure σ).totalVariation at h
+  rw [h, integral_div]
+  ring
+
 private theorem signedMeasure_apply_split_sign (ν : SignedMeasure ℝ) {A : Set ℝ} (hA : MeasurableSet A) :
     ν A = ν (A ∩ Ici 0) + ν (A ∩ Iio 0) := by
   have hsplit : (A ∩ Ici 0) ∪ (A ∩ Iio 0) = A := by
@@ -330,5 +373,13 @@ theorem realCosineGapValues_sSup_scale {D : ℝ} (hD : 0 < D)
   rw [realCosineGapValues_scale hD]
   exact ((OrderIso.divRight₀ (D^2) (by positivity)).map_csSup'
     (realCosineGapValues_nonempty 1) hbdd).symm
+
+run_cmd do
+  for declaration in #[``signedRadiusMeasure_totalVariation_map_squared,
+      ``signedRadiusMeasure_integrable_sq_iff, ``signedRadiusMeasure_sq_moment] do
+    let axioms ← Lean.collectAxioms declaration
+    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless extra.isEmpty do
+      throwError "{declaration} depends on disallowed axioms: {extra}"
 
 end InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant
