@@ -92,6 +92,11 @@ Searches combined LZ78, Markov sources, redundancy, periodic oscillations, Jacqu
 
 **Build** — Tectonic compiled the revised draft with no overfull boxes, undefined references or citations, or bookmark errors.
 
+### Exposition Polish (2026-12-15)
+
+- Upgraded the Abstract, Section I (Introduction, including full-width quantitative prior-art comparison Table~\ref{tab:compare}, explicit technical barriers, conceptual proof roadmap, and paper organization), and Section VIII (Discussion and Open Problems) to full-paper *IEEE T-IT* exposition standards while keeping Sections II–VII, Appendices A–D, `references.bib`, and all theorem/equation/section/table/citation labels completely unchanged.
+- Verified clean compilation (`tectonic -X compile main.tex`), `check_papers.py --compile markov-lz78-oscillations --strict-bib`, `stamp_paper_dates.py --check`, and zero drift in `labels.json`.
+
 ## Known Limitations and Concrete Next Steps
 
 1. Encode the factorial length and positive Markov model, then formalize all three results with their analytic dependencies. Run the independent coordinator build, kernel replay and axiom audit before validation.

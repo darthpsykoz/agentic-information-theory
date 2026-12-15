@@ -13,7 +13,7 @@
   pdftitle={Oscillations in LZ78 Redundancy for Markov Sources},
   pdfauthor={G\"okhan Mergen},
   pdfsubject={Information Theory Preprint},
-  pdfkeywords={LZ78, Markov sources, redundancy, renewal theory}
+  pdfkeywords={Lempel-Ziv coding, LZ78, Markov sources, redundancy, renewal theory, digital search trees, log-periodic oscillations}
 }
 
 % IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
@@ -30,10 +30,10 @@
 
 \author{G\"okhan Mergen%
 \thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
-Prepared with AI assistance and cross-checked by an independent AI referee.
-Lean~4 verification is pending.
+Prepared with the assistance of AI research agents and cross-checked by independent agents;
+machine-checked Lean~4 formalization of the analytic theorems is currently pending.
 Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/markov-lz78-oscillations.html};
-archives: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~15, 2026} % PAPER-DATE
+public archive: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~15, 2026} % PAPER-DATE
 }
 
 \markboth{LZ78 Redundancy for Markov Sources}{LZ78 Redundancy for Markov Sources}
@@ -43,24 +43,10 @@ archives: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0
 \thispagestyle{plain}
 
 \begin{abstract}
-Does the mean redundancy per symbol of LZ78 have a constant leading coefficient at order $1/\log n$?
-We study stationary first-order Markov sources with strictly positive transition probabilities on
-$s\ge2$ letters. For $m$ complete phrases we charge $\log_2(m!)+m\log_2 s$ bits, the ideal cost
-of uniform pointers at successive dictionary sizes and uniform new letters. We obtain a continuous
-profile for the redundancy multiplied by $\log_2 n$ and determine its full interval of subsequential
-limits. The profile is constant when the negative log probabilities of directed cycles generate
-a dense additive subgroup of the real line. When they generate a lattice, the profile oscillates
-for every source on at most five letters. For each larger alphabet, only finitely many lattice
-sources in any compact subset of the positive transition matrices can be exceptions.
-The key dependence arises at phrase boundaries. The first letter of the next phrase selects
-a dictionary subtree whose size in turn affects the distribution of subsequent first letters.
-A contraction determines these proportions as functions of the logarithm of the phrase count.
-For small lattice spans, relative Fourier estimates detect oscillations even when the first
-harmonic is weak. For arbitrary spans, we derive a criterion for noncancellation from the
-complex solutions of the equations governing the subtree sizes.
+Does the mean per-symbol redundancy $\rho_n$ of LZ78 admit a constant leading coefficient at order $1/\log_2 n$ for Markov sources, or does it continue to oscillate as the text length $n$ grows? We study stationary first-order Markov sources with strictly positive transition matrices on any finite alphabet of size $s\ge 2$, under the ideal phrase cost $\log_2(m!)+m\log_2 s$ bits for $m$ complete phrases. Coupling the adaptive parser to $s$ state-indexed digital search trees yields a nonlinear balance map on phrase-start proportions that contracts total variation by at most $1-s\varepsilon$, where $\varepsilon$ is the minimum transition probability. We establish a continuous profile for $\rho_n\log_2 n$ to $o(1)$ whose full image equals the cluster interval of subsequential limits, and exhibit a positive binary source whose normalized expected tail-symbol counts retain a nonvanishing starting-letter discrepancy, overturning a prior $O(1/m)$ state-insensitivity claim. When the negative log probabilities of directed cycles generate a dense subgroup of the real line, $\rho_n\log_2 n$ converges to an explicit constant. When they generate a lattice $d\mathbb{Z}$, analytic continuation to a complex strip yields a relative Fourier lower bound for all small spans $d$, leaving at most finitely many constant-profile lattice exceptions in any compact subset of positive matrices for every $s\ge 2$. For unrestricted spans, complexified balance fibers, boundary Laplace extraction, and algebraic phase recurrences rule out cancellation for every positive lattice source on $2\le s\le 5$ letters, proving convergence if and only if the cycle costs are nonlattice.
 \end{abstract}
 \begin{IEEEkeywords}
-Lempel--Ziv coding, Markov sources, redundancy, renewal theory, digital search trees.
+Digital search trees, Lempel--Ziv coding, log-periodic oscillations, Markov sources, redundancy, renewal theory.
 \end{IEEEkeywords}
 
 \newcommand{\HH}{\mathbb H}
@@ -71,143 +57,276 @@ Lempel--Ziv coding, Markov sources, redundancy, renewal theory, digital search t
 \newcommand{\one}{\mathbf 1}
 \newcommand{\eps}{\varepsilon}
 \section{Introduction}
-\IEEEPARstart{A}{n} LZ78 encoder describes a new phrase by pointing to a word already in its
-dictionary and appending one letter. At insertion $j$ the encoder of Ziv and
-Lempel~\cite[p.~533]{ZL} uses $\lceil\log_2(js)\rceil$ bits for this pair on an
-alphabet of size $s$. We study the ideal charge $\log_2(js)$ per complete phrase.
-The rounding error is less than one bit per phrase, but the sum of these errors
-can affect the leading coefficient of redundancy. Each new entry makes future
-pointers more expensive while allowing longer phrases. The balance between these effects determines
-how quickly the mean cost per letter approaches the entropy rate. For a text of length $n$ and entropy
-rate $h$ in nats, the typical number of phrases is asymptotic to $nh/\ln n$. Thus one
-extra bit per phrase costs about $h/\ln n$ bits per letter. At this scale, can the mean
-excess cost be described by a single source-dependent constant, or does the coefficient
-continue to vary as the dictionary grows?
+\IEEEPARstart{U}{niversal} dictionary compression via the LZ78 algorithm of Ziv and
+Lempel~\cite{ZL} parses a source sequence incrementally into distinct phrases, encoding each
+new phrase by a pointer to a previously stored prefix together with one newly appended letter.
+On an alphabet of size $s\ge 2$, Ziv and Lempel's integer-length encoder~\cite[p.~533]{ZL}
+charges $\lceil\log_2(js)\rceil$ bits at insertion $j$. To isolate the source-driven dynamics
+from deterministic ceiling jumps, we analyze the ideal continuous charge $\log_2(js)$ per
+complete phrase---combining $\log_2 j$ bits for a uniform pointer over the $j$ dictionary
+entries (including the empty word) and $\log_2 s$ bits for the new letter---so that $m$
+complete phrases incur total length
+\[
+ L_{78}=\log_2(m!)+m\log_2 s\quad\text{bits.}
+\]
+Each newly stored phrase makes subsequent pointers slightly more expensive while enabling
+longer future matches. For a stationary ergodic source of entropy rate $h$ (in nats), a text
+of length $n$ parses into roughly $m\sim nh/\ln n$ phrases, so a single extra bit per phrase
+adds approximately $h/\ln n$ bits per source symbol. Consequently, the mean per-symbol
+redundancy $\rho_n:=n^{-1}\mathbb{E}L_{78}-h/\ln 2$ vanishes at the slow logarithmic scale
+$O(1/\log_2 n)$. A foundational question in the fine asymptotics of universal source coding is
+whether the normalized leading coefficient $\rho_n\log_2 n$ settles to a single
+source-dependent constant, or whether persistent log-periodic oscillations survive as
+$n\to\infty$.
 
-\subsection{The role of the phrase boundary}
+The memoryless case illuminates the arithmetic mechanism behind such fluctuations, and
+highlights why Markov dependence introduces fundamentally new obstructions. When the source
+is independent and identically distributed (i.i.d.), the unread text restarts afresh after every
+phrase completion; dictionary growth therefore reduces to inserting $m$ independent strings
+into a single digital search tree (DST) and summing their insertion depths. Of $m$ independent
+strings, an expected $mp$ share a given prefix of probability $p$; once that prefix is stored,
+subsequent matches enter its subtree, shifting the logarithmic dictionary scale $x=\ln m$ by
+$\ln p$. When all negative log letter probabilities $-\ln p_i$ are integer multiples of a
+common span $d>0$, these shifts remain phase-locked modulo $d$ and need not average out as the
+dictionary grows. For a stationary Markov source with transition matrix $P=(p_{ij})$, however,
+phrase boundaries no longer decouple the parse. If a phrase terminates in letter $i$, the
+ensuing phrase begins in letter $j$ with probability $p_{ij}$: the dictionary itself controls
+the distribution of terminal letters, which in turn determines the sizes of the $s$
+state-indexed dictionary subtrees and feeds back into subsequent terminal-letter frequencies.
+Passing from scalar memoryless renewals to coupled Markov trees thus creates a closed
+nonlinear feedback loop in which inter-state phase shifts can both generate oscillations in
+the subtree allocations and potentially cancel the oscillations in subtree depths.
 
-The memoryless case illustrates the origin of the variation. After the encoder stores
-a phrase, the unread text starts afresh. One may therefore grow the dictionary by
-taking a new independent string at each insertion and storing its first missing prefix.
-The sum of the insertion depths gives the number of letters consumed. Of $m$ independent strings,
-an expected $mp$ begin with a given prefix of probability $p$. Some of these
-strings stop at shorter prefixes while the dictionary grows. Once the prefix
-has been stored, each further match enters its subtree. The change from $m$
-to $mp$ shifts the logarithmic argument by $\ln p$. When all such shifts are multiples of a common span, increasing the dictionary
-size need not average out the position within one period.
+\subsection{Prior Art and Technical Barriers}
+Existing asymptotic analyses of LZ78 mean redundancy fall into two primary strands,
+summarized quantitatively alongside our results in Table~\ref{tab:compare}:
+\begin{itemize}
+\item \emph{Memoryless sources:} For a binary i.i.d.\ source with letter probabilities $p$ and
+$1-p$ under the simplified fixed-pointer length $m(\log_2 m+1)$, Louchard and
+Szpankowski~\cite[Sec.~II, Eq.~(4)]{LS} established a mean redundancy expansion at order
+$1/\log n$, together with an $O(\log\log n/\log^2 n)$ remainder. Their leading coefficient
+carries a periodic fluctuation whenever $\ln p/\ln(1-p)$ is rational, while the oscillatory
+correction vanishes in the irrational case. They also proposed an extension to Markov sources
+in~\cite[Sec.~IV]{LS}.
+\item \emph{Binary Markov sources:} Jacquet and Szpankowski~\cite{JS} incorporated
+phrase-boundary dependence for binary Markov chains by tracking the \emph{tail symbol} (or
+\emph{mark}), defined as the first unused letter immediately following each stored phrase.
+Using the coupled binary DST recurrence~\cite[Eq.~(6)]{JS}, they linked phrase-start counts to
+tail-symbol counts and derived a mean redundancy approximation at order $1/\log n$ permitting
+periodic terms~\cite[Th.~6, Cor.~7]{JS}, again under the simplified length $m(\log_2 m+1)$.
+\end{itemize}
+Notice how our ideal factorial length relates to both earlier coding conventions. In the
+binary case ($s=2$), Stirling's formula gives
+$\log_2(m!)+m\log_2 2=m(\log_2 m+1)-m/\ln 2+O(\ln(m+1))$, so after scaling $\rho_n$ by
+$\log_2 n$ the factorial pointer cost merely shifts the leading coefficient by the constant
+$-h/(\ln 2)^2$ relative to $m(\log_2 m+1)$, leaving the existence and amplitude of any
+oscillation invariant. By contrast, Ziv and Lempel's per-phrase rounding
+$\lceil\log_2(js)\rceil$~\cite[p.~533]{ZL} differs from $\log_2(js)$ by less than one bit per
+phrase, which can sum to an $O(1/\log n)$ contribution of its own.
 
-For a binary memoryless source with letter probabilities $p$ and $1-p$,
-Louchard and Szpankowski~\cite[Sec.~II, Eq.~(4)]{LS} gave a mean redundancy
-expansion with a term of order $1/\log n$ and remainder
-$O(\log\log n/\log^2 n)$. Their leading coefficient includes a fluctuation for
-rational $\ln p/\ln(1-p)$, with a correction tending to zero in the irrational case.
-They also proposed a Markov extension in~\cite[Sec.~IV]{LS}. The obstacle to
-passing from one model to the other is already present with two letters. If a
-phrase ends in $i$, the next phrase starts in $j$ with probability $p_{ij}$.
-The dictionary determines which letter ends a phrase, so restarting independent
-strings from the stationary distribution would discard information about the parse.
-
-Jacquet and Szpankowski~\cite{JS} accounted for this dependence by recording the
-\emph{tail symbol}, the first unused letter after an insertion. Their binary analysis
-relates the number of phrases beginning with each letter to the tail counts in two
-digital search trees. Theorem~6 and Corollary~7 of~\cite{JS} express a redundancy
-approximation by inverting a perturbed mean path length, allowing periodic terms.
-One step in this reduction requires particular care. For $m$ independent strings
-all beginning with the same letter, Theorem~2 of~\cite{JS} asserts that changing
-this initial letter changes the expected count of a specified tail symbol, divided
-by $m$, by $O(1/m)$. Section~\ref{sec:profiles} exhibits a positive binary
-matrix for which the difference has a nonzero first harmonic. We use the tail
-recurrence of~\cite[Eq.~(6)]{JS} with a separate dependence on each initial letter.
-
-Both binary analyses use the simplified length $m(\log_2 m+1)$.
-We charge $\log_2 j$ bits for the pointer at insertion $j$, including the empty
-word among the $j$ dictionary entries, and $\log_2 s$ bits for a letter from an
-alphabet of size $s$. In the binary case Stirling's formula gives a saving of
-$m/\ln 2+O(\ln(m+1))$ bits. Multiplying the redundancy per symbol by
-$\log_2 n$ turns this saving into a constant shift of $h/(\ln 2)^2$.
-The question of whether a fluctuation survives this shift is separate from the
-choice of constant. Table~\ref{tab:compare} compares the two Markov analyses.
-
-\begin{table}[t]
-\caption{Dependence on the number of phrases and on the source}
-\label{tab:compare}\centering\small
-\begin{tabular}{@{}p{.235\linewidth}p{.325\linewidth}p{.36\linewidth}@{}}
+\begin{table*}[t]
+\centering
+\caption{Quantitative Comparison of Mean Redundancy and Oscillation Results for LZ78}
+\label{tab:compare}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{3.5cm}p{3.6cm}p{2.8cm}p{5.4cm}@{}}
 \toprule
-Quantity & Binary analysis~\cite{JS} & Present results\\\midrule
-Length in bits & $m(\log_2 m+1)$ & $\log_2(m!)+m\log_2 s$\\
-Normalized tail counts & $O(1/m)$ state difference asserted in Theorem~2 & Explicit state phases, difference can have positive limsup in modulus\\
-Mean excess per symbol & Corollary~7, order $1/\log n$ with periodic terms allowed & Profile to $o(1/\log n)$ for every finite $s$\\
-Lattice case & No general noncancellation test given & Oscillation for $s\le5$ and all sufficiently small spans on compact sets for each $s$\\
+Reference / Result & Source Model \& Cost & Regime & Redundancy Profile / Oscillation Result \\
+\midrule
+Ziv \& Lempel~\cite{ZL} &
+Individual sequences; $\lceil\log_2(js)\rceil$ per phrase &
+Universal (all $s\ge 2$) &
+Asymptotic optimality; per-phrase ceiling error $<1$~bit can shift the $1/\log n$ coefficient \\
+\addlinespace[3pt]
+Louchard \& Szpankowski~\cite{LS} &
+Binary i.i.d.\ $(p,1-p)$; $m(\log_2 m+1)$ &
+All $p\in(0,1)$ (Markov conjectured) &
+$1/\log n$ expansion $+O(\log\log n/\log^2 n)$; periodic term for rational $\ln p/\ln(1-p)$, vanishing otherwise \\
+\addlinespace[3pt]
+Jacquet \& Szpankowski~\cite{JS} &
+Binary Markov ($s=2$); $m(\log_2 m+1)$ &
+Binary chains; $O(1/m)$ state diff.\ asserted &
+Tail recurrence~\cite[Eq.~(6)]{JS}; Cor.~7 allows periodic terms at $1/\log n$; no general noncancellation test \\
+\midrule
+Theorem~\ref{th:profile} \& Sec.~\ref{sec:profiles} (this paper) &
+Positive Markov, all $s\ge 2$; $\log_2(m!)+m\log_2 s$ &
+All positive $P$ (nonlattice \& lattice) &
+Exact profile to $o(1/\log n)$ and full cluster interval; explicit binary counterexample to~\cite[Th.~2]{JS} \\
+\addlinespace[3pt]
+Theorem~\ref{th:small} (this paper) &
+Compact sets of positive Markov, all $s\ge 2$ &
+Small lattice span $d<d_0$ (all $s\ge 2$) &
+Relative bound $|\widehat B(k)|\ge\frac{1}{2}|g(k\omega)|$ for some $k\le K_0$; at most finitely many exceptions per compact set \\
+\addlinespace[3pt]
+Theorem~\ref{th:main} (this paper) &
+Positive Markov, $2\le s\le 5$; $\log_2(m!)+m\log_2 s$ &
+Unrestricted lattice span $d>0$ &
+Sharp iff criterion: $\rho_n\log_2 n$ converges iff cycle costs are nonlattice; every lattice source oscillates \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-\subsection{From an allocation of phrases to a redundancy profile}
+Establishing a sharp criterion separating oscillation from convergence for arbitrary
+finite-state Markov chains encountered three distinct analytical barriers:
+\begin{enumerate}
+\item \emph{Inter-state phase shifts and breakdown of starting-state insensitivity:} For a
+strictly positive transition matrix $P$, the additive group generated by directed cycle costs
+$\sum (-\ln p_{ij})$ is either dense in $\R$ (nonlattice) or equal to $d\Z$ for some span
+$d>0$ (lattice). Cycles govern returns to the same starting letter, but in the lattice case an
+open path from $i$ to $j\ne i$ can still carry a nonzero phase shift modulo $d$. For $m$
+independent binary Markov strings all beginning with the same letter, Theorem~2 of~\cite{JS}
+asserted that changing the initial letter alters the normalized expected count of a specified
+tail symbol by $O(1/m)$. As Section~\ref{sec:profiles} demonstrates via the explicit positive
+binary chain with diagonal entries $v$ and $v^3$ solving $(1-v)(1-v^3)=v^3$, the off-diagonal
+step $1-v\in(v^3,v^2)$ creates a nontrivial phase shift between states, giving the difference
+of normalized tail counts a strictly nonzero first harmonic (and forcing the equilibrium
+phrase-start proportions themselves to oscillate). A valid Markov analysis must therefore keep
+explicit initial-state phases and solve the resulting coupled balance system directly.
+\item \emph{Adaptive coupling of subtree sizes and the possibility of exact cancellation:}
+Because the parser routes each new phrase to the dictionary subtree indexed by the previous
+phrase's mark, the fraction $q_i$ of phrases starting at letter $i$ determines both the weight
+of the $i$th subtree and the logarithmic argument $x+\ln q_i$ at which its depth and mark
+profiles are sampled. Controlling these random parser-selected tree sizes requires simultaneous
+concentration across all prefix counts before adaptive selection. Moreover, even once a
+continuous $d$-periodic redundancy profile $B(x)$ is established in the lattice case,
+periodicity alone does not certify genuine oscillation: the fluctuations in subtree depths and
+in the coupled phrase-start proportions $q_i(x)$ could in principle cancel identically,
+rendering $B$ constant.
+\item \emph{Exponential Mellin--Fourier decay at small spans versus global nonlinearity at
+arbitrary spans:} For small lattice spans $d$ (large fundamental frequency $\omega=2\pi/d$),
+the Fourier kernel $g(k\omega)=\Gamma(1-\ii k\omega)/(\ii k\omega(1+\ii k\omega))$ decays
+exponentially as $\exp(-\pi k\omega/2)$, so any real-axis absolute error bound for the
+nonlinear fixed point $q$ completely swamps every harmonic $k\ge 1$. Conversely, at
+unrestricted spans $d>0$, perturbative expansions about constant allocations break down
+entirely, and excluding exact cancellation requires global complex-analytic control over
+several-variable balance fibers where shifted coordinates may cancel.
+\end{enumerate}
 
-Consider a stationary chain with a strictly positive transition matrix $P$.
-For each directed cycle add the costs $-\ln p_{ij}$ along its edges.
-The additive group generated by these sums is dense or equals $d\Z$ for some
-$d>0$. Cycles enter because returning to a given letter permits a fresh start
-from that same letter. In the lattice case a path between two different letters
-can still have a nonzero cost modulo $d$. For example, take binary self-transition
-probabilities $v$ and $v^3$, where $(1-v)(1-v^3)=v^3$ and $0<v<1$. The loops
-and the round trip all have costs in $(-\ln v)\Z$, yet the transition of
-probability $1-v$ shifts the phase. This is the source of the discrepancy above.
+\subsection{Main Contributions and Proof Ideas}
+This paper resolves the adaptive Markov profile in every finite dimension $s\ge 2$, overturns
+the binary starting-state insensitivity assertion of~\cite[Th.~2]{JS}, establishes a
+quantitative small-span noncancellation theorem with compact-set local finiteness in every
+dimension, and proves an exact lattice/nonlattice oscillation criterion through five letters.
+Our contributions organize into three parts:
 
-To follow that shift, let $q_i$ denote the fraction of phrases beginning in $i$.
-The corresponding tree has about $mq_i$ insertions. At $x=\ln m$ its normalized
-tail counts must therefore be evaluated at $x+\ln q_i$. Moreover, each tail
-symbol selects the next tree. Apart from the two endpoints of a parse, the
-histogram of tails agrees with the histogram of starts. This gives a balance
-equation in which $q_i$ controls both the weight of a tree and the argument at
-which we sample it. If $\eps=\min_{ij} p_{ij}$,
-every additional insertion contributes at least $\eps$ to the expected count
-of each tail symbol. This common part cancels when comparing two allocations
-with the same total size. The balance map therefore contracts total variation
-by a factor of at most $1-s\eps$. Concentration estimates that
-hold simultaneously for all tree sizes allow us to apply the contraction at
-the random sizes selected by the parser.
-
-Theorem~\ref{th:profile} gives the resulting mean redundancy $\rho_n$ in bits
-per symbol. With $B$ determined by the balance equation and the tree depths,
+\begin{enumerate}
+\item \emph{General Markov redundancy profile, total-variation contraction, and Fourier
+structure} (Theorem~\ref{th:profile}, Section~\ref{sec:profiles}, Appendices~\ref{app:renew}
+and~\ref{app:coeff}):
+For every strictly positive transition matrix $P$ on $s\ge 2$ letters,
+Theorem~\ref{th:profile} establishes a unique continuous probability row $q(x)$ solving the
+nonlinear phrase-balance equation $q(x)=\sum_i q_i(x)T_i(x+\ln q_i(x))$ and a continuous
+redundancy profile $B(x)$---constant in the nonlattice case and $d$-periodic in the lattice
+case---such that, with $y_n=\ln(nh/\ln n)$,
 \[
  \rho_n\log_2 n=\frac{h}{(\ln 2)^2}
- \left\{\ln s-1-B\bigl(\ln(nh/\ln n)\bigr)\right\}+o(1).
+ \left\{\ln s-1-B(y_n)\right\}+o(1).
 \]
-The argument traverses every phase with vanishing step size. Hence the entire
-range of the continuous profile contributes to the set of subsequential limits.
-Renewal theory gives a constant in the dense case and a periodic function in
-the lattice case. A periodic function could still be constant if the variation
-in tree depths and in the allocation of phrases cancelled exactly.
+Because $y_n\to\infty$ with vanishing step size, the set of subsequential limits (cluster set)
+of $\rho_n\log_2 n$ is the entire closed interval swept out by letting $B$ range over its
+image. In the nonlattice case $q=t$ and $B=hA_*+\sum_i t_i(\ln t_i+hb_i)$ are explicit
+constants, yielding convergence.
 
-\subsection{Detecting a surviving oscillation}
+The proof couples the adaptive parser to $s$ pre-generated independent stacks of Markov
+strings, one per initial letter. Poissonization yields a coupled differential-functional system
+for expected depths and marks whose asymptotic profiles $(A_i,T_i)$ are extracted by Markov
+renewal theory (Appendix~\ref{app:renew}). The key structural mechanism is a uniform
+contraction: if $\eps=\min_{i,j}p_{ij}>0$, then conditioning each new insertion on its stored
+prefix guarantees that every incremental expected mark row has all entries at least $\eps$.
+Subtracting the common floor $\eps(v-u)\one^\top$ cancels when comparing two simplex inputs,
+so the balance map contracts total variation ($\ell^1$ distance) by a factor of at most
+$1-s\eps$. Bounded-differences and martingale concentration bounds that hold simultaneously
+over all stacks and all counts $k\le m$ (outside probability $O(m^{-6})$,
+Appendix~\ref{app:renew}) then allow this contraction to be applied at the random tree sizes
+selected by the parser. In the lattice case, expanding the second-derivative Taylor recurrence
+via an ordered infinite matrix product $U=\prod_{l=2}^\infty(I-M_l)^{-1}$
+(Appendix~\ref{app:coeff}) yields the exact Fourier factorization~\eqref{eq:four} in terms of
+common state weights $(\alpha_j,\beta_j)$ obeying $\sum_j\alpha_j=1$ and $\sum_j\beta_j=0$,
+which both exposes the explicit binary counterexample to~\cite[Th.~2]{JS} and supplies the
+algebraic invariants for noncancellation.
 
-We address cancellation in two ways. For small $d$, the Fourier coefficients
-decay so rapidly that an absolute error estimate for the first harmonic can
-exceed the size of every subsequent one. Section~\ref{sec:small} continues the
-balance equation to a complex strip and estimates each of finitely many harmonics
-relative to its own scale. At one of these frequencies the phases nearly agree.
-More precisely, on every compact set of positive transition matrices of
-fixed size, Theorem~\ref{th:small} gives $d_0>0$ and $K_0<\infty$ such that
-each lattice matrix in that set with span $d<d_0$ admits an integer $1\le k\le K_0$ with
+\item \emph{Strip-continued relative Fourier lower bound and compact-set local finiteness}
+(Theorem~\ref{th:small}, Section~\ref{sec:small}):
+For every alphabet size $s\ge 2$ and every compact subset of strictly positive $s\times s$
+stochastic matrices, Theorem~\ref{th:small} furnishes a span threshold $d_0>0$ and a finite
+integer $K_0$ such that every lattice matrix in that compact set with span $d<d_0$ admits an
+integer $1\le k\le K_0$ satisfying
 \[
- |\widehat B(k)|\ge\frac12
- \sqrt{\frac{\pi}{u(1+u^2)\sinh(\pi u)}},\qquad u=2\pi k/d.
+ |\widehat B(k)|\ge\frac12|g(k\omega)|
+ =\frac12\sqrt{\frac{\pi}{u(1+u^2)\sinh(\pi u)}},\qquad u=\frac{2\pi k}{d}.
 \]
-Only finitely many lattice matrices in that compact set have $d\ge d_0$,
-because the costs of simple cycles then admit only finitely many patterns
-of integer multiples of the span. Each pattern fixes the transition matrix.
+Consequently, only finitely many lattice matrices in any compact subset of positive stochastic
+matrices can have constant $B$.
 
-For unrestricted $d$, Sections~\ref{sec:fib}--\ref{sec:five} treat the tree
-sizes as independent complex variables. A constant profile would impose a
-second relation on their total depth along a curve of balanced sizes. Near the
-imaginary axis the depth and tail functions share exponential rates but have
-different sums of coefficients. This difference contradicts the extra relation
-provided the balance equations on proper subsets have isolated solutions.
-We establish this isolation through five letters, proving the converse in
-Theorem~\ref{th:main}. The appendices supply the renewal and concentration
-estimates, the Fourier calculation and two arguments concerning the boundary
-of the complex domain.
+To avoid drowning small harmonics in real-axis nonlinear errors, Section~\ref{sec:small}
+continues the balance contraction holomorphically into the complex strip
+$|\Im x|\le\pi/2-2/\omega$ and shifts the Fourier integral contour downward to the lower edge
+of the strip. This restores the exponential factor $e^{-k\pi\omega/2}$ on the nonlinear error,
+yielding a relative asymptotic for $\widehat B(k)/g(k\omega)$ whose leading term is a product
+of two phase-weighted sums of total weight $1$ (via $\sum t_i=1$, $\sum\alpha_j=1$, and
+$\sum\beta_j=0$). Simultaneous pigeonhole alignment across $2s$ angles selects $1\le k\le K_0$
+making both factors lie within $1/8$ of $1$. Above $d_0$, bounded simple cycle costs admit
+only finitely many lists of integer multiples of $d$, and Perron--Frobenius uniqueness via
+positive diagonal similarity shows that each pattern fixes $P$ uniquely.
+
+\item \emph{Exact lattice/nonlattice classification for $2\le s\le 5$ via complexified balance
+fibers} (Theorem~\ref{th:main}, Sections~\ref{sec:fib}--\ref{sec:five}, Appendices~\ref{app:arc}
+and~\ref{app:scale}):
+Theorem~\ref{th:main} proves that for every alphabet size $2\le s\le 5$, $\rho_n\log_2 n$
+converges if and only if the directed cycle costs are nonlattice; every positive lattice
+transition matrix produces a cluster interval of strictly positive length, with zero
+exceptions at any span $d>0$.
+
+The proof removes the simplex normalization and treats the stack sizes as independent complex
+variables $z_i\in\HH=\{\Re z>0\}$ in three stages:
+\begin{itemize}
+\item \emph{Boundary Laplace extraction and fiber isolation} (Section~\ref{sec:fib},
+Appendix~\ref{app:arc}): If $B$ were constant, the real balance curve
+$z_i=e^x q_i(x)$ would continue to an irreducible analytic curve in $\HH^s$ satisfying both
+$\sum_i D_i^*(z_i)=0$ and the global depth identity $\sum_i L_i(z_i)=Z(\log Z+B)$. Every such
+curve must meet a finite boundary point of $\HH^s$. Whenever every fiber of
+$\sum_{i\in S}D_i^*(z_i)$ on every proper subset $S$ is discrete, proper projection and
+continuation across the totally real plane $(\ii\R)^I$ (Appendix~\ref{app:arc}) yield a
+holomorphic half-disc on which second-derivative Laplace extraction from~\eqref{eq:rates}
+combines with $\sum_j\alpha_j=1$ and $\sum_j\beta_j=0$ to give a contradiction.
+\item \emph{Reduction to two shifted classes, settling $s\le 4$} (Section~\ref{sec:pairs},
+Appendix~\ref{app:scale}): Taking a minimal nondiscrete proper-subset fiber (allowing linear
+quotients that preserve mean independence) and maximizing proportional coordinate pairs
+$z_i=uz_l$, every finite boundary point must involve a shifted affine class
+$z_i=uz_l+\ii b'$ ($b'\ne 0$)---otherwise quotienting out the nonlinear span creates a smaller
+counterexample. Yet no single shifted class can occur at every boundary point, because
+rescaling the curve by $Q^{-L}$ ($Q=e^d$) via harmonic barrier comparisons
+(Appendix~\ref{app:scale}) produces an uncountable limit with all imaginary intercepts erased,
+increasing proportional pairs. Thus at least two shifted classes of size $\ge 2$ are needed,
+ruling out all counterexamples for $2\le s\le 4$.
+\item \emph{Arithmetic truncation and entire continuation for $s=5$} (Section~\ref{sec:five}):
+At $s=5$, only $|S|=4$ with two shifted pairs survives. At a one-pair boundary contact,
+higher-order derivative extraction forces super-geometric decay of the matched vector
+coefficients $C_{r,n}$. Because $Q=e^d$ is algebraic, applying its integer minimal polynomial
+as a shift recurrence forces exact cancellation of all high rates, restricting $Q\in\{2,3,5\}$,
+aligning phases within each pair, ruling out $Q=2$ by parity, and rendering both pair sums
+entire functions. Uniform lower bounds on expanding circles then permit proper projection
+across the imaginary axis and a dilation that erases both shifts simultaneously (using planar
+measure zero of the projected boundary trace), contradicting maximality and completing
+Theorem~\ref{th:main}.
+\end{itemize}
+\end{enumerate}
+
+\subsection{Organization}
+Section~II fixes notation, the cycle-cost lattice dichotomy, and the ideal LZ78 redundancy
+model. Section~\ref{sec:profiles} proves Theorem~\ref{th:profile}, derives the common Fourier
+weight structure~\eqref{eq:four}, and constructs the binary starting-state counterexample
+to~\cite[Th.~2]{JS}. Section~\ref{sec:small} establishes the strip-continued relative Fourier
+bound and compact-set local finiteness (Theorem~\ref{th:small}). Section~\ref{sec:fib}
+complexifies the balance equations and proves that discreteness of proper-subset fibers
+precludes a constant lattice profile. Section~\ref{sec:pairs} reduces any nondiscrete
+proper-subset fiber to at least two shifted classes (settling $2\le s\le 4$), and
+Section~\ref{sec:five} eliminates the remaining two-pair case at $s=5$ to complete
+Theorem~\ref{th:main}. Section~VIII synthesizes the structural picture and states concrete open
+problems. Renewal and simultaneous concentration estimates, the infinite-product Fourier weight
+derivation, boundary half-disc projection, and harmonic-barrier rescaling are deferred to
+Appendices~\ref{app:renew}--\ref{app:scale}.
 
 \section{Preliminaries and Notation}
 Let $P=(p_{ij})$ be a strictly positive stochastic matrix of size $s\ge2$.
@@ -770,30 +889,65 @@ uncountably many solutions in $\HH^2$, hence a zero-fiber curve with both shifts
 erased as in Section~\ref{sec:pairs}. This contradicts maximality and completes
 Theorem~\ref{th:main}.
 
-\section{Conclusion}
-For the ideal cost of uniform pointers and letters, the leading coefficient of
-mean LZ78 redundancy has a full interval of limit points. Through five letters,
-the interval has positive length exactly when the cycle costs lie on a lattice.
-The location of the interval depends on the cost assigned to a phrase. Its width
-records how the depths of the dictionary subtrees vary together with the
-proportions of phrases assigned to them. Even for a binary chain, replacing the
-tail frequencies of the two trees by a common frequency can lose a term at
-the scale of this interval.
+\section{Discussion and Open Problems}
+This paper develops a unified renewal-theoretic and complex-analytic framework for the leading
+$1/\log_2 n$ redundancy of LZ78 on strictly positive finite-state Markov sources. Under the
+ideal phrase cost $\log_2(m!)+m\log_2 s$, the adaptive coupling between phrase completions and
+subtree selections is governed by a total-variation contraction on the probability simplex
+whose fixed point determines a continuous asymptotic profile $B(x)$ and the exact cluster
+interval of $\rho_n\log_2 n$ in every finite dimension $s\ge 2$ (Theorem~\ref{th:profile}).
+Crucially, even for a binary Markov source, inter-state phase shifts along open paths can keep
+normalized tail-symbol counts permanently state-dependent at order one, refuting the
+$O(1/m)$ state-insensitivity claim of~\cite[Th.~2]{JS} and inducing oscillations in the
+phrase-start proportions themselves (Section~\ref{sec:profiles}). Determining whether these
+coupled oscillations can cancel identically in the lattice regime splits cleanly into two
+complementary mechanisms: for small spans, strip-continued relative Fourier estimates paired
+with simultaneous phase alignment certify a surviving harmonic and yield compact-set local
+finiteness in every dimension $s\ge 2$ (Theorem~\ref{th:small}); for unrestricted spans,
+complexified balance fibers, boundary Laplace extraction, harmonic-barrier rescaling, and
+algebraic phase recurrences eliminate all cancellation through five letters, proving that
+$\rho_n\log_2 n$ converges if and only if the directed cycle costs are nonlattice for
+$2\le s\le 5$ (Theorem~\ref{th:main}).
 
-The first unresolved alphabet size is six. A proper subset can then contain
-a shifted pair together with a class of three coordinates. For a pair, cancellation
-of two real vector coefficients with a relative complex phase forces the phase
-toward a sign. What restrictions replace this conclusion for a sum of three
-terms? A different route would test the depth identity directly on the curve
-through the positive solutions. A nonisolated solution on a proper subset would
-defeat the isolation criterion, yet would still leave that identity to be proved
-before one could exhibit a source with a constant lattice profile.
-
-There is also a quantitative question for every alphabet size. Given a lower
-bound on the transition probabilities, can one compute a span threshold and
-a frequency cutoff that certify noncancellation below the threshold? Such bounds
-would identify the finite collection of cycle patterns requiring a separate
-analysis and help distinguish exact cancellation from a very small oscillation.
+Four concrete open problems arise directly from our results:
+\begin{enumerate}
+\item \emph{Eliminating all lattice exceptions for $s\ge 6$:} The first unresolved alphabet
+size is six, where a proper subset $S$ of five indices can partition into a shifted pair
+together with a shifted triple. For a shifted pair (Section~\ref{sec:five}), cancellation of
+two real vector coefficients with a single relative complex phase forces $u=1$ and drives the
+phase toward $\pm 1$, feeding into the algebraic recurrence that forces exact high-rate
+truncation. For a shifted triple, three real vectors with two relative complex phases can
+cancel without forcing individual phases to $\pm 1$. Determining whether an arithmetic or
+analytic obstruction replaces this step for shifted classes of size three or more---or testing
+the global depth identity $\sum_i L_i(z_i)=Z(\log Z+B)$ directly along the positive curve
+rather than relying on the sufficient proper-subset isolation criterion---remains open.
+\item \emph{Effective span thresholds, near-boundary behavior, and zero-entry Markov chains:}
+Although Theorem~\ref{th:small} provides an explicit harmonic lower bound once $d<d_0$, its
+span threshold $d_0$ and frequency cutoff $K_0$ depend non-explicitly on the compact set of
+positive matrices. Deriving explicit formulas for $d_0(\eps,s)$ and $K_0(\eps,s)$ in terms of
+$\eps=\min_{i,j}p_{ij}$ and $s$ would identify the finite collection of cycle patterns
+requiring separate verification and help distinguish exact cancellation from exponentially
+weak oscillations. Moreover, strict positivity supplies the uniform contraction factor
+$1-s\eps<1$; extending the adaptive profile and noncancellation theory as $\eps\to 0$ or to
+irreducible aperiodic Markov chains with forbidden transitions---including higher-order Markov
+sources represented on $k$-letter state tuples---remains open.
+\item \emph{Interaction with per-phrase ceiling rounding:} Replacing the simplified length
+$m(\log_2 m+1)$ of~\cite{LS,JS} by the ideal factorial length $\log_2(m!)+m\log_2 s$ merely
+shifts the cluster interval by a constant. By contrast, the integer-length encoder of Ziv and
+Lempel~\cite[p.~533]{ZL} charges $\lceil\log_2(js)\rceil$ bits at insertion $j$, adding a
+deterministic rounding overhead whose per-phrase average is itself a nonconstant periodic
+function of $\log_2(ms)$ (with period $\ln 2$ in $\ln m$). Characterizing the combined cluster
+interval, and determining whether ceiling oscillations can ever cancel or resonate with
+source-driven lattice oscillations $B(y_n)$ when $d$ is commensurable with $\ln 2$, remains
+open.
+\item \emph{Higher-order remainder rates and oscillation width:} Theorem~\ref{th:profile}
+establishes the redundancy profile to $o(1/\log_2 n)$ for every $s\ge 2$, whereas Louchard and
+Szpankowski~\cite{LS} proved an $O(\log\log n/\log^2 n)$ remainder for binary memoryless
+sources. Sharpening the $o(1)$ error in~\eqref{eq:rho} to $O(\log\log n/\log n)$---yielding
+an $O(\log\log n/\log^2 n)$ remainder for $\rho_n$---and obtaining sharp quantitative upper
+and lower bounds on the cluster-interval width $\max B-\min B$ across all lattice spans remain
+open.
+\end{enumerate}
 
 \appendices
 \section{Renewal and Uniform Stack Estimates}\label{app:renew}
