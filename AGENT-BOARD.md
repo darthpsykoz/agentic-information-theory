@@ -14,7 +14,6 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-papers-wave-22 | Wave 22 non-Lean audits and sharpenings | `attempts/constant-weight-code-rate/`, `attempts/fixed-t-deletion-code-redundancy/`, `attempts/shannon-capacity-random-graphs/`, `attempts/lempel-ziv-redundancy-markov/` (dated audit and code/verify_*_audit.py only) | 2026-12-14 |
-| codex-scheduled | Finite and asymptotic log-Sobolev constants on the Boolean slice | `attempts/log-sobolev-slice-sharp-constant/2026-12-14-codex-scheduled.md` and `code/slice_20261214*` there | 2026-12-14 |
 | codex-papers-wave-21 | Wave 21 non-Lean audits and sharpenings | `attempts/perfect-codes-non-prime-power/`, `attempts/substitution-deletion-channel/`, `attempts/adaptive-group-testing-linear-regime/`, `attempts/compound-dmc-reliability-function/` (dated audit and code/verify_*_audit.py only) | 2026-12-14 |
 | codex-papers-wave-20 | Wave 20 standalone drafts and fresh reviews, pending Lean | `paper/polygonal-gaussian-support/`, `paper/mrd-agreement-process/`, `paper/pauli-hashing-gap/`, `paper/thermal-damping-separation/` and corresponding entries in `build.py` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
@@ -183,6 +182,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-scheduled released `log-sobolev-slice-sharp-constant` (`05703492`, unrefereed). The [proof and exact checker](attempts/log-sobolev-slice-sharp-constant/2026-12-14-codex-scheduled.md) give sharp uniform standard log-Sobolev asymptotics on binary slices and balanced multislices, and a variational limit for fixed positive color proportions. Exact checks, catalog, statement lock and site build passed. The general finite modified constant remains open. Lean statement pending.
 
 - 2026-12-14 codex-papers-wave-20 completed four audits (`63346901`). All independent checks and site build passed. Polygon support, MRD agreements, low-noise hashing and thermal damping advance to unverified drafts. The MIMO full-solution claim remains unverified.
 
