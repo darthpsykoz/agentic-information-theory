@@ -16,6 +16,7 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.OptimizedDeletio
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.InformationRowMean
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.ReferenceInformationDensity
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.GlobalInformationConverse
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.SupportCountRate
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
@@ -258,6 +259,51 @@ theorem strongConverse_randomized {θ p ε : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ
     _ ≤ ∫ _pool, γ ∂μ := MeasureTheory.integral_mono MeasureTheory.Integrable.of_finite
       MeasureTheory.Integrable.of_finite (fun pool => hn T pool (decoder pool) hT (hd pool) (hnorm pool))
     _ = _ := by rw [MeasureTheory.integral_const, MeasureTheory.probReal_univ, one_smul]
+
+/-- The single-letter optimum is attained. -/
+theorem threshold_attained {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) :
+    ∃ x ∈ Set.Icc (Real.log 2) 1,
+      threshold θ p = min (rowInformation p x/(1-θ)) (rowDeletion θ p x) := by
+  let f := fun x => min (rowInformation p x/(1-θ)) (rowDeletion θ p x)
+  have hS : (Set.Icc (Real.log 2) 1).Nonempty :=
+    ⟨Real.log 2, le_rfl, (Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)).trans (by norm_num)⟩
+  obtain ⟨_,hI,hF,_,_,_⟩ := rowObjectives_clipping_concavity hθ hp
+  have hc : ContinuousOn f (Set.Icc (Real.log 2) 1) :=
+    (hI.continuousOn.div_const (1-θ)).inf' hF.continuousOn
+  obtain ⟨x,hx,hmax⟩ := isCompact_Icc.exists_isMaxOn hS hc
+  have hb : BddAbove (f '' Set.Icc (Real.log 2) 1) :=
+    ⟨f x, by rintro _ ⟨y,hy,rfl⟩; exact hmax hy⟩
+  exact ⟨x,hx, le_antisymm
+    (csSup_le (hS.image f) (fun _ ⟨y,hy,hy'⟩ => hy' ▸ hmax hy))
+    (le_csSup hb ⟨x,hx,rfl⟩)⟩
+
+/-- Any fixed multiplier strictly above the reciprocal optimum meets both
+SPEX inequalities at the same normalized pool size, with positive slack
+in the multiplier. -/
+theorem threshold_spex_parameters {θ p β : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (hβ : 1/threshold θ p < β) :
+    ∃ x ∈ Set.Icc (Real.log 2) 1, ∃ β' ∈ Set.Ioo (1/threshold θ p) β,
+      0 < β' ∧ 1-θ < β'*rowInformation p x ∧ spexLocalStrict θ p x β' := by
+  obtain ⟨x,hx,he⟩ := threshold_attained hθ hp
+  let B := threshold θ p
+  have hB := threshold_pos hθ hp
+  let β' := (1/B+β)/2
+  have hβ' : β' ∈ Set.Ioo (1/B) β := ⟨by dsimp [β']; linarith, by dsimp [β']; linarith⟩
+  have hb' : 0 < β' := (one_div_pos.mpr hB).trans hβ'.1
+  have hmul : 1 < β'*B := (div_lt_iff₀ hB).mp hβ'.1
+  have hI : B ≤ rowInformation p x/(1-θ) := he.trans_le (min_le_left _ _)
+  have hF : B ≤ rowDeletion θ p x := he.trans_le (min_le_right _ _)
+  have hτ := sub_pos.mpr hθ.2
+  have hInf : 1-θ < β'*rowInformation p x := by
+    have hg := mul_lt_mul_of_pos_right hmul hτ
+    have hm := mul_le_mul_of_nonneg_left ((le_div_iff₀ hτ).mp hI) hb'.le
+    linarith only [hg,hm]
+  have hf : 0 < rowDeletion θ p x := hB.trans_le hF
+  have hd : 1/rowDeletion θ p x < β' :=
+    (div_lt_iff₀ hf).mpr (hmul.trans_le (mul_le_mul_of_nonneg_left hF hb'.le))
+  have hx₀ : 0 < x := (Real.log_pos (by norm_num)).trans_le hx.1
+  exact ⟨x,hx,β',hβ',hb',hInf,(spex_local_threshold_iff hθ.1 hθ.2 hp.1 hp.2 hx₀ hb').mpr hd⟩
 
 open Lean Elab Command in
 run_cmd do
