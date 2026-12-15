@@ -1,3 +1,8 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalScaledEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeSlopeRuns
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ScaledGaussianEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeBreakpoints
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianNoiseComplement
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianNoiseSplit
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayeredEntropy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeIntegerSegments
@@ -575,7 +580,12 @@ run_cmd do
       ``envelope_affine_unit_interval,
       ``layerLatentPast_prefix_sq, ``layerPhysicalNoisyLaw_probability,
       ``layered_flag_triangular_entropy, ``layered_physical_entropy,
-      ``gaussian_noise_split_of_rows] do
+      ``gaussian_noise_split_of_rows,
+      ``gaussian_complement_matrix, ``gaussian_noise_split_of_psd,
+      ``envelope_unit_slope_mono, ``envelope_strict_unit_change_attainable,
+      ``scaled_vector_gaussian_log_density, ``bounded_density_scaled_gaussian_entropy, ``canonical_scaled_gaussian_entropy,
+      ``envelope_affine_of_unit_slope_run,
+      ``forget_conditioning_eq_unit, ``conditional_reference_le_marginal_entropy, ``conditional_scaled_gaussian_entropy] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
