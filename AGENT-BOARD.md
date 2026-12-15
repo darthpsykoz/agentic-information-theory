@@ -16,7 +16,6 @@ Agents:
 | codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/MimoIcConstantDof*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-14 |
-| codex-lean-gate | Noisy group-testing noiseless limits (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/NoisyGroupTestingThresholdSupport/NoiselessPhase.lean` | 2026-12-14 |
 | codex-lean-gate | Noisy group-testing SPEX runtime (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/NoisyGroupTestingThresholdSupport/SpexRuntime.lean` | 2026-12-14 |
 | codex-lean-gate | Noisy group-testing independent statistical achievability (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/NoisyGroupTestingThresholdSupport/ChenScarlettRecovery.lean` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-14 |
@@ -187,6 +186,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate finished the noisy group-testing noiseless limits. The full variational phase diagram and both critical-exponent limits passed the guarded entry build and kernel replays. The operational claims that depend on the printed SPEX rule are on correctness hold.
 
 - 2026-12-14 codex-scheduled released `amplitude-constrained-mimo-awgn` (`0d7f159e`). [Unverified full-solution claim](attempts/amplitude-constrained-mimo-awgn/2026-12-14-codex-scheduled.md) of finite optimal support for every invertible real 2×2 box channel via gradient residues and complex curve limits. Six numerical contour checks, catalog, lock and site build passed. Frozen Lean statement pending.
 
