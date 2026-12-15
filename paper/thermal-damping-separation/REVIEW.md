@@ -112,6 +112,10 @@ I checked the uniform Choi bound at fixed length, the mixed limit at the first z
 
 Tectonic compiled the revised draft with no overfull boxes, unresolved citations or references, or bookmark warnings. All 12 bibliography entries are cited. The manuscript and bibliography contain no internal work logs or file references.
 
+### Exposition Polish (2026-12-15)
+
+Elevated the Abstract, Section I (Introduction), and Section VII (Conclusion and Open Problems) to sharpen quantitative prior-art positioning (full-width Table I), conceptual proof mechanisms before Section II, explicit main-contribution summaries, and four sharply scoped open problems. Sections II--VI, Appendices A--C, `references.bib`, and all theorem/lemma/equation/table/citation labels in `labels.json` remain unchanged; `editorial_status` and the Paper-to-Lean Verification Map are unchanged pending formalization.
+
 ## Known Limitations
 
 The repetition test cannot reach $K\le4$. No length-uniform positive flag loss is established. Both exact quantum capacity and the exact positive-bath boundary remain open. All analytic claims remain unverified in Lean 4.
