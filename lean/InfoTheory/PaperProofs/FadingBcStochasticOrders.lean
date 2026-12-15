@@ -1,3 +1,5 @@
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.RicianComparison
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.RicianDensity
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.ReverseLaplace
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.NakagamiTruncation
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.DensityCrossing
@@ -329,8 +331,75 @@ theorem nakagami_channel_strict (hImmse : GuoShamaiVerduVectorIMMSE2005) :
 
 end NakagamiChannels
 
+section RicianChannels
+
+variable {K₁ K₂ m₁ m₂ : ℝ} {μ₁ μ₂ : Measure ℂ}
+  [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
+  (hk₂ : 0 ≤ K₂) (hk : K₂ < K₁) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
+  (h₁ : μ₁.map (fun x => ‖x‖^2) = ricianMeasure K₁ ((K₁+1)/m₁))
+  (h₂ : μ₂.map (fun x => ‖x‖^2) = ricianMeasure K₂ ((K₂+1)/m₂))
+
+include hk₂ hk hm₁ hm₂ h₁ h₂
+
+theorem rician_channel_incomparable (hm : m₁ < m₂) :
+    ¬ FadingMoreCapable μ₁ μ₂ ∧
+    ((K₁+1)/(K₂+1)*Real.exp (-(K₁-K₂))*m₂ < m₁ → ¬ FadingMoreCapable μ₂ μ₁) := by
+  have hk₁ := hk₂.trans hk.le
+  have hr₁ := div_pos (show 0 < K₁+1 by positivity) hm₁
+  have hr₂ := div_pos (show 0 < K₂+1 by positivity) hm₂
+  constructor
+  · intro h
+    have ht : FadingGainTruncationOrder μ₁ μ₂ :=
+      truncation_order_of_fading_moreCapable μ₁ μ₂ 1 zero_lt_one
+        (fun ν _ hν _ => h ν hν)
+    unfold FadingGainTruncationOrder at ht
+    rw [h₁,h₂] at ht
+    have hp₁ := rician_probability hk₁ hr₁
+    have hp₂ := rician_probability hk₂ hr₂
+    obtain ⟨hi,he⟩ := rician_mean_parameter hk₁ hm₁
+    obtain ⟨hj,hf⟩ := rician_mean_parameter hk₂ hm₂
+    exact hm.not_ge (hf.ge.trans ((mean_order_of_truncation_order _ _ (rician_nonnegative _ _)
+      (rician_nonnegative _ _) hi hj ht).trans he.le))
+  · intro hband h
+    have hz : (K₁+1)/m₁ * Real.exp (-K₁) < (K₂+1)/m₂ * Real.exp (-K₂) := by
+      rw [neg_sub,Real.exp_sub] at hband
+      rw [Real.exp_neg,Real.exp_neg]
+      field_simp at hband ⊢
+      linarith
+    obtain ⟨t,ht,hw⟩ := rician_deficit hk₁ hk₂ hr₁ hr₂ hz
+    have hh := truncation_order_of_fading_moreCapable μ₂ μ₁ 1 zero_lt_one
+      (fun ν _ hν _ => h ν hν) t ht
+    rw [h₁,h₂] at hh
+    exact hw.not_ge hh
+
+theorem rician_below_threshold (hband : m₁ < (K₁+1)/(K₂+1)*m₂) :
+    ¬ FadingDegraded μ₁ μ₂ ∧ ¬ FadingLessNoisy μ₁ μ₂ ∧
+    (¬ ∀ u > 0, (∫ x, reverseProbe u x ∂μ₂.map (fun x => ‖x‖^2)) ≤
+      ∫ x, reverseProbe u x ∂μ₁.map (fun x => ‖x‖^2)) ∧
+    Integrable (fun s : ℝ => max (Real.log (1/s)) 0) (μ₂.map (fun x => ‖x‖^2)) := by
+  have hk₁ := hk₂.trans hk.le
+  have hr₂ := div_pos (show 0 < K₂+1 by positivity) hm₂
+  have hr : (K₂+1)/m₂ < (K₁+1)/m₁ := by
+    rw [div_lt_div_iff₀ hm₂ hm₁,mul_comm (K₂+1)]
+    rwa [div_mul_eq_mul_div,lt_div_iff₀ (by positivity : 0 < K₂+1)] at hband
+  obtain ⟨t,ht,hw⟩ := rician_survival_failure hk₁ hk₂ hr₂ hr
+  obtain ⟨hd,hl,hs⟩ := fading_lessNoisy_collapse μ₁ μ₂
+  have hn : ¬ FadingLessNoisy μ₁ μ₂ := by
+    intro h
+    have hh := (hl.trans hs).mp h t ht
+    rw [h₁,h₂] at hh
+    exact hw.not_ge hh
+  refine ⟨mt hd.mp hn,hn,?_⟩
+  rw [h₁,h₂]
+  obtain ⟨u,hu,hlt⟩ := ((eventually_gt_atTop 0).and
+    (rician_reverse_laplace hk₁ hk₂ hr₂ hr)).exists
+  exact ⟨fun h => hlt.not_ge (h u hu),rician_log_moment hk₂ hr₂⟩
+
+end RicianChannels
+
 run_cmd do
-  for result in #[``nakagami_channel_degradation, ``nakagami_channel_incomparable,
+  for result in #[``rician_channel_incomparable, ``rician_below_threshold,
+      ``nakagami_channel_degradation, ``nakagami_channel_incomparable,
       ``nakagami_channel_strict, ``survival_order_of_nestedFlashRamps, ``highSnrCapacityOffset, ``nakagami_survival_iff, ``gammaGainMean,
       ``integral_min_eq_integral_survival, ``integral_min_tendsto_mean, ``mean_order_of_truncation_order,
       ``gainQuantile, ``ordered_gain_quantile_coupling, ``ordered_gain_conditional_kernel,
@@ -385,7 +454,13 @@ run_cmd do
       ``gamma_density_measurable, ``gamma_density_finite, ``gamma_density_real, ``gamma_ratio_convex,
       ``gamma_truncation_of_mean_le, ``gamma_reverse_witness, ``gamma_nonnegative, ``nakagami_mean, ``nakagami_truncation_iff,
       ``reverseProbe_nonneg, ``reverseProbe_integrable, ``reverseProbe_lower, ``reverseProbe_upper,
-      ``reverseProbe_separation, ``gamma_reverse_laplace, ``log_inv_rpow_le, ``gamma_log_moment, ``nakagami_reverse_band] do
+      ``reverseProbe_separation, ``gamma_reverse_laplace, ``log_inv_rpow_le, ``gamma_log_moment, ``nakagami_reverse_band,
+      ``bessel_majorant, ``bessel_summable, ``bessel_continuous, ``bessel_one_le, ``bessel_exp_bound,
+      ``continuous_ricianDensity, ``measurable_ricianPDF, ``finite_ricianPDF, ``ricianDensity_lower,
+      ``ricianPDF_real, ``ricianDensity_upper, ``ricianDensity_zero, ``ricianPDF_mixture, ``rician_integral_mixture,
+      ``poisson_weights, ``poisson_first_moment, ``rician_probability, ``rician_nonnegative, ``rician_mean,
+      ``rician_mean_parameter, ``rician_deficit, ``rician_tail_pos, ``rician_tail_ratio,
+      ``rician_reverse_laplace, ``rician_survival_failure, ``rician_log_moment] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
