@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AchievableDoF
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.Achievability
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeDichotomy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeConfigurationRate
@@ -364,7 +365,8 @@ run_cmd do
       ``edge_configuration_rate,
       ``nested_uniform_common_support, ``envelopeDoF_crossing_eq, ``envelope_segment_common_support,
       ``supported_nested_crossing, ``envelope_crossing_dichotomy,
-      ``crossMaps_eq_vertexCrossMap, ``configuration_physical, ``generic_achievability] do
+      ``crossMaps_eq_vertexCrossMap, ``configuration_physical, ``generic_achievability,
+      ``ae_achievable_lower_dof] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
