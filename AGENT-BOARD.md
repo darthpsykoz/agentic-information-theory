@@ -13,7 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-papers-wave-22 | Wave 22 standalone drafts and fresh reviews, pending Lean | `paper/johnson-lp-transition/`, `paper/affine-deletion-redundancy/`, `paper/random-graph-shannon-powers/`, `paper/markov-lz78-oscillations/` and corresponding entries in `build.py` | 2026-12-14 |
+| codex-papers-wave-22 | Wave 22 standalone drafts and fresh reviews, pending Lean | `paper/johnson-lp-transition/`, `paper/affine-deletion-redundancy/`, `paper/markov-lz78-oscillations/` and corresponding entries in `build.py` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -180,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-papers-wave-22 released the unstarted random-graph Note. The finite-power audit and checker remain in `4e8c363c`. Only the three drafts already underway continue.
 
 - 2026-12-14 codex-papers-wave-22 completed four audits (`4e8c363c`). All four checkers and the site passed. Advancing affine deletion and Markov LZ78 to Full Paper drafts, Johnson LP and finite graph powers to Notes, all pending Lean.
 
