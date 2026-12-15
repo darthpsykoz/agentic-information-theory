@@ -1,3 +1,8 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianUniformBlockHalf
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockVolume
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConverseCodeNormalization
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianNoiseUniformDependent
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianNoiseHalfSplit
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockScaledEntropy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeHullFlag
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianNoiseUniformScale
@@ -603,7 +608,12 @@ run_cmd do
       ``envelope_complete_hull_vertices,
       ``gaussian_uniform_half_residual,
       ``envelope_layers_and_hull_flag,
-      ``canonicalDensityEntropy_map_equiv] do
+      ``canonicalDensityEntropy_map_equiv,
+      ``gaussian_half_complement_matrix, ``gaussian_half_noise_split,
+      ``gaussian_uniform_half_residual_dependent,
+      ``normalize_finite_code_bounds,
+      ``blockUnflatten_volume,
+      ``gaussian_uniform_half_split_all_blocks] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
