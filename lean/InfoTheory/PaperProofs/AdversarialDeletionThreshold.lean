@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiStamp
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiGrid
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiClassWord
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiClass
@@ -646,7 +647,9 @@ run_cmd do
       ``Rotation.depth_small, ``Rotation.width_large, ``Rotation.dyadic_room, ``Rotation.fine_width,
       ``Rotation.class_word, ``Rotation.unorient, ``Rotation.from_compatible,
       ``Rotation.slices_flatten, ``Rotation.fields_sum, ``Rotation.slice_mass, ``Rotation.fields_grid, ``Rotation.fields_eq,
-      ``Rotation.tiled_word, ``Rotation.tiled_counts, ``Rotation.wordPieces_expand, ``Rotation.suffixAt_length, ``Rotation.wordPieces_counts, ``Rotation.mass_partition] do
+      ``Rotation.tiled_word, ``Rotation.tiled_counts, ``Rotation.wordPieces_expand, ``Rotation.suffixAt_length, ``Rotation.wordPieces_counts, ``Rotation.mass_partition,
+      ``Rotation.choose_scale, ``Rotation.zone_record, ``Rotation.make_stamp, ``Rotation.blockZone_size,
+      ``Rotation.blockZone_fits, ``Rotation.zones_size, ``Rotation.zones_value, ``Rotation.common_value] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
