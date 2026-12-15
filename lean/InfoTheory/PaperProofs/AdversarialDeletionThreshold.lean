@@ -22,6 +22,10 @@ import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairTwoEndedPa
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairPrefixMarkLaw
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairTwoEndedFull
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairBlockComplete
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairRegularSignature
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.RegularityException
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.RegularityLabelLaw
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.RegularityEvent
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SubintervalDeficit
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignatureCount
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignaturePigeonhole
@@ -457,6 +461,14 @@ run_cmd do
       ``pair_one_deficit_eq_empty, ``pairBlock_zeroWidth_mean,
       ``pairBlock_profile_lower, ``pairBlock_twoEnded_gain, ``pairBlock_grid,
       ``pairBlock_stage_setup, ``pairBlock_mean_one, ``pairBlock_mean_of_stage, ``pairBlock_mean,
+      ``pairDistinct_of_regular_signature,
+      ``dyadicLawMean_absCont, ``dyadic_entropy_drop_eq, ``dyadic_entropy_drop_ge_tv,
+      ``regularity_labelEntropy_le, ``exists_depth_of_two_potential_budgets,
+      ``exists_pair_regularity_depth, ``regularityParentMass_or_le,
+      ``regularity_law_mass_le_entropy_drop, ``regularity_density_mass_le_sqrt_drop,
+      ``regularity_exception_fraction_le, ``regularityFiniteLabel_tail,
+      ``regularityIntervalLabelLaw_refine, ``regularityEventMass_diff_le_tv,
+      ``regularityEventMass_dyadicMean_diff_le,
       ``nestedResidual_counts, ``nestedTokenDemandCount, ``thresholdTokenDemandCount,
       ``nestedTokenDemandSandwich, ``thresholdTokenDemandSandwich,
       ``demandUnpairedAt_iff_label, ``mem_observedResidual_iff_label, ``removeCommonPrefix, ``slidingDeficit_eq_total, ``integerIntervalDeficitLipschitz,
