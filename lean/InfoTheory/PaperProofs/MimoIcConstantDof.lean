@@ -1,3 +1,11 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianUpper
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.JointMajorant
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MixtureRow
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianRatio
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.NoiseCost
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.FloorCost
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AuxiliaryOutput
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DensityMajorant
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.InterferenceDimension
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeParameters
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DigitSeparation
@@ -193,7 +201,15 @@ run_cmd do
       ``alphabet_dimension, ``gain_log_slack, ``edge_load_bound, ``edge_parameters,
       ``digit_series_summable, ``digit_series_prefix, ``compact_digit_support,
       ``digit_series_cell_count, ``digit_series_entropy, ``digit_series_dimension,
-      ``interference_dimension_bound, ``edge_interference_slack] do
+      ``interference_dimension_bound, ``edge_interference_slack,
+      ``klDiv_le_density_majorant,
+      ``jointMutualInformation_add_klDiv_output, ``jointMutualInformation_le_klDiv_prod,
+      ``floorCost_entropy_nonneg, ``floorCost_integrable_and_integral,
+      ``noiseCost_residualLaw, ``noiseCost_integrable_and_integral_le,
+      ``vectorGaussianPDF_ratio, ``vectorGaussian_eq_withDensity_ratio, ``gaussianLogRatio_le,
+      ``vectorGaussian_le_floorOutputMixture,
+      ``compProd_le_density_majorant,
+      ``floorQuantizedGaussian_upperBound, ``floorQuantizedGaussian_estimate] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
