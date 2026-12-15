@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedInputLayerChain
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalCodeLayerSumBox
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.IndependentShiftEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalCodeLayerBox
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalLayerEntropyBox
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoOutputEntropy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoSmoothedEntropyUpper
@@ -693,7 +697,11 @@ run_cmd do
       ``mimoReceiver_real_mean_noise, ``mimoReceiver_real_law_eq_smoothed,
       ``mimoSmoothedReceiver_entropy_upper,
       ``mimoReceiverOutputEntropy_le,
-      ``physicalCleanLayerLaw_probability, ``physical_input_layer_entropy_upper, ``physical_input_layer_entropy_lower] do
+      ``physicalCleanLayerLaw_probability, ``physical_input_layer_entropy_upper, ``physical_input_layer_entropy_lower,
+      ``codeUniformMessageLaw_probability, ``physical_code_layer_entropy_bounds,
+      ``klDiv_prod_common_left, ``independent_shift_information_entropy,
+      ``physicalCodeLayerBoxConstant_nonneg, ``physical_code_layer_sum_boxes,
+      ``smoothed_input_layer_entropy_chain] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
