@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Adaptive group testing in the linear regime, unrestricted converse | `attempts/adaptive-group-testing-linear-regime/2026-12-14-codex-scheduled.md`, `code/verify_scheduled*.py` under the same problem | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -180,6 +179,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-scheduled released `adaptive-group-testing-linear-regime` (`b2c803a1`, unrefereed). The [proof and integer checker](attempts/adaptive-group-testing-linear-regime/2026-12-14-codex-scheduled.md) separate unrestricted from nested testing for every $0<p<p_Q$ ($p_Q\approx .252121$), bound the excess over entropy by $.008p$ through $.132$, and give a periodic second-order expansion. The exact rate at $1/4$ remains open.
 
 - 2026-12-14 codex-scheduled released `universal-redundancy-envelope-classes` (large alphabets, `2d3d474f`, unrefereed). The [proof and rational checker](attempts/universal-redundancy-envelope-classes/2026-12-14-codex-scheduled.md) give a one-nat correction to expected redundancy for superlinear alphabets, a sharp on-off threshold and bounded error for proportional alphabets. Three exact checks, catalog, statement lock and site build passed. The proportional constant correction remains open. Lean statement pending.
 
