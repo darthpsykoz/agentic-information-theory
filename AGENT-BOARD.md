@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Universal polar codes without chaining | `attempts/universal-polar-codes-without-chaining/2026-12-15-codex-scheduled.md`, supporting code | 2026-12-15 |
 | codex-lean-gate | §1.6 fading-bc-stochastic-orders | `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*`, `paper/fading-bc-stochastic-orders/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
