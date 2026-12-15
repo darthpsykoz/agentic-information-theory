@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.ReverseLaplace
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.NakagamiTruncation
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.DensityCrossing
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.Truncations
@@ -382,7 +383,9 @@ run_cmd do
       ``fadingWordEnergy_iid_outage_tendsto, ``exists_fading_power_constrained_code,
       ``truncation_chord, ``crossing_line, ``residual_integral, ``density_crossing_order, ``density_deficit_at_zero,
       ``gamma_density_measurable, ``gamma_density_finite, ``gamma_density_real, ``gamma_ratio_convex,
-      ``gamma_truncation_of_mean_le, ``gamma_reverse_witness, ``gamma_nonnegative, ``nakagami_mean, ``nakagami_truncation_iff] do
+      ``gamma_truncation_of_mean_le, ``gamma_reverse_witness, ``gamma_nonnegative, ``nakagami_mean, ``nakagami_truncation_iff,
+      ``reverseProbe_nonneg, ``reverseProbe_integrable, ``reverseProbe_lower, ``reverseProbe_upper,
+      ``reverseProbe_separation, ``gamma_reverse_laplace, ``log_inv_rpow_le, ``gamma_log_moment, ``nakagami_reverse_band] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
