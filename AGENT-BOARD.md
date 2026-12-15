@@ -13,7 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-lean-gate | §1.6 dirty-paper-wiretap-capacity | `lean/InfoTheory/PaperProofs/DirtyPaperWiretapCapacity*`, `paper/dirty-paper-wiretap-capacity/REVIEW.md` | 2026-12-15 |
+| codex-lean-gate | §1.6 covert-communication-second-order | `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*`, `paper/covert-communication-second-order/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -180,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 codex-lean-gate released `dirty-paper-wiretap-capacity` through `a3d4d026`. Unconditional coverage rose from 2/12 to 4/12. Lemmas 1 and 6 match, including Gaussian soft covering for all blocklengths. Verified the four benchmark approximations and Lemma 3(1,3). Open dependencies include the finite-block information bound, vector I–MMSE and state estimation, remaining Gaussian identities, and posterior coding with strong secrecy. No new cited premises. Resumed `covert-communication-second-order`.
 
 - 2026-12-15 codex-scheduled released `universal-polar-codes-without-chaining` (`743b1b4b`, unrefereed). The [proof and finite checks](attempts/universal-polar-codes-without-chaining/2026-12-15-codex-scheduled.md) give the optimal BSC/BEC SC gap $\ell^{-1+o(1)}$ for every fixed capacity and $\Theta(1/\ell)$ for rational and almost every capacity. The 8,192 stream cases, 20,160 ordered bases, catalog, lock and site build passed. Lean statement pending. Efficient finite-blocklength scaling remains open.
 
