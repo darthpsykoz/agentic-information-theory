@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalLayerEntropyBox
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoOutputEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoSmoothedEntropyUpper
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoOutputCleanLaw
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoCleanEnergy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalLayerBlockEnergy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalLayerEnergy
@@ -685,7 +689,11 @@ run_cmd do
       ``layerFrameCoordinate_eq_realFrame, ``physical_layer_energy_le,
       ``physicalLayerEnergyFactor_nonneg, ``layerCleanCoordinates_energy_le,
       ``mimoCleanJoint_probability, ``mimoOutputReal_energy, ``mimoCleanJoint_moments,
-      ``mimoReceiverGain_nonneg, ``mimoCleanReceiver_energy, ``mimoCleanJoint_energy] do
+      ``mimoReceiverGain_nonneg, ``mimoCleanReceiver_energy, ``mimoCleanJoint_energy,
+      ``mimoReceiver_real_mean_noise, ``mimoReceiver_real_law_eq_smoothed,
+      ``mimoSmoothedReceiver_entropy_upper,
+      ``mimoReceiverOutputEntropy_le,
+      ``physicalCleanLayerLaw_probability, ``physical_input_layer_entropy_upper, ``physical_input_layer_entropy_lower] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
