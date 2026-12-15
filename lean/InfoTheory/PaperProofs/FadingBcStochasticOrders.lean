@@ -1,3 +1,6 @@
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.RicianTruncation
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.RicianDerivative
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.BesselShifts
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.RicianSurvival
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.RicianComparison
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.RicianDensity
@@ -406,10 +409,26 @@ theorem rician_below_threshold (hband : m₁ < (K₁+1)/(K₂+1)*m₂) :
     (rician_reverse_laplace hk₁ hk₂ hr₂ hr)).exists
   exact ⟨fun h => hlt.not_ge (h u hu),rician_log_moment hk₂ hr₂⟩
 
+
+/-- The Rician strict band in Theorem 4(2)(ii), using the stated density.
+The only external input is the vector I–MMSE identity in Theorem 2. -/
+theorem rician_channel_strict (hImmse : GuoShamaiVerduVectorIMMSE2005) :
+    (FadingMoreCapable μ₁ μ₂ ∧ ¬ FadingDegraded μ₁ μ₂ ∧ ¬ FadingLessNoisy μ₁ μ₂) ↔
+    m₂ ≤ m₁ ∧ m₁ < (K₁+1)/(K₂+1)*m₂ := by
+  obtain ⟨hd,hl⟩ := rician_channel_degradation hk₂ hk hm₁ hm₂ h₁ h₂
+  obtain ⟨hp,ht⟩ := fading_moreCapable_characterization hImmse μ₁ μ₂
+    (by rw [h₁]; exact (rician_mean_parameter (hk₂.trans hk.le) hm₁).1)
+    (by rw [h₂]; exact (rician_mean_parameter hk₂ hm₂).1)
+  have hg : FadingGainTruncationOrder μ₁ μ₂ ↔ m₂ ≤ m₁ := by
+    unfold FadingGainTruncationOrder
+    rw [h₁,h₂]
+    exact rician_truncation_iff hk₂ hk.le hm₁ hm₂
+  rw [hp,ht,hg,hd,hl,not_le,and_self]
+
 end RicianChannels
 
 run_cmd do
-  for result in #[``rician_channel_degradation, ``rician_channel_incomparable, ``rician_below_threshold,
+  for result in #[``rician_channel_strict, ``rician_channel_degradation, ``rician_channel_incomparable, ``rician_below_threshold,
       ``nakagami_channel_degradation, ``nakagami_channel_incomparable,
       ``nakagami_channel_strict, ``survival_order_of_nestedFlashRamps, ``highSnrCapacityOffset, ``nakagami_survival_iff, ``gammaGainMean,
       ``integral_min_eq_integral_survival, ``integral_min_tendsto_mean, ``mean_order_of_truncation_order,
@@ -472,7 +491,12 @@ run_cmd do
       ``poisson_weights, ``poisson_first_moment, ``rician_probability, ``rician_nonnegative, ``rician_mean,
       ``rician_mean_parameter, ``rician_deficit, ``rician_tail_pos, ``rician_tail_ratio,
       ``rician_reverse_laplace, ``rician_survival_failure, ``rician_log_moment,
-      ``rician_poisson_mixture, ``rician_survival_of_rate_le, ``rician_survival_iff] do
+      ``rician_poisson_mixture, ``rician_survival_of_rate_le, ``rician_survival_iff,
+      ``shift_zero, ``shift_nonneg, ``shift_majorant, ``shift_summable, ``shift_term_deriv,
+      ``shift_deriv, ``shift_continuous, ``shift_recurrence, ``shift_differentiable,
+      ``scaled_shift_deriv, ``ricG_deriv, ``ricG₁_deriv, ``rician_parameter_deriv,
+      ``rician_primitive, ``rician_shortfall_deriv, ``rician_shortfall_antitone,
+      ``rician_truncation_identity, ``survival_truncation_mono, ``rician_truncation_iff] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
