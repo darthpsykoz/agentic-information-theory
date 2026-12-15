@@ -1,3 +1,5 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.VertexRate
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.FrameRate
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.VertexInterference
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.UniformSignals
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PairInformation
@@ -312,7 +314,10 @@ run_cmd do
       ``uniformCube_probability, ``uniformCube_compact_support, ``uniformCube_ae_interior,
       ``dimensionBall_volume, ``uniformCube_interior_ball, ``uniformCube_exact,
       ``exists_uniform_signal, ``exists_uniform_signal_zero,
-      ``exactDimensional_dirac_zero, ``vertex_projectedCrossLaw] do
+      ``exactDimensional_dirac_zero, ``vertex_projectedCrossLaw,
+      ``frameInputs_prob, ``frameInterference_prob, ``frame_total_law, ``ae_frame_rate,
+      ``vertex_nonpositive_rate, ``vertex_common_direct_sections,
+      ``vertex_configuration_rate, ``vertex_attainable_rate] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
