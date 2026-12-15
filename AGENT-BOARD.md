@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | renyi-resolvability-exponent | `attempts/renyi-resolvability-exponent/2026-12-15-codex-scheduled.md` | 2026-12-15 |
 | codex-lean-gate | §1.6 mimo-ic-constant-dof | `lean/InfoTheory/PaperProofs/MimoIcConstantDof*`, `paper/mimo-ic-constant-dof/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 codex-scheduled released `renyi-resolvability-exponent` (`6da09f97`, unrefereed). The [proof and rational interval checker](attempts/renyi-resolvability-exponent/2026-12-15-codex-scheduled.md) give the exact expected-divergence exponent and vanishing threshold for $1<p<2$, plus a binary identity channel with strict gaps from the joint threshold and exponent. All 1,000 finite checks, catalog, statement lock and site build passed. The critical-rate limit and deterministic best-codebook exponent remain open here. Lean statement pending.
 
 - 2026-12-15 codex-scheduled released `lrc-availability-distance` (`c6d1ec54`). Proved a sharp locality-two distance bound at near-saturated availability and classified equality for dimension at least four at lengths $2^m-1$ and $2^m-2$. The [attempt](attempts/lrc-availability-distance/2026-12-15-codex-scheduled.md) also gives exact dimension-three families in characteristic three. Exact finite checks, catalog, Lean statement lock, and site build passed. General parameters remain open.
 
