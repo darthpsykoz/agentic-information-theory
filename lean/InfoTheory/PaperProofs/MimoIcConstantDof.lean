@@ -1,3 +1,12 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerPhysicalInput
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DependentGaussianEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularLayersComplete
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerPhysicalNoise
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerTimeGaussian
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularLayersSum
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerGaussianReindex
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DependentLayerPastBridge
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DependentLayerChainSteps
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularLayerAjn
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerFrameGaussianScale
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularLayer
@@ -515,7 +524,19 @@ run_cmd do
       ``layerFrameGaussian_standard,
       ``triangularReceiver_past_eq,
       ``layerFrameGaussian_scaled,
-      ``triangular_layer_ajn] do
+      ``triangular_layer_ajn,
+      ``dependent_layer_kl_last_step, ``dependent_layer_kl_empty, ``dependent_layer_kl_finite_of_steps,
+      ``dependent_layer_chain_of_steps, ``unitReferenceJoint_kl, ``unitReferenceJoint_entropy,
+      ``dependent_layer_unconditional_chain_of_steps, ``dependent_pi_withDensity, ``conditionalReferenceEntropy_conditioning_equiv,
+      ``conditionalReferenceEntropy_add_unit, ``dependent_layer_density_entropy_of_steps,
+      ``dependentLayerPastJoint_unit_eq,
+      ``layerGaussian_reindex,
+      ``layerGaussianCost_measurable, ``triangular_layers_ajn_of_chain_conditions,
+      ``layerTimeGaussian_swap,
+      ``layerNoiseExtraction_law, ``layerNoiseExtraction_block_law,
+      ``dependentLayerPast_integrable_iff, ``triangular_layers_ajn,
+      ``canonicalDensity_representation, ``canonical_dependent_layer_entropy_of_steps, ``canonical_gaussian_layer_entropy_of_steps,
+      ``layerPhysicalNoisyLaw_eq_smoothed, ``layerCleanCoordinates_sq_integrable] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
