@@ -25,6 +25,8 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PoissonBia
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PoissonRisk
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.FixedSampleMinimax
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PoissonClockTail
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.EntropyPriorMoments
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.EntropyPriorLimitConverse
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
@@ -2159,6 +2161,264 @@ theorem entropyFixedSizeMinimaxRisk_biasDominated_log_n_upper {ι : Type*} {l : 
 
 end FixedSizeAchievability
 
+section FixedSizeConverse
+
+open ProbabilityTheory Set
+
+private theorem entropySmoothWitness_gap_range {a : ℝ≥0∞} {σ : SignedMeasure ℝ≥0}
+    (hσ : IsSmoothSpectralWitnessAtBudget a σ) :
+    ∃ b B : ℝ, 1 < b ∧ b ≤ B ∧ ∀ t ∉ Icc b B, poissonWitnessTransform σ t = 0 := by
+  obtain ⟨b,B,hb,hbB,hs⟩ := hσ.2.2.2.2.1
+  refine ⟨b,B,hb,hbB.le, fun t ht => ?_⟩
+  by_contra hne
+  exact ht (hs (subset_closure (Function.mem_support.mpr hne)))
+
+private theorem entropySmoothWitness_gap_unit {a : ℝ≥0∞} {σ : SignedMeasure ℝ≥0}
+    (hσ : IsSmoothSpectralWitnessAtBudget a σ) :
+    ∀ t ∈ Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0 := by
+  obtain ⟨b,B,hb,_,hs⟩ := entropySmoothWitness_gap_range hσ
+  intro t ht
+  exact hs t (fun h => (not_le_of_gt (ht.2.trans_lt hb)) h.1)
+
+private theorem entropySmoothWitness_priorTV_tendsto {ι : Type*} {l : Filter ι}
+    (d : ι → ℕ) (hd : Tendsto d l atTop) (L w : ι → ℝ≥0)
+    (hL : ∀ᶠ i in l, 0 < L i) (hLog : ∀ᶠ i in l, (L i : ℝ) = Real.log (d i+1 : ℕ))
+    {a : ℝ≥0∞} {σ : SignedMeasure ℝ≥0} (hσ : IsSmoothSpectralWitnessAtBudget a σ)
+    {η : ℝ≥0} (hη : 0 < η) (hηTV : σ.totalVariation.real univ+(η : ℝ) ≤ 1) :
+    let P := entropyWitnessPriorPair σ η
+    Tendsto (fun i => discreteMassTV (entropyPriorMixedCountMass (d := d i) (L i) (w i) P.1)
+      (entropyPriorMixedCountMass (L i) (w i) P.2)) l (𝓝 0) := by
+  intro P
+  obtain ⟨b,B,hb,hbB,hgap⟩ := entropySmoothWitness_gap_range hσ
+  have hzero : poissonWitnessTransform σ 0 = 0 :=
+    entropySmoothWitness_gap_unit hσ 0 ⟨le_rfl,zero_le_one⟩
+  obtain ⟨hp,hq⟩ := entropyWitnessPriorPair_probability σ η hzero hηTV
+  letI : IsProbabilityMeasure P.1 := hp
+  letI : IsProbabilityMeasure P.2 := hq
+  have h := entropyWitnessPriors_product_tv_tendsto σ hb hbB hgap hσ.2.2.2.1 η hη hηTV
+  have hS : Tendsto (fun i => d i+1) l atTop := tendsto_atTop_mono (fun i => Nat.le_succ (d i)) hd
+  have h' := h.comp hS
+  apply h'.congr'
+  filter_upwards [hL,hLog] with i hLi hLogi
+  have hp' := mixedPoissonMass_hasSum P.1 (show 0 < (L i : ℝ) from hLi)
+  have hq' := mixedPoissonMass_hasSum P.2 (show 0 < (L i : ℝ) from hLi)
+  have ha := ((tensorMass_summable hp'.summable (d i)).1.sub (tensorMass_summable hq'.summable (d i)).1).abs
+  rw [entropyPriorMixedCountMass_tv_eq hLi _ _ _ ha]
+  change discreteMassTV (tensorMass (n := d i+1-1) (mixedPoissonMass P.1 (Real.log (d i+1 : ℕ))))
+    (tensorMass (mixedPoissonMass P.2 (Real.log (d i+1 : ℕ)))) = _
+  rw [Nat.add_sub_cancel, hLogi]
+
+/-- A single actual smooth spectral witness gives the stated asymptotic
+minimax lower bound when the deterministic last weight has a positive margin. -/
+theorem entropyFixedSizeMinimaxRisk_smoothWitness_lower {ι : Type*} {l : Filter ι}
+    (n d : ι → ℕ) (hn : Tendsto n l atTop) (hd : Tendsto d l atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (d i+1 : ℕ)^4/((d i+1 : ℕ) : ℝ)^2) l (𝓝 0))
+    {a : ℝ≥0∞} {σ : SignedMeasure ℝ≥0} (hσ : IsSmoothSpectralWitnessAtBudget a σ)
+    {η c : ℝ≥0} (hη : 0 < η) (hc : 0 < c)
+    (hηTV : σ.totalVariation.real univ+(η : ℝ) ≤ 1)
+    (hreserve : ∀ᶠ i in l, (∫ y : ℝ≥0, (y : ℝ) ∂σ.totalVariation)+(η : ℝ)/3+(c : ℝ) ≤
+      (n i : ℝ)*Real.log (d i+1 : ℕ)/((d i+1 : ℕ) : ℝ))
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ i in l, |witnessIntegral σ entropyTarget_c0| - δ ≤
+      (n i : ℝ)*Real.log (d i+1 : ℕ)/((d i+1 : ℕ) : ℝ) *
+        Real.sqrt (entropyFixedSizeMinimaxRisk (n i) (d i+1)) := by
+  let P := entropyWitnessPriorPair σ η
+  have hzero : poissonWitnessTransform σ 0 = 0 :=
+    entropySmoothWitness_gap_unit hσ 0 ⟨le_rfl,zero_le_one⟩
+  obtain ⟨hp,hq⟩ := entropyWitnessPriorPair_probability σ η hzero hηTV
+  letI : IsProbabilityMeasure P.1 := hp
+  letI : IsProbabilityMeasure P.2 := hq
+  have hσ2 : Integrable (fun y : ℝ≥0 => (y : ℝ)^2) σ.totalVariation := by
+    simpa only [Real.rpow_two] using hσ.2.2.1 (2 : ℝ) (by norm_num)
+  have hσ3 : Integrable (fun y : ℝ≥0 => (y : ℝ)^3) σ.totalVariation := by
+    have h := hσ.2.2.1 (3 : ℝ) (by norm_num)
+    rw [show (3 : ℝ) = (3 : ℕ) by norm_num] at h
+    simpa only [Real.rpow_natCast] using h
+  have hσ1 : Integrable (fun y : ℝ≥0 => (y : ℝ)) σ.totalVariation := by
+    simpa only [Real.rpow_one] using hσ.2.2.1 (1 : ℝ) le_rfl
+  obtain ⟨⟨hμ,hμf⟩,⟨hν,hνf⟩⟩ := entropyWitnessPriorPair_memLp σ η hσ3
+  obtain ⟨_,hm0,hfB⟩ := bessel_gap_entropy_pairing σ hσ2 (entropySmoothWitness_gap_unit hσ)
+  let m := (∫ y : ℝ≥0, (y : ℝ) ∂σ.totalVariation)+(η : ℝ)/3
+  have hm0' : 0 ≤ m := add_nonneg (integral_nonneg fun y => y.coe_nonneg) (by positivity)
+  obtain ⟨hmeanP,hmeanQ⟩ := entropyWitnessPriorPair_mean σ η hσ1 (sub_eq_zero.mp hm0)
+  let f (y : ℝ≥0) := (y : ℝ)*Real.log y
+  have hfσ : Integrable f σ.totalVariation :=
+    (entropyPrior_memLp_of_integrable_cube _ hσ3).2.integrable (by norm_num)
+  have hfρ : Integrable f entropyHeavyTail :=
+    (entropyPrior_memLp_of_integrable_cube _ entropyHeavyTail_integrable_cube).2.integrable (by norm_num)
+  have hpair : |(∫ y, f y ∂P.1)-(∫ y, f y ∂P.2)|/2 = |witnessIntegral σ entropyTarget_c0| := by
+    change |(∫ y, f y ∂(entropyWitnessPriorPair σ η).1)-
+      (∫ y, f y ∂(entropyWitnessPriorPair σ η).2)|/2 = _
+    rw [entropyWitnessPriorPair_integral_sub σ η f hfσ hfρ]
+    change |2*witnessIntegral σ f|/2 = _
+    rw [show witnessIntegral σ f = witnessIntegral σ entropyTarget_c0 from hfB,
+      abs_mul, abs_of_nonneg (show (0 : ℝ) ≤ 2 by norm_num)]
+    ring
+  let S (i : ι) := ((d i+1 : ℕ) : ℝ)
+  let L (i : ι) := (Real.log (S i)).toNNReal
+  let M (i : ι) := ((n i : ℝ)+(n i : ℝ)^(3/4 : ℝ))*(L i : ℝ)
+  let w (i : ι) := (M i-(d i : ℝ)*m).toNNReal
+  have hSp (i : ι) : 0 < S i := by unfold S; positivity
+  have hS1 (i : ι) : 1 ≤ S i := by unfold S; exact_mod_cast Nat.succ_le_succ (Nat.zero_le _)
+  have hS : Tendsto S l atTop := by
+    have hd' : Tendsto (fun i => (d i : ℝ)) l atTop := tendsto_natCast_atTop_atTop.comp hd
+    simpa only [S, Nat.cast_add, Nat.cast_one] using tendsto_atTop_add_const_right l 1 hd'
+  have hLlog (i : ι) : (L i : ℝ) = Real.log (S i) := Real.coe_toNNReal _ (Real.log_nonneg (hS1 i))
+  have hL1 : ∀ᶠ i in l, 1 ≤ (L i : ℝ) := by
+    filter_upwards [(Real.tendsto_log_atTop.comp hS).eventually_ge_atTop 1] with i hi
+    rw [hLlog]
+    exact hi
+  have hL0 : ∀ᶠ i in l, 0 < L i := hL1.mono fun i hi => (show 0 < (L i : ℝ) from zero_lt_one.trans_le hi)
+  have hc' : 0 < (c : ℝ) := hc
+  have hraw : ∀ᶠ i in l, (c : ℝ)*S i ≤ M i-(d i : ℝ)*m := by
+    filter_upwards [hreserve] with i hi
+    change m+(c : ℝ) ≤ (n i : ℝ)*Real.log (S i)/S i at hi
+    have h := (le_div_iff₀ (hSp i)).mp hi
+    have hdS : (d i : ℝ) ≤ S i := by unfold S; exact_mod_cast Nat.le_succ _
+    have hdm := mul_le_mul_of_nonneg_right hdS hm0'
+    unfold M
+    rw [hLlog]
+    nlinarith only [h,hdm,mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg (n i) : 0 ≤ (n i : ℝ)) (3/4 : ℝ))
+      (Real.log_nonneg (hS1 i))]
+  have hWraw : ∀ᶠ i in l, (w i : ℝ) = M i-(d i : ℝ)*m := hraw.mono fun i hi =>
+    Real.coe_toNNReal _ ((mul_pos hc' (hSp i)).le.trans hi)
+  have hwlow : ∀ᶠ i in l, (c : ℝ)*S i ≤ (w i : ℝ) := by
+    filter_upwards [hraw,hWraw] with i hi he
+    rwa [he]
+  have hwP : ∀ᶠ i in l, 0 < w i := hwlow.mono fun i hi =>
+    (show 0 < (w i : ℝ) from (mul_pos hc' (hSp i)).trans_le hi)
+  have hMlow : ∀ᶠ i in l, (c : ℝ)*S i ≤ M i := by
+    filter_upwards [hraw] with i hi
+    exact hi.trans (sub_le_self _ (mul_nonneg (Nat.cast_nonneg _) hm0'))
+  have hdn : ∀ᶠ i in l, (c : ℝ)*(d i : ℝ) ≤ (n i : ℝ)*(L i : ℝ) := by
+    filter_upwards [hreserve] with i hi
+    change m+(c : ℝ) ≤ (n i : ℝ)*Real.log (S i)/S i at hi
+    have hm := (le_div_iff₀ (hSp i)).mp hi
+    have hdS : (d i : ℝ) ≤ S i := by unfold S; exact_mod_cast Nat.le_succ _
+    rw [hLlog]
+    nlinarith only [hm, mul_le_mul_of_nonneg_left hdS hc'.le, mul_nonneg hm0' (hSp i).le]
+  have hS_nat : Tendsto (fun i => d i+1) l atTop := tendsto_atTop_mono (fun i => Nat.le_succ (d i)) hd
+  have hnS := entropyAchievability_sampleSize_eventually_le n (fun i => d i+1) hS_nat hsmall
+  have hwlog : ∀ᶠ i in l, |Real.log (w i : ℝ)| ≤ 4*Real.log (S i) := by
+    filter_upwards [hwlow, hWraw, hnS, hn.eventually_gt_atTop 0, hS.eventually_ge_atTop (1/(c : ℝ))] with
+      i hwi hwe hni hnp hsi
+    have h1 : 1 ≤ (w i : ℝ) :=
+      ((div_le_iff₀ hc').mp hsi).trans (by simpa only [mul_comm] using hwi)
+    have hwM : (w i : ℝ) ≤ M i := hwe.trans_le (sub_le_self _ (mul_nonneg (Nat.cast_nonneg _) hm0'))
+    have hg : (n i : ℝ)^(3/4 : ℝ) ≤ (n i : ℝ) :=
+      Real.rpow_le_self_of_one_le (by exact_mod_cast hnp) (by norm_num)
+    have hM' : M i ≤ 2*(S i)^2*Real.log (S i) := by
+      unfold M
+      rw [hLlog]
+      apply mul_le_mul_of_nonneg_right _ (Real.log_nonneg (hS1 i))
+      linarith
+    have hlogS : 2*Real.log (S i) ≤ (S i)^2 := by
+      have h := Real.log_le_sub_one_of_pos (hSp i)
+      nlinarith [sq_nonneg (S i-1)]
+    have hws : (w i : ℝ) ≤ (S i)^4 := by
+      refine ((hwM.trans hM').trans ?_)
+      calc
+        _ = (S i)^2*(2*Real.log (S i)) := by ring
+        _ ≤ (S i)^2*(S i)^2 := mul_le_mul_of_nonneg_left hlogS (sq_nonneg _)
+        _ = _ := by ring
+    rw [abs_of_nonneg (Real.log_nonneg h1)]
+    simpa only [Real.log_pow, Nat.cast_ofNat] using Real.log_le_log (zero_lt_one.trans_le h1) hws
+  have hcp : ∀ᶠ i in l, (w i : ℝ)+(d i : ℝ)*(∫ y : ℝ≥0, (y : ℝ) ∂P.1) = M i := by
+    filter_upwards [hWraw] with i hi
+    change (w i : ℝ)+(d i : ℝ)*(∫ y : ℝ≥0, (y : ℝ) ∂(entropyWitnessPriorPair σ η).1) = _
+    rw [hmeanP]
+    change (w i : ℝ)+(d i : ℝ)*m = M i
+    linarith only [hi]
+  have hcq : ∀ᶠ i in l, (w i : ℝ)+(d i : ℝ)*(∫ y : ℝ≥0, (y : ℝ) ∂P.2) = M i := by
+    filter_upwards [hWraw] with i hi
+    change (w i : ℝ)+(d i : ℝ)*(∫ y : ℝ≥0, (y : ℝ) ∂(entropyWitnessPriorPair σ η).2) = _
+    rw [hmeanQ]
+    change (w i : ℝ)+(d i : ℝ)*m = _
+    linarith only [hi]
+  have htv := entropySmoothWitness_priorTV_tendsto d hd L w hL0 (Eventually.of_forall hLlog) hσ hη hηTV
+  have h := entropyPriorLimitConverse_root_lower n d hn hd L w M P.1 P.2 hμ hν hμf hνf hc' hc'
+    hL1 (Eventually.of_forall hLlog) hdn hMlow hwP hwlog (Eventually.of_forall fun _ => rfl) hcp hcq htv hδ
+  change ∀ᶠ i in l, |(∫ y, f y ∂P.1)-(∫ y, f y ∂P.2)|/2-δ ≤ _ at h
+  rwa [hpair] at h
+
+/-- The matching lower limit at a positive finite moment budget. -/
+theorem entropyFixedSizeMinimaxRisk_finiteBudget_lower {ι : Type*} {l : Filter ι}
+    (n d : ι → ℕ) (hn : Tendsto n l atTop) (hd : Tendsto d l atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (d i+1 : ℕ)^4/((d i+1 : ℕ) : ℝ)^2) l (𝓝 0))
+    {a : ℝ} (ha : 0 < a) (hbudget : Tendsto (fun i => (n i : ℝ)*Real.log (d i+1 : ℕ)/(d i+1 : ℕ)) l (𝓝 a))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ i in l, entropyApproximationConstant a-ε ≤
+      (n i : ℝ)*Real.log (d i+1 : ℕ)/(d i+1 : ℕ) * Real.sqrt (entropyFixedSizeMinimaxRisk (n i) (d i+1)) := by
+  let vals := {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, IsSmoothSpectralWitnessAtBudget (ENNReal.ofReal a) σ ∧
+    v = witnessIntegral σ entropyTarget_c0}
+  have hsup : entropyApproximationConstant a = sSup vals := entropyApproximationConstant_eq_smooth_signed_sup ha
+  have hne : vals.Nonempty := by
+    by_contra h
+    rw [Set.not_nonempty_iff_eq_empty.mp h, Real.sSup_empty] at hsup
+    exact (entropyApproximationConstant_pos ha).ne' hsup
+  obtain ⟨_,⟨σ,hσ,rfl⟩,hval⟩ := exists_lt_of_lt_csSup hne
+    (show entropyApproximationConstant a-ε/2 < sSup vals by rw [← hsup]; linarith)
+  let M := ∫ y : ℝ≥0, (y : ℝ) ∂σ.totalVariation
+  have hM : M < a := by
+    have h := hσ.2.1 ENNReal.ofReal_ne_top
+    rwa [ENNReal.toReal_ofReal ha.le] at h
+  let η : ℝ≥0 := (min ((1-σ.totalVariation.real univ)/2) (3*(a-M)/2)).toNNReal
+  have hη0 : 0 < min ((1-σ.totalVariation.real univ)/2) (3*(a-M)/2) :=
+    lt_min (by linarith [hσ.1]) (by linarith)
+  have hη : 0 < η := Real.toNNReal_pos.mpr hη0
+  have hηeq : (η : ℝ) = min ((1-σ.totalVariation.real univ)/2) (3*(a-M)/2) :=
+    Real.coe_toNNReal _ hη0.le
+  have hηTV : σ.totalVariation.real univ+(η : ℝ) ≤ 1 := by
+    rw [hηeq]
+    linarith [min_le_left ((1-σ.totalVariation.real univ)/2) (3*(a-M)/2),hσ.1]
+  have hm : M+(η : ℝ)/3 < a := by
+    rw [hηeq]
+    linarith [min_le_right ((1-σ.totalVariation.real univ)/2) (3*(a-M)/2)]
+  let c : ℝ≥0 := ((a-(M+(η : ℝ)/3))/2).toNNReal
+  have hc' : 0 < (a-(M+(η : ℝ)/3))/2 := by linarith
+  have hc : 0 < c := Real.toNNReal_pos.mpr hc'
+  have hmargin : M+(η : ℝ)/3+(c : ℝ) < a := by
+    rw [show (c : ℝ) = (a-(M+(η : ℝ)/3))/2 from Real.coe_toNNReal _ hc'.le]
+    linarith
+  have hres := (hbudget.eventually (lt_mem_nhds hmargin)).mono fun _ hi => hi.le
+  have h := entropyFixedSizeMinimaxRisk_smoothWitness_lower n d hn hd hsmall hσ hη hc hηTV hres
+    (show 0 < ε/2 by positivity)
+  filter_upwards [h] with i hi
+  have habs := le_abs_self (witnessIntegral σ entropyTarget_c0)
+  linarith only [hi,hval,habs]
+
+/-- The matching lower limit when the moment budget tends to infinity. -/
+theorem entropyFixedSizeMinimaxRisk_infiniteBudget_lower {ι : Type*} {l : Filter ι}
+    (n d : ι → ℕ) (hn : Tendsto n l atTop) (hd : Tendsto d l atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (d i+1 : ℕ)^4/((d i+1 : ℕ) : ℝ)^2) l (𝓝 0))
+    (hbudget : Tendsto (fun i => (n i : ℝ)*Real.log (d i+1 : ℕ)/(d i+1 : ℕ)) l atTop)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ i in l, entropyUniformApproximationConstant-ε ≤
+      (n i : ℝ)*Real.log (d i+1 : ℕ)/(d i+1 : ℕ) * Real.sqrt (entropyFixedSizeMinimaxRisk (n i) (d i+1)) := by
+  let vals := {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, IsSmoothSpectralWitnessAtBudget ⊤ σ ∧
+    v = witnessIntegral σ entropyTarget_c0}
+  have hsup : entropyUniformApproximationConstant = sSup vals := entropyUniformApproximationConstant_eq_smooth_signed_sup
+  have hne : vals.Nonempty := by
+    by_contra h
+    rw [Set.not_nonempty_iff_eq_empty.mp h, Real.sSup_empty] at hsup
+    exact entropyUniformApproximationConstant_pos.ne' hsup
+  obtain ⟨_,⟨σ,hσ,rfl⟩,hval⟩ := exists_lt_of_lt_csSup hne
+    (show entropyUniformApproximationConstant-ε/2 < sSup vals by rw [← hsup]; linarith)
+  let η : ℝ≥0 := ((1-σ.totalVariation.real univ)/2).toNNReal
+  have hη0 : 0 < (1-σ.totalVariation.real univ)/2 := by linarith [hσ.1]
+  have hη : 0 < η := Real.toNNReal_pos.mpr hη0
+  have hηTV : σ.totalVariation.real univ+(η : ℝ) ≤ 1 := by
+    rw [show (η : ℝ) = (1-σ.totalVariation.real univ)/2 from Real.coe_toNNReal _ hη0.le]
+    linarith [hσ.1]
+  have hres := hbudget.eventually_ge_atTop ((∫ y : ℝ≥0, (y : ℝ) ∂σ.totalVariation)+(η : ℝ)/3+1)
+  have h := entropyFixedSizeMinimaxRisk_smoothWitness_lower n d hn hd hsmall hσ hη
+    (show 0 < (1 : ℝ≥0) by norm_num) hηTV hres (show 0 < ε/2 by positivity)
+  filter_upwards [h] with i hi
+  have habs := le_abs_self (witnessIntegral σ entropyTarget_c0)
+  linarith only [hi,hval,habs]
+
+end FixedSizeConverse
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
@@ -2220,7 +2480,10 @@ run_cmd do
       ``entropyFixedSizeMinimaxRisk_subthreshold,
       ``entropyFixedSizeMinimaxRisk_subthreshold_log_n,
       ``entropyFixedSizeMinimaxRisk_biasDominated_upper,
-      ``entropyFixedSizeMinimaxRisk_biasDominated_log_n_upper] do
+      ``entropyFixedSizeMinimaxRisk_biasDominated_log_n_upper,
+      ``entropyFixedSizeMinimaxRisk_smoothWitness_lower,
+      ``entropyFixedSizeMinimaxRisk_finiteBudget_lower,
+      ``entropyFixedSizeMinimaxRisk_infiniteBudget_lower] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
