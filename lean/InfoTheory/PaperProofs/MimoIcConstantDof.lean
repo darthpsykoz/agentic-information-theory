@@ -1,3 +1,9 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeCompleteHull
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianNoiseBlockSplit
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeVertexList
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianNoiseSmallScale
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeGridVertices
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.FiniteBreakpointOrder
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalScaledEntropy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeSlopeRuns
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ScaledGaussianEntropy
@@ -585,7 +591,13 @@ run_cmd do
       ``envelope_unit_slope_mono, ``envelope_strict_unit_change_attainable,
       ``scaled_vector_gaussian_log_density, ``bounded_density_scaled_gaussian_entropy, ``canonical_scaled_gaussian_entropy,
       ``envelope_affine_of_unit_slope_run,
-      ``forget_conditioning_eq_unit, ``conditional_reference_le_marginal_entropy, ``conditional_scaled_gaussian_entropy] do
+      ``forget_conditioning_eq_unit, ``conditional_reference_le_marginal_entropy, ``conditional_scaled_gaussian_entropy,
+      ``finite_breakpoints_enumerate,
+      ``envelopeGridBreakpoints_endpoints, ``envelopeGridBreakpoints_bound, ``envelopeUnitSlope_eq_of_no_breakpoint,
+      ``gaussian_small_scale_psd,
+      ``envelope_grid_breakpoint_attainable, ``envelope_ordered_grid_vertices,
+      ``gaussian_noise_split_all_blocks, ``gaussian_noise_split_joint,
+      ``envelope_complete_hull_vertices] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
