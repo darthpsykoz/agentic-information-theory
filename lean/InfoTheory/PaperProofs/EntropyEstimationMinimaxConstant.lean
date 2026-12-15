@@ -1,3 +1,8 @@
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SpectrumDensity
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.RationalDerivatives
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.RationalPolynomial
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.CosineStrict
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SpectrumWindow
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.VectorMeasure.Decomposition.Jordan
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -3266,6 +3271,31 @@ theorem entropyScalingRisk_alternating_not_tendsto :
 
 end MinimaxScalingRegimes
 
+open scoped ContDiff in
+/-- Appendix B. Strict smooth witnesses approach the actual finite-budget
+constant, without a pre-existing margin or enlarged gap. -/
+theorem exists_smoothCosineWitness_near_constant {a η : ℝ} (ha : 0 < a) (hη : 0 < η) :
+    ∃ τ : SignedMeasure ℝ, ∃ L U : ℝ,
+      1 < L ∧ L < U ∧ τ.map (fun r => -r) = τ ∧ τ.totalVariation Set.univ < 1 ∧
+      Integrable (fun r : ℝ => r^2) τ.totalVariation ∧ (∫ r : ℝ, r^2 ∂τ.totalVariation) < 4*a ∧
+      ContDiff ℝ ∞ (realSignedCosineTransform τ) ∧
+      (∀ s, |s| ≤ L → realSignedCosineTransform τ s = 0) ∧
+      (∀ s, U < |s| → realSignedCosineTransform τ s = 0) ∧
+      entropyApproximationConstant a - η < realCosineTail τ 1 := by
+  have he := entropyApproximationConstant_eq_cosine_gap_budget_sup ha.le
+  have hne : (realCosineGapBudgetValues a).Nonempty := by
+    by_contra hn
+    rw [Set.not_nonempty_iff_eq_empty.mp hn, Real.sSup_empty] at he
+    exact (entropyApproximationConstant_pos ha).ne' he
+  have hv : entropyApproximationConstant a - η/2 < sSup (realCosineGapBudgetValues a) := by
+    rw [← he]
+    linarith
+  obtain ⟨_,⟨ν,heven,hn,hi,hm,hgap,rfl⟩,hval⟩ := exists_lt_of_lt_csSup hne hv
+  obtain ⟨τ,L,U,hL,hU,ht,hv',hi',hm',hf,hl,hu,hnear⟩ :=
+    exists_smoothCosineWitness_near ν heven (fun s hs => hgap s (abs_le.mp hs))
+      hn hi ha hm (half_pos hη)
+  exact ⟨τ,L,U,hL,hU,ht,hv',hi',hm',hf,hl,hu,by linarith [(abs_lt.mp hnear).1]⟩
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
@@ -3311,6 +3341,7 @@ run_cmd do
       ``entropyUniformApproximationConstant_cosine_gap_scaled, ``realCosineGapBudgetValues,
       ``signedRadiusMeasure_totalVariation_map_squared, ``signedRadiusMeasure_integrable_sq_iff,
       ``signedRadiusMeasure_sq_moment, ``entropyApproximationConstant_eq_cosine_gap_budget_sup,
+      ``exists_smoothCosineWitness_near_constant,
       ``integral_abs_le_momentNorm, ``momentNorm_nonneg, ``momentNorm_le_uniform,
       ``momentNorm_le_of_affine, ``momentNorm_mono, ``momentNorm_budget_scale,
       ``momentNorm_tendsto_zero_of_eval_zero,
@@ -3364,7 +3395,13 @@ run_cmd do
       ``entropyScalingLimitPairs_liminf_limsup, ``entropyScalingRisk_tendsto_finiteBudget,
       ``entropyScalingRisk_tendsto_infiniteBudget,
       ``entropyScalingRisk_infiniteBudget_tendsto_iff, ``entropyScalingRisk_infiniteBudget_limit_mem_Icc,
-      ``entropyScalingRisk_examples, ``entropyScalingRisk_alternating_not_tendsto] do
+      ``entropyScalingRisk_examples, ``entropyScalingRisk_alternating_not_tendsto,
+      ``spectrumWindow, ``spectrumWindow_smooth, ``spectrumWindow_eval,
+      ``spectrumWindow_quotient, ``spectrumWindow_bound,
+      ``realCosineTail_shrink, ``exists_strictCosineWitness_near, ``exists_smoothCosineWitness_near,
+      ``exists_rat_polynomial_Icc,
+      ``exists_rat_polynomial_iteratedDeriv_Icc,
+      ``exists_computableSpectrum_Csix] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
