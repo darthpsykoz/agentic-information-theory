@@ -1,3 +1,5 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalReferenceEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothingScale
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothingVarianceMoment
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoFano
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothingVariance
@@ -396,7 +398,11 @@ run_cmd do
       ``finite_uniform_fano_nats, ``decodedFiniteLaw_error, ``mimo_decoded_error_le, ``decoded_fano_joint,
       ``mimo_fano_of_decoded_conditions, ``mimo_fano_of_uniform_marginal, ``mimo_fano,
       ``varianceGaussian_coordinate_sq_integrable, ``varianceJoint_coordinate_sq_integrable,
-      ``varianceConditional_coordinate_sq_ae, ``varianceConditional_ajn_integrable] do
+      ``varianceConditional_coordinate_sq_ae, ``varianceConditional_ajn_integrable,
+      ``vectorGaussian_scale, ``noiseVariance_ne_zero, ``varianceSmoothedJoint_eq_scale,
+      ``conditionalReferenceEntropy_coarsen, ``conditionalReferenceKL_kernel_measurable,
+      ``conditionalReferenceKL_toReal_integral, ``conditionalReferenceEntropy_pair_chain,
+      ``conditionalReferenceEntropy_eq_kernel_integral] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
