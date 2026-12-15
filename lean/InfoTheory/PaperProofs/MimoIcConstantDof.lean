@@ -1,3 +1,10 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoResidualEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReceiveProjectionVolume
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.RealFrameVolume
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReceiveFullFrame
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerComplementVolume
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerTupleGaussianCost
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerTupleGaussianReference
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoResidualSplit
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoSplitOutputNoise
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianComplementFloor
@@ -795,7 +802,15 @@ run_cmd do
       ``mimoSmoothedCrossLaw_project,
       ``canonical_gaussian_complement_floor,
       ``mimoOutputNoise_sum_split,
-      ``mimoNoisyInterferenceLaw_residual] do
+      ``mimoNoisyInterferenceLaw_residual,
+      ``layerTupleGaussianDensity_measurable, ``layerTupleGaussianDensity_pos, ``layerTupleGaussianReference_withDensity,
+      ``layerTupleGaussianCost_integrable,
+      ``layerComplementSplit_map,
+      ``receive_full_frame_orthonormal,
+      ``realFrameCoordinates_measurePreserving,
+      ``receiveProjectionSplit_map,
+      ``mimoSmoothedCrossLaw_probability, ``mimoReservedCrossLaw_probability, ``mimoResidualOutputLaw_probability,
+      ``mimoResidual_entropy_lower] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
