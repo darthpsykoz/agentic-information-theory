@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.RicianSurvival
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.RicianComparison
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.RicianDensity
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.ReverseLaplace
@@ -341,6 +342,16 @@ variable {K₁ K₂ m₁ m₂ : ℝ} {μ₁ μ₂ : Measure ℂ}
 
 include hk₂ hk hm₁ hm₂ h₁ h₂
 
+/-- Theorem 4(2)(i) for receivers with the stated Rician gain density. -/
+theorem rician_channel_degradation :
+    (FadingDegraded μ₁ μ₂ ↔ FadingLessNoisy μ₁ μ₂) ∧
+    (FadingLessNoisy μ₁ μ₂ ↔ (K₁+1)/(K₂+1)*m₂ ≤ m₁) := by
+  obtain ⟨hd,hl,hs⟩ := fading_lessNoisy_collapse μ₁ μ₂
+  refine ⟨hd,(hl.trans hs).trans ?_⟩
+  unfold FadingGainSurvivalOrder
+  rw [h₁,h₂]
+  exact rician_survival_iff hk₂ hk hm₁ hm₂
+
 theorem rician_channel_incomparable (hm : m₁ < m₂) :
     ¬ FadingMoreCapable μ₁ μ₂ ∧
     ((K₁+1)/(K₂+1)*Real.exp (-(K₁-K₂))*m₂ < m₁ → ¬ FadingMoreCapable μ₂ μ₁) := by
@@ -398,7 +409,7 @@ theorem rician_below_threshold (hband : m₁ < (K₁+1)/(K₂+1)*m₂) :
 end RicianChannels
 
 run_cmd do
-  for result in #[``rician_channel_incomparable, ``rician_below_threshold,
+  for result in #[``rician_channel_degradation, ``rician_channel_incomparable, ``rician_below_threshold,
       ``nakagami_channel_degradation, ``nakagami_channel_incomparable,
       ``nakagami_channel_strict, ``survival_order_of_nestedFlashRamps, ``highSnrCapacityOffset, ``nakagami_survival_iff, ``gammaGainMean,
       ``integral_min_eq_integral_survival, ``integral_min_tendsto_mean, ``mean_order_of_truncation_order,
@@ -460,7 +471,8 @@ run_cmd do
       ``ricianPDF_real, ``ricianDensity_upper, ``ricianDensity_zero, ``ricianPDF_mixture, ``rician_integral_mixture,
       ``poisson_weights, ``poisson_first_moment, ``rician_probability, ``rician_nonnegative, ``rician_mean,
       ``rician_mean_parameter, ``rician_deficit, ``rician_tail_pos, ``rician_tail_ratio,
-      ``rician_reverse_laplace, ``rician_survival_failure, ``rician_log_moment] do
+      ``rician_reverse_laplace, ``rician_survival_failure, ``rician_log_moment,
+      ``rician_poisson_mixture, ``rician_survival_of_rate_le, ``rician_survival_iff] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

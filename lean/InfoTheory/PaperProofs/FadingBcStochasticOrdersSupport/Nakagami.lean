@@ -49,17 +49,17 @@ theorem gammaPDFReal_ratio {a₁ a₂ r₁ r₂ s : ℝ}
     hscale, hpow, hexp]
 
 private theorem gammaRatio_mono {a₁ a₂ r₁ r₂ : ℝ}
-    (ha₂ : 0 < a₂) (ha : a₂ < a₁) (hr₁ : 0 < r₁) (hr : r₁ ≤ r₂) :
+    (ha₂ : 0 < a₂) (ha : a₂ ≤ a₁) (hr₁ : 0 < r₁) (hr : r₁ ≤ r₂) :
     MonotoneOn (gammaRatio a₁ a₂ r₁ r₂) (Set.Ioi 0) := by
   intro s hs t _ hst
   unfold gammaRatio
   apply mul_le_mul_of_nonneg_left
   · apply mul_le_mul
-    · exact Real.rpow_le_rpow hs.le hst (sub_nonneg.mpr ha.le)
+    · exact Real.rpow_le_rpow hs.le hst (sub_nonneg.mpr ha)
     · exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hst (sub_nonneg.mpr hr))
     · exact Real.exp_nonneg _
     · exact Real.rpow_nonneg (hs.le.trans hst) _
-  · exact div_nonneg (gammaNormalizer_pos (ha₂.trans ha) hr₁).le
+  · exact div_nonneg (gammaNormalizer_pos (ha₂.trans_le ha) hr₁).le
       (gammaNormalizer_pos ha₂ (hr₁.trans_le hr)).le
 
 theorem gammaMeasure_below_zero {a r : ℝ} : gammaMeasure a r (Set.Iic 0) = 0 := by
@@ -74,12 +74,12 @@ private theorem gamma_pdf_le_on {a₁ a₂ r₁ r₂ : ℝ} {A : Set ℝ}
   rw [gammaMeasure, gammaMeasure, withDensity_apply _ hA, withDensity_apply _ hA]
   exact lintegral_mono_ae (hle.mono fun _ h => ENNReal.ofReal_le_ofReal h)
 
-private theorem gamma_survival_of_rate_le {a₁ a₂ r₁ r₂ : ℝ}
-    (ha₂ : 0 < a₂) (ha : a₂ < a₁) (hr₁ : 0 < r₁) (hr : r₁ ≤ r₂)
+theorem gamma_survival_of_rate_le {a₁ a₂ r₁ r₂ : ℝ}
+    (ha₂ : 0 < a₂) (ha : a₂ ≤ a₁) (hr₁ : 0 < r₁) (hr : r₁ ≤ r₂)
     (t : ℝ) (ht : 0 ≤ t) :
     gammaMeasure a₂ r₂ (Set.Ioi t) ≤ gammaMeasure a₁ r₁ (Set.Ioi t) := by
   have hr₂ := hr₁.trans_le hr
-  have : IsProbabilityMeasure (gammaMeasure a₁ r₁) := isProbabilityMeasure_gammaMeasure (ha₂.trans ha) hr₁
+  have : IsProbabilityMeasure (gammaMeasure a₁ r₁) := isProbabilityMeasure_gammaMeasure (ha₂.trans_le ha) hr₁
   have : IsProbabilityMeasure (gammaMeasure a₂ r₂) := isProbabilityMeasure_gammaMeasure ha₂ hr₂
   have hcomp (a r : ℝ) [IsProbabilityMeasure (gammaMeasure a r)] :
       gammaMeasure a r (Set.Ioi t) = 1 - gammaMeasure a r (Set.Iic t) := by
@@ -164,7 +164,7 @@ theorem nakagami_survival_iff {a₁ a₂ mean₁ mean₂ : ℝ}
     by_contra! hlt
     rcases gamma_survival_witness_of_rate_lt ha₁ ha₂ (div_pos ha₂ hmean₂) hlt with ⟨t, ht, hw⟩
     exact (not_lt_of_ge (h t ht)) hw
-  · exact gamma_survival_of_rate_le ha₂ ha (div_pos ha₁ hmean₁)
+  · exact gamma_survival_of_rate_le ha₂ ha.le (div_pos ha₁ hmean₁)
 
 /-- The first moment of the shape-rate gamma law. For the Nakagami rate
 `r = a / mean`, the result is the specified mean squared gain. -/
@@ -205,7 +205,7 @@ theorem gammaGainMean {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
       hmoment, ENNReal.toReal_ofReal (by positivity)]
 
 run_cmd do
-  for result in #[``gammaNormalizer_pos, ``gammaPDFReal_ratio, ``gammaMeasure_below_zero, ``nakagami_survival_iff, ``gammaGainMean] do
+  for result in #[``gamma_survival_of_rate_le, ``gammaNormalizer_pos, ``gammaPDFReal_ratio, ``gammaMeasure_below_zero, ``nakagami_survival_iff, ``gammaGainMean] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
