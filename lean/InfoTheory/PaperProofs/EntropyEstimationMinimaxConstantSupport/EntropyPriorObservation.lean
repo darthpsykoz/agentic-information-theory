@@ -95,7 +95,7 @@ private theorem entropyPriorWordMass_sum {d n : ℕ} {w : ℝ≥0} (hw : 0 < w)
     (integrable_const (1 : ℝ))
   simpa only [integral_const, probReal_univ, one_smul, smul_eq_mul, mul_one] using h.symm
 
-private theorem entropyPriorWordMass_integrable {d n : ℕ} {w : ℝ≥0} (hw : 0 < w)
+theorem entropyPriorWordMass_integrable {d n : ℕ} {w : ℝ≥0} (hw : 0 < w)
     (μ : Measure (Fin d → ℝ≥0)) [IsFiniteMeasure μ] (v : Fin n → Fin (d+1)) :
     Integrable (fun x => (entropyPriorWordMass hw v x : ℝ)) μ :=
   (integrable_const (1 : ℝ)).mono'
@@ -140,9 +140,117 @@ theorem entropyPriorObservationTarget_sum_apply {d n : ℕ} {w : ℝ≥0} (hw : 
   · simp [Set.indicator_of_mem hx, entropyPriorWordMass_sum hw]
   · simp [Set.indicator_of_notMem hx]
 
+private theorem entropyPriorLoss_comp_integrable {d : ℕ} {w : ℝ≥0} (hw : 0 < w)
+    (scale a : ℝ) (μ : Measure (Fin d → ℝ≥0)) [IsFiniteMeasure μ] :
+    Integrable (fun x => (a-entropyPriorTarget hw scale x)^2) μ := by
+  let C := (|a|+|scale| * Real.log (d+1 : ℕ))^2
+  refine (integrable_const C).mono' ?_ ?_
+  · exact ((continuous_const.sub (entropyPriorTarget_continuous hw scale)).pow 2).measurable.aestronglyMeasurable
+  · filter_upwards with x
+    rw [Real.norm_of_nonneg (sq_nonneg _), ← sq_abs (a-entropyPriorTarget hw scale x)]
+    apply pow_le_pow_left₀ (abs_nonneg _) _ 2
+    have hH := entropyFiniteShannon_mem (Nat.succ_pos d) (entropyNormalizedAugmentedWeights hw x).val
+      (entropyNormalizedAugmentedWeights hw x).property
+    refine (abs_sub _ _).trans (add_le_add le_rfl ?_)
+    rw [entropyPriorTarget, abs_mul, abs_of_nonneg hH.1]
+    exact mul_le_mul_of_nonneg_left hH.2 (abs_nonneg _)
+
+/-- Squared loss is integrable under the actual joint target submeasures. -/
+theorem entropyPriorObservationTarget_sq_integrable {d n : ℕ} {w : ℝ≥0} (hw : 0 < w)
+    (scale a : ℝ) (μ : Measure (Fin d → ℝ≥0)) [IsFiniteMeasure μ] (v : Fin n → Fin (d+1)) :
+    Integrable (fun z => (a-z)^2) (entropyPriorObservationTarget hw scale μ v) := by
+  unfold entropyPriorObservationTarget
+  have hm : Measurable (fun z : ℝ => (a-z)^2) := by fun_prop
+  exact (integrable_map_measure hm.aestronglyMeasurable
+      (entropyPriorTarget_continuous hw scale).measurable.aemeasurable).mpr
+    ((entropyPriorLoss_comp_integrable hw scale a μ).mono_measure (entropyPriorWordDensity_le hw μ v))
+
+/-- The average normalized loss in the prior experiment is bounded by the
+actual worst-case normalized risk of each deterministic estimator. -/
+theorem entropyPriorObservationTarget_sq_le_worst {d n : ℕ} {w : ℝ≥0} (hw : 0 < w)
+    (scale : ℝ) (μ : Measure (Fin d → ℝ≥0)) [IsProbabilityMeasure μ]
+    (estimate : (Fin n → Fin (d+1)) → ℝ) :
+    (∑ v, ∫ z, (scale*estimate v-z)^2 ∂entropyPriorObservationTarget hw scale μ v) ≤
+      scale^2 * sSup (range (entropyFixedSizeRisk estimate)) := by
+  let Z := entropyPriorTarget (d := d) hw scale
+  let G (v : Fin n → Fin (d+1)) (x : Fin d → ℝ≥0) :=
+    (entropyPriorWordMass hw v x : ℝ)*(scale*estimate v-Z x)^2
+  have hg (v : Fin n → Fin (d+1)) : Integrable (G v) μ := by
+    refine (entropyPriorLoss_comp_integrable hw scale (scale*estimate v) μ).mono' ?_ ?_
+    · exact ((NNReal.continuous_coe.comp (entropyPriorWordMass_continuous hw v)).mul
+        ((continuous_const.sub (entropyPriorTarget_continuous hw scale)).pow 2)).measurable.aestronglyMeasurable
+    · filter_upwards with x
+      change ‖(entropyPriorWordMass hw v x : ℝ)*(scale*estimate v-Z x)^2‖ ≤ (scale*estimate v-Z x)^2
+      rw [Real.norm_of_nonneg (mul_nonneg (NNReal.coe_nonneg _) (sq_nonneg _))]
+      exact mul_le_of_le_one_left (sq_nonneg _) (by exact_mod_cast entropyPriorWordMass_le_one hw v x)
+  have he (v : Fin n → Fin (d+1)) : (∫ z, (scale*estimate v-z)^2 ∂entropyPriorObservationTarget hw scale μ v) =
+      ∫ x, G v x ∂μ := entropyPriorObservationTarget_integral hw scale μ v _ (by fun_prop)
+  simp_rw [he]
+  rw [← integral_finsetSum _ (fun v _ => hg v)]
+  let C := scale^2 * sSup (range (entropyFixedSizeRisk estimate))
+  refine (show (∫ x, ∑ v, G v x ∂μ) ≤ ∫ _ : Fin d → ℝ≥0, C ∂μ from ?_).trans_eq ?_
+  · apply integral_mono_of_nonneg (Eventually.of_forall fun x => Finset.sum_nonneg fun _ _ => by
+      unfold G; positivity) (integrable_const C)
+    filter_upwards with x
+    let P := entropyNormalizedAugmentedWeights hw x
+    have hpt : ∑ v, G v x = scale^2 * entropyFixedSizeRisk estimate P := by
+      unfold entropyFixedSizeRisk
+      rw [integral_fintype Integrable.of_finite, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro v _
+      unfold G Z entropyPriorTarget
+      change (entropyPriorWordMass hw v x : ℝ)*
+        (scale*estimate v-scale*entropyFiniteShannon P.val)^2 = _
+      rw [entropyPriorWordMass_eq_iid_atom hw]
+      change _ = scale^2 * ((entropyIidWordMeasure (entropyAlphabetMeasure P.val P.property) n).real {v} * _)
+      ring
+    rw [hpt]
+    exact mul_le_mul_of_nonneg_left (entropyFixedSizeRisk_le_worst (Nat.succ_pos d) estimate P) (sq_nonneg _)
+  · simp [C]
+
+/-- The finite squared-loss lower bound specialized to the actual normalized
+priors and fixed-size observations of the entropy experiment. -/
+theorem entropyNormalizedPrior_minimax_sq_lower {d n : ℕ} {w : ℝ≥0} (hw : 0 < w)
+    {scale : ℝ} (hs : 0 < scale) (μ ν : Measure (Fin d → ℝ≥0))
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (θp θq ε : ℝ) :
+    let tailp := μ.real {x | ε < |entropyPriorTarget hw scale x-θp|}
+    let tailq := ν.real {x | ε < |entropyPriorTarget hw scale x-θq|}
+    let tv := discreteMassTV (fun v : Fin n → Fin (d+1) => ∫ x, (entropyPriorWordMass hw v x : ℝ) ∂μ)
+      (fun v => ∫ x, (entropyPriorWordMass hw v x : ℝ) ∂ν)
+    (max 0 (|θp-θq|-2*ε))^2/4 * (1-tv-tailp-tailq) ≤
+      scale^2 * entropyFixedSizeMinimaxRisk n (d+1) := by
+  intro tailp tailq tv
+  let p := entropyPriorObservationTarget hw scale μ (n := n)
+  let q := entropyPriorObservationTarget hw scale ν (n := n)
+  refine entropyFixedSizeMinimaxRisk_ge_of_estimators (sq_pos_of_pos hs) fun estimate => ?_
+  have h := entropyFiniteObservation_twoPrior_squared_lower p q
+    (entropyPriorObservationTarget_sum_univ hw scale μ) (entropyPriorObservationTarget_sum_univ hw scale ν)
+    (fun v => scale*estimate v) θp θq ε
+    (fun v => entropyPriorObservationTarget_sq_integrable hw scale _ μ v)
+    (fun v => entropyPriorObservationTarget_sq_integrable hw scale _ ν v)
+  have hp := entropyPriorObservationTarget_sq_le_worst hw scale μ estimate
+  have hq := entropyPriorObservationTarget_sq_le_worst hw scale ν estimate
+  have hpTail : ∑ v, (p v).real {z | ε < |z-θp|} = tailp := by
+    unfold p tailp
+    exact entropyPriorObservationTarget_sum_apply hw scale μ
+      (measurableSet_lt measurable_const (continuous_abs.comp (continuous_id.sub continuous_const)).measurable)
+  have hqTail : ∑ v, (q v).real {z | ε < |z-θq|} = tailq := by
+    unfold q tailq
+    exact entropyPriorObservationTarget_sum_apply hw scale ν
+      (measurableSet_lt measurable_const (continuous_abs.comp (continuous_id.sub continuous_const)).measurable)
+  dsimp only at h
+  rw [hpTail, hqTail] at h
+  have hTV : discreteMassTV (fun v => (p v).real univ) (fun v => (q v).real univ) = tv := by
+    unfold p q tv
+    simp_rw [entropyPriorObservationTarget_univ hw]
+  rw [hTV] at h
+  linarith only [h, hp, hq]
+
 run_cmd do
   for declaration in #[``entropyPriorWordMass_eq_iid_atom, ``entropyPriorObservationTarget_integral,
-      ``entropyPriorObservationTarget_sum_univ, ``entropyPriorObservationTarget_sum_apply] do
+      ``entropyPriorWordMass_integrable, ``entropyPriorObservationTarget_sum_univ, ``entropyPriorObservationTarget_sum_apply,
+      ``entropyPriorObservationTarget_sq_integrable, ``entropyPriorObservationTarget_sq_le_worst,
+      ``entropyNormalizedPrior_minimax_sq_lower] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

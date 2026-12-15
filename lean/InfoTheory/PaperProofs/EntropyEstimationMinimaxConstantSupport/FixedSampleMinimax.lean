@@ -54,6 +54,12 @@ private theorem entropyFixedSizeWorstRisk_nonneg {S n : ℕ} (hS : 0 < S)
   exact (integral_nonneg (fun _ => sq_nonneg _)).trans
     (le_csSup (entropyFixedSizeRisk_range_bddAbove hS estimate) ⟨P,rfl⟩)
 
+/-- Every simplex point has risk at most the estimator's actual supremum risk. -/
+theorem entropyFixedSizeRisk_le_worst {n S : ℕ} (hS : 0 < S)
+    (estimate : (Fin n → Fin S) → ℝ) (P : {P : Fin S → ℝ≥0 // ∑ i, P i = 1}) :
+    entropyFixedSizeRisk estimate P ≤ sSup (range (entropyFixedSizeRisk estimate)) :=
+  le_csSup (entropyFixedSizeRisk_range_bddAbove hS estimate) (mem_range_self P)
+
 /-- The actual minimax risk is nonnegative. -/
 theorem entropyFixedSizeMinimaxRisk_nonneg {n S : ℕ} (hS : 0 < S) :
     0 ≤ entropyFixedSizeMinimaxRisk n S := by
@@ -87,7 +93,8 @@ theorem entropyFixedSizeMinimaxRisk_le_log_sq {n S : ℕ} (hS : 0 < S) :
 
 run_cmd do
   for declaration in #[``entropyFixedSizeRisk, ``entropyFixedSizeMinimaxRisk,
-      ``entropyFixedSizeMinimaxRisk_nonneg, ``entropyFixedSizeMinimaxRisk_le_of_estimator,
+      ``entropyFixedSizeRisk_le_worst, ``entropyFixedSizeMinimaxRisk_nonneg,
+      ``entropyFixedSizeMinimaxRisk_le_of_estimator,
       ``entropyFixedSizeMinimaxRisk_le_log_sq] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
