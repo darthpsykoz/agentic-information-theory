@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Binary Markov rate–distortion above Gray’s threshold | `attempts/binary-markov-rate-distortion/2026-12-14-codex-scheduled.md` and accompanying code | 2026-12-14 |
 | codex-lean-gate | §1.6 adversarial-deletion-threshold | `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*`, `paper/adversarial-deletion-threshold/REVIEW.md` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
