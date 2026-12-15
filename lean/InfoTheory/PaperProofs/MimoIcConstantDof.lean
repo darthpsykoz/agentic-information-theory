@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothingVarianceMoment
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoFano
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothingVariance
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalReferenceKL
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothingAjn
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalUsers
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothingMoment
@@ -381,7 +385,18 @@ run_cmd do
       ``usersProductKernel_markov, ``users_lintegral_product, ``usersJoint_prob, ``usersJoint_fst,
       ``usersJoint_disintegrate, ``usersJoint_condKernel, ``usersOutputJoint_disintegrate,
       ``usersOutputJoint_condKernel, ``usersOutputJoint_probability,
-      ``smoothedConditional_ajn_integrable] do
+      ``smoothedConditional_ajn_integrable,
+      ``conditionalReferenceKL_coarsen, ``conditionalReferenceKL_eq_lintegral,
+      ``conditionalReferenceKL_pair_chain,
+      ``gaussianShiftKernel_apply, ``varianceSmoothedJoint_eq_compProd,
+      ``varianceSmoothedJoint_prob, ``varianceSmoothedJoint_condKernel, ``varianceSmoothedConditional_apply,
+      ``varianceSmoothedDensity_measurable, ``varianceSmoothedConditional_eq_withDensity,
+      ``vectorGaussianPDF_variance_le, ``varianceSmoothedDensity_le,
+      ``mimoConditionalOutput_probability, ``mimoConditionalOutput_apply, ``mimoMessageObservation_probability,
+      ``finite_uniform_fano_nats, ``decodedFiniteLaw_error, ``mimo_decoded_error_le, ``decoded_fano_joint,
+      ``mimo_fano_of_decoded_conditions, ``mimo_fano_of_uniform_marginal, ``mimo_fano,
+      ``varianceGaussian_coordinate_sq_integrable, ``varianceJoint_coordinate_sq_integrable,
+      ``varianceConditional_coordinate_sq_ae, ``varianceConditional_ajn_integrable] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
