@@ -131,9 +131,62 @@ theorem entropyNormalizedAugmentedShannon_abs_sub_center_le {d : ℕ} {w : ℝ�
   unfold U V R T
   nlinarith only [ht₁, ht₂, ht₃, ht₄]
 
+/-- The normalized entropy target is close to its deterministic center except
+on the two centered-sum tail events, whose probabilities have exact Chebyshev bounds. -/
+theorem entropyNormalizedAugmentedShannon_target_tail {d : ℕ} {w : ℝ≥0} (hw : 0 < w)
+    (μ : Measure ℝ≥0) [IsProbabilityMeasure μ]
+    (hμ : MemLp (fun y : ℝ≥0 => (y : ℝ)) 2 μ)
+    (hF : MemLp (fun y : ℝ≥0 => (y : ℝ)*Real.log y) 2 μ)
+    {M bW bF : ℝ} (hM : 0 < M) (hbW : 0 < bW) (hbF : 0 < bF) (hb : bW ≤ M/2)
+    (hcenter : (w : ℝ)+(d : ℝ)*(∫ y : ℝ≥0, (y : ℝ) ∂μ) = M) :
+    let S := ((d+1 : ℕ) : ℝ)
+    let meanF := ∫ y : ℝ≥0, (y : ℝ)*Real.log y ∂μ
+    let D := bW/S * (2+|Real.log w|+2*(d : ℝ)*|meanF|/M) + 2*bF/S
+    (Measure.pi fun _ : Fin d => μ).real {x | D <
+      |M/S * entropyFiniteShannon (entropyNormalizedAugmentedWeights hw x).val -
+        entropyNormalizedPriorCenter d w M meanF|} ≤
+      (d : ℝ)*variance (fun y : ℝ≥0 => (y : ℝ)) μ/bW^2 +
+      (d : ℝ)*variance (fun y : ℝ≥0 => (y : ℝ)*Real.log y) μ/bF^2 := by
+  intro S meanF D
+  let y : ℝ≥0 → ℝ := fun z => z
+  let f : ℝ≥0 → ℝ := fun z => (z : ℝ)*Real.log z
+  let mean := ∫ z, y z ∂μ
+  let Werr : Set (Fin d → ℝ≥0) := {x | bW ≤ |∑ i : Fin d, (y (x i)-mean)|}
+  let Ferr : Set (Fin d → ℝ≥0) := {x | bF ≤ |∑ i : Fin d, (f (x i)-meanF)|}
+  let μd := Measure.pi (fun _ : Fin d => μ)
+  have hS : 0 < S := by unfold S; positivity
+  have hcent (x : Fin d → ℝ≥0) : (entropyAugmentedTotal w x : ℝ)-M = ∑ i : Fin d, (y (x i)-mean) := by
+    unfold entropyAugmentedTotal y mean
+    rw [NNReal.coe_add, NNReal.coe_sum, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul]
+    linarith [hcenter]
+  have hgood (x : Fin d → ℝ≥0) (hxW : x ∉ Werr) (hxF : x ∉ Ferr) :
+      |M/S * entropyFiniteShannon (entropyNormalizedAugmentedWeights hw x).val -
+        entropyNormalizedPriorCenter d w M meanF| ≤ D := by
+    have hwerr : |(entropyAugmentedTotal w x : ℝ)-M| ≤ bW := by
+      rw [hcent]
+      exact (lt_of_not_ge hxW).le
+    have hferr : |∑ i : Fin d, ((x i : ℝ)*Real.log (x i)-meanF)| ≤ bF := (lt_of_not_ge hxF).le
+    refine (entropyNormalizedAugmentedShannon_abs_sub_center_le hw x hM meanF (hwerr.trans hb)).trans ?_
+    change |(entropyAugmentedTotal w x : ℝ)-M|/S * (2+|Real.log w|+2*(d : ℝ)*|meanF|/M) +
+      2 * |∑ i : Fin d, ((x i : ℝ)*Real.log (x i)-meanF)|/S ≤ D
+    unfold D
+    exact add_le_add
+      (mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hwerr hS.le) (by positivity))
+      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hferr (by norm_num)) hS.le)
+  have hsub : {x | D < |M/S * entropyFiniteShannon (entropyNormalizedAugmentedWeights hw x).val -
+      entropyNormalizedPriorCenter d w M meanF|} ⊆ Werr ∪ Ferr := by
+    intro x hx
+    contrapose! hx
+    exact not_lt_of_ge (hgood x (fun h => hx (Or.inl h)) (fun h => hx (Or.inr h)))
+  have hW := entropyPrior_sum_centered_tail μ y hμ d hbW
+  have hF' := entropyPrior_sum_centered_tail μ f hF d hbF
+  exact ((measureReal_mono (μ := μd) hsub).trans (measureReal_union_le _ _)).trans (add_le_add hW hF')
+
 run_cmd do
   for declaration in #[``entropyPrior_sum_centered_tail,
-      ``entropyNormalizedAugmentedShannon_abs_sub_center_le] do
+      ``entropyNormalizedAugmentedShannon_abs_sub_center_le,
+      ``entropyNormalizedAugmentedShannon_target_tail] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

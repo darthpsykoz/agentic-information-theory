@@ -643,19 +643,24 @@ theorem laguerreHighEstimator_abs_le {J : Type*} (terms : Finset J) (b t : J →
   exact (abs_add_le _ _).trans (by simpa only [add_mul] using add_le_add hA hB)
 
 open ProbabilityTheory in
-private theorem poisson_count_memLp_and_variance (rate : ℝ≥0) :
+/-- The mean of the actual Poisson count is its rate. -/
+theorem poissonCount_mean (rate : ℝ≥0) :
+    (∫ n : ℕ, (n : ℝ) ∂poissonMeasure rate) = (rate : ℝ) := by
+  have hm := poisson_hasSum_mean rate.coe_nonneg
+  rw [integral_poissonMeasure]
+  simpa only [poisson_formula, smul_eq_mul] using hm.tsum_eq
+
+open ProbabilityTheory in
+/-- The actual Poisson count has a finite second moment and variance equal to its rate. -/
+theorem poisson_count_memLp_and_variance (rate : ℝ≥0) :
     MemLp (fun n : ℕ => (n : ℝ)) 2 (poissonMeasure rate) ∧
       variance (fun n : ℕ => (n : ℝ)) (poissonMeasure rate) = (rate : ℝ) := by
   have hs := poisson_hasSum_second rate.coe_nonneg
-  have hm := poisson_hasSum_mean rate.coe_nonneg
-  simp only [poisson_formula] at hs hm
+  simp only [poisson_formula] at hs
   refine ⟨(memLp_two_iff_integrable_sq (.of_discrete)).2 ?_, ?_⟩
   · rw [integrable_poissonMeasure_iff]
     simpa only [Real.norm_of_nonneg (sq_nonneg _)] using hs.summable
-  · have hmean : (∫ n : ℕ, (n : ℝ) ∂poissonMeasure rate) = (rate : ℝ) := by
-      rw [integral_poissonMeasure]
-      simpa only [smul_eq_mul] using hm.tsum_eq
-    rw [variance_eq_integral (by exact .of_discrete), hmean]
+  · rw [variance_eq_integral (by exact .of_discrete), poissonCount_mean]
     exact (poisson_central_moment_two rate).2
 
 open ProbabilityTheory in
@@ -879,5 +884,12 @@ theorem laguerreEntropyEstimator_normalized_variance {J : Type*} (terms : Finset
       mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hE) hy)
         (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hA) hx)) (by norm_num)
     _ = _ := by dsimp [A]; ring
+
+run_cmd do
+  for declaration in #[``poissonCount_mean, ``poisson_count_memLp_and_variance] do
+    let axioms ← Lean.collectAxioms declaration
+    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless extra.isEmpty do
+      throwError "{declaration} depends on disallowed axioms: {extra}"
 
 end InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant

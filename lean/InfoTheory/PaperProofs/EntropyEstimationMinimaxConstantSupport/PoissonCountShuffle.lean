@@ -47,6 +47,21 @@ private theorem entropyShufflePrefixExpectation_abs_le {A : Type*} [Fintype A] [
         _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
   · exact hC _
 
+/-- A test with values in the unit interval keeps that range after shuffling. -/
+theorem entropyShufflePrefixExpectation_mem_Icc {A : Type*} [Fintype A] [DecidableEq A]
+    {n : ℕ} (defaultWord : Fin n → A) (v : A → ℕ) (f : (Fin n → A) → ℝ)
+    (hf : ∀ z, f z ∈ Icc 0 1) : entropyShufflePrefixExpectation defaultWord v f ∈ Icc 0 1 := by
+  have hnonneg : 0 ≤ entropyShufflePrefixExpectation defaultWord v f := by
+    unfold entropyShufflePrefixExpectation
+    split
+    · unfold entropyFibrePrefixAverage
+      exact div_nonneg (Finset.sum_nonneg fun z _ => (hf _).1) (Nat.cast_nonneg _)
+    · exact (hf _).1
+  refine ⟨hnonneg, ?_⟩
+  have habs := entropyShufflePrefixExpectation_abs_le defaultWord v f
+    (fun z => (abs_of_nonneg (hf z).1).trans_le (hf z).2)
+  simpa only [abs_of_nonneg hnonneg] using habs
+
 private theorem entropyWord_atom_from_counts {A : Type*} [Fintype A] [DecidableEq A]
     [MeasurableSpace A] [MeasurableSingletonClass A] (p : A → ℝ≥0) (hp : ∑ a, p a = 1)
     {k : ℕ} (z : Fin k → A) :
@@ -146,7 +161,8 @@ theorem entropyShufflePrefix_productPoisson_integral {A : Type*} [Fintype A] [De
     integral_indicator_const D hI, integral_indicator_const _ hJ, smul_eq_mul, smul_eq_mul]
 
 run_cmd do
-  for declaration in #[``entropyShufflePrefixExpectation, ``entropyShufflePrefix_iid_integral,
+  for declaration in #[``entropyShufflePrefixExpectation, ``entropyShufflePrefixExpectation_mem_Icc,
+      ``entropyShufflePrefix_iid_integral,
       ``entropyShufflePrefix_productPoisson_integral] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
