@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.JacobianCertificate
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.IncidenceDimension
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.CoordinateCharts
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GreedyFilling
@@ -172,7 +173,8 @@ run_cmd do
       ``Layers.support, ``Layers.greedy_minimum, ``Layers.converse,
       ``pivot_vectors, ``graphVector_eq, ``graph_chart, ``linkMap_single,
       ``chartLink_covers, ``chart_cover, ``linkIndex_card, ``link_dimension, ``chart_dimension,
-      ``chart_differentiable, ``dimension_cover, ``attainableDimensionCount] do
+      ``chart_differentiable, ``dimension_cover, ``attainableDimensionCount,
+      ``surjective_of_modular_rank, ``jacobian_cast, ``modular_jacobian_surjective, ``modular_attainable] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
