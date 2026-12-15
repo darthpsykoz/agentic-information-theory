@@ -34,7 +34,8 @@ private noncomputable def insertOrigin {m k : ℕ} (z : PuncturedOutput m k) (v 
   funext i
   simp [punctureOutput, insertOrigin, i.property]
 
-private noncomputable def splitOutput (m k : ℕ) : (Point m → Fin k) ≃ PuncturedOutput m k × Fin k where
+/-- Split an observed word into its punctured word and the origin output. -/
+noncomputable def splitOriginOutput (m k : ℕ) : (Point m → Fin k) ≃ PuncturedOutput m k × Fin k where
   toFun y := (punctureOutput y, y 0)
   invFun z := insertOrigin z.1 z.2
   left_inv y := by
@@ -81,7 +82,7 @@ theorem jointAtom_expectation_eq_punctured {m r k : ℕ} (W : DMC Bool (Fin k))
   rw [Fintype.sum_prod_type]
   apply sum_congr rfl
   intro c _
-  rw [← (splitOutput m k).symm.sum_comp (fun y => jointAtom W (c,y) * f c (punctureOutput y)),
+  rw [← (splitOriginOutput m k).symm.sum_comp (fun y => jointAtom W (c,y) * f c (punctureOutput y)),
     Fintype.sum_prod_type]
   apply sum_congr rfl
   intro z _
@@ -112,7 +113,7 @@ theorem jointOrigin_fiber_expectation {m r k : ℕ} (W : DMC Bool (Fin k)) (a : 
     simp only [jointAgree, Set.mem_singleton_iff, forall_eq]
     exact and_congr eq_comm eq_comm
   by_cases hc : c.val 0 = a.1.val 0
-  · rw [ite_eq_left hc, mul_sum, ← (splitOutput m k).symm.sum_comp
+  · rw [ite_eq_left hc, mul_sum, ← (splitOriginOutput m k).symm.sum_comp
       (fun y => if jointAgree ({0} : Set (Point m)) a (c,y) then jointAtom W (c,y) * f (punctureOutput y) else 0),
       Fintype.sum_prod_type]
     apply sum_congr rfl
@@ -130,20 +131,20 @@ theorem jointOrigin_fiber_expectation {m r k : ℕ} (W : DMC Bool (Fin k)) (a : 
 private def complementCodeword (m r : ℕ) : reedMullerCode m r ≃ reedMullerCode m r :=
   Equiv.addRight ⟨fun _ => 1, reedMullerCode_mono m (Nat.zero_le r) (one_mem_rm_zero m)⟩
 
-/-- Under the uniform binary Reed–Muller codeword, either prescribed origin bit has mass one half. -/
-theorem uniform_origin_bit {m r : ℕ} (b : ZMod 2) :
-    (by classical exact ∑ c : reedMullerCode m r, if c.val 0 = b then
+/-- Under the uniform binary Reed–Muller codeword, either prescribed bit at any site has mass one half. -/
+theorem uniform_codeword_bit_at {m r : ℕ} [Fintype (reedMullerCode m r)] (x : Point m) (b : ZMod 2) :
+    (by classical exact ∑ c : reedMullerCode m r, if c.val x = b then
       1 / (Nat.card (reedMullerCode m r) : ℝ) else 0) = (1 / 2 : ℝ) := by
   classical
   let ω : ℝ := 1 / (Nat.card (reedMullerCode m r) : ℝ)
-  let A (c : reedMullerCode m r) := if c.val 0 = b then ω else 0
-  let B (c : reedMullerCode m r) := if c.val 0 = b then 0 else ω
-  have hab (x y : ZMod 2) : x + 1 = y ↔ x ≠ y := by decide +revert
+  let A (c : reedMullerCode m r) := if c.val x = b then ω else 0
+  let B (c : reedMullerCode m r) := if c.val x = b then 0 else ω
+  have hab (a b : ZMod 2) : a + 1 = b ↔ a ≠ b := by decide +revert
   have h : (∑ c, A c) = ∑ c, B c := by
     rw [← (complementCodeword m r).sum_comp A]
     apply sum_congr rfl
     intro c _
-    change (if c.val 0 + 1 = b then ω else 0) = if c.val 0 = b then 0 else ω
+    change (if c.val x + 1 = b then ω else 0) = if c.val x = b then 0 else ω
     rw [if_congr (hab _ _) rfl rfl, ite_not]
   have hω : (∑ _ : reedMullerCode m r, ω) = 1 := by
     rw [sum_const, card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card]
@@ -157,9 +158,17 @@ theorem uniform_origin_bit {m r : ℕ} (b : ZMod 2) :
   change (∑ c, A c) = _
   linarith
 
+/-- Under the uniform binary Reed–Muller codeword, either prescribed origin bit has mass one half. -/
+theorem uniform_origin_bit {m r : ℕ} (b : ZMod 2) :
+    (by classical exact ∑ c : reedMullerCode m r, if c.val 0 = b then
+      1 / (Nat.card (reedMullerCode m r) : ℝ) else 0) = (1 / 2 : ℝ) := by
+  classical
+  exact uniform_codeword_bit_at 0 b
+
 run_cmd do
   for result in #[``jointAtom_eq_puncturedAtom_mul, ``sum_puncturedAtom,
-      ``jointAtom_expectation_eq_punctured, ``jointOrigin_fiber_expectation, ``uniform_origin_bit] do
+      ``jointAtom_expectation_eq_punctured, ``jointOrigin_fiber_expectation,
+      ``uniform_codeword_bit_at, ``uniform_origin_bit] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

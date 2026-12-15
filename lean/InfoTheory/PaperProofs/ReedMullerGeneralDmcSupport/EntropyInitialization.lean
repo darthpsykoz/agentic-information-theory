@@ -11,7 +11,7 @@ open scoped BigOperators
 private abbrev Point (m : ℕ) := Fin m → ZMod 2
 
 private noncomputable local instance rmEntropyCodeFintype (m r : ℕ) :
-    Fintype (reedMullerCode m r) := Fintype.ofFinite _
+    Fintype (reedMullerCode m r) := by classical infer_instance
 
 /-- The memoryless block channel with the Reed–Muller code as its input alphabet. -/
 noncomputable def reedMullerBlockChannel {m r k : ℕ} (W : DMC Bool (Fin k)) :
@@ -45,7 +45,8 @@ private theorem card_point (m : ℕ) : Fintype.card (Point m) = 2 ^ m := by
 noncomputable def coordinateEnumeration (m : ℕ) : Point m ≃ Fin (2 ^ m) :=
   (Fintype.equivFin (Point m)).trans (Fin.castOrderIso (card_point m)).toEquiv
 
-private noncomputable def outputEnumeration (m k : ℕ) : (Point m → Fin k) ≃ (Fin (2 ^ m) → Fin k) :=
+/-- Reindex a full observed word by the binary evaluation-coordinate enumeration. -/
+noncomputable def outputEnumeration (m k : ℕ) : (Point m → Fin k) ≃ (Fin (2 ^ m) → Fin k) :=
   (coordinateEnumeration m).arrowCongr (Equiv.refl (Fin k))
 
 /-- The same output law with its coordinates indexed by `Fin (2 ^ m)`. -/
@@ -73,7 +74,8 @@ private def splitCoordinate {N k : ℕ} (i : Fin N) : (Fin N → Fin k) ≃ Fin 
       have h : j.val ≠ i := (mem_erase.mp j.property).1
       simp [h]
 
-private theorem marginal_fst_eq_map {α β : Type*} [Fintype α] [Fintype β] (P : ProbDist (α × β)) :
+/-- The first marginal is the pushforward to the first coordinate. -/
+theorem rm_marginal_fst_eq_map {α β : Type*} [Fintype α] [Fintype β] (P : ProbDist (α × β)) :
     P.fst = P.map Prod.fst := by
   classical
   unfold ProbDist.fst ProbDist.map
@@ -87,7 +89,8 @@ private theorem marginal_fst_eq_map {α β : Type*} [Fintype α] [Fintype β] (P
   · intro ha
     exact False.elim (ha (mem_univ a))
 
-private theorem marginal_snd_eq_map {α β : Type*} [Fintype α] [Fintype β] (P : ProbDist (α × β)) :
+/-- The second marginal is the pushforward to the second coordinate. -/
+theorem rm_marginal_snd_eq_map {α β : Type*} [Fintype α] [Fintype β] (P : ProbDist (α × β)) :
     P.snd = P.map Prod.snd := by
   classical
   unfold ProbDist.snd ProbDist.map
@@ -104,10 +107,10 @@ private theorem coordinate_mutualInfo_eq {N k : ℕ} (P : ProbDist (Fin N → Fi
     mutualInfo (outputCoordinatePair P i) =
       shannonEntropy (P.map (fun y => y i)) + subsetEntropy P (univ.erase i) - shannonEntropy P := by
   have hF : (outputCoordinatePair P i).fst = P.map (fun y => y i) := by
-    rw [marginal_fst_eq_map, outputCoordinatePair, map_comp_eq]
+    rw [rm_marginal_fst_eq_map, outputCoordinatePair, map_comp_eq]
     rfl
   have hS : (outputCoordinatePair P i).snd = P.map (fun y (j : OtherIndices i) => y j.val) := by
-    rw [marginal_snd_eq_map, outputCoordinatePair, map_comp_eq]
+    rw [rm_marginal_snd_eq_map, outputCoordinatePair, map_comp_eq]
     rfl
   rw [mutualInfo, hF, hS, outputCoordinatePair, shannonEntropy_map_equiv]
   rfl
