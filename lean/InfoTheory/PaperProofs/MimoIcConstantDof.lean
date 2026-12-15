@@ -1,3 +1,5 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.IncidenceDimension
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.CoordinateCharts
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GreedyFilling
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DigitCounting
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ExactDimension
@@ -132,8 +134,15 @@ theorem decompositionEnvelope {K M N : ℕ} (hM : 0 < M) (hN : 0 < N)
   have hprod := mul_lt_mul_of_pos_left hgt (div_pos hNp hMp)
   linarith
 
+/-- The geometric conclusion of Corollary 1, without a dimension-count premise. -/
+theorem regimeTwoEnvelope {K M N : ℕ} (hK : 2 ≤ K) (hM : 0 < M) (hN : 0 < N)
+    (hregime : (M : ℝ)/N + (N : ℝ)/M ≤ (K : ℝ)-1) :
+    (∀ x ∈ Set.Icc 0 (M : ℝ), envelope K M N x = ((N : ℝ)/M)*x) ∧
+      envelopeDoF K M N = (M : ℝ)*N/(M+N) :=
+  decompositionEnvelope hM hN hregime (attainableDimensionCount hK M N)
+
 run_cmd do
-  for result in #[``attainable_fullReceive, ``attainable_fullTransmit_iff, ``attainableEndpoints,
+  for result in #[``regimeTwoEnvelope, ``attainable_fullReceive, ``attainable_fullTransmit_iff, ``attainableEndpoints,
       ``envelope_minimum, ``envelope_convex, ``envelope_monotone_endpoints,
       ``envelope_piecewise_linear, ``envelope_vertices_attainable, ``envelope_crossing_bounds,
       ``decompositionEnvelope, ``abscissa_in_interval, ``envelope_le_attainable,
@@ -160,7 +169,10 @@ run_cmd do
       ``mimoRestrictedProjection_lowerInformationDimension,
       ``quantizationGaussianJoint_eq_compProd, ``vectorGaussian_eq_withDensity,
       ``Layers.mono, ``Layers.slope_mono, ``Layers.locate, ``Layers.fill,
-      ``Layers.support, ``Layers.greedy_minimum, ``Layers.converse] do
+      ``Layers.support, ``Layers.greedy_minimum, ``Layers.converse,
+      ``pivot_vectors, ``graphVector_eq, ``graph_chart, ``linkMap_single,
+      ``chartLink_covers, ``chart_cover, ``linkIndex_card, ``link_dimension, ``chart_dimension,
+      ``chart_differentiable, ``dimension_cover, ``attainableDimensionCount] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
