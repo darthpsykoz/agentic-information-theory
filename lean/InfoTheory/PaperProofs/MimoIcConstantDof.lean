@@ -1,3 +1,8 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedMarginalDensity
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoObservationProduct
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockConditionalPowerUpper
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockConditionalEntropyUpper
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoMessageProduct
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalEnergy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularLayerEntropyLower
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockConditionalEntropyLower
@@ -648,7 +653,14 @@ run_cmd do
       ``blockFlatten_gaussian_cost, ``smoothedBlock_referenceEntropy_lower,
       ``triangular_input_entropy_lower,
       ``realFrame_coordinate_sq_le, ``realFrame_energy_le, ``complexLinearMap_energy_le,
-      ``complexLinearMap_block_energy_le] do
+      ``complexLinearMap_block_energy_le,
+      ``mimoUniformMessage_probability, ``mimoMessageProduct_probability, ``mimoMessageProduct_eq_uniform,
+      ``mimoMessageProduct_split,
+      ``conditional_block_le_marginal_entropy,
+      ``conditional_block_scaled_entropy_upper,
+      ``mimoMessageObservation_eq_product_noise,
+      ``varianceSmoothedMarginalDensity_measurable, ``varianceSmoothedMarginal_eq_withDensity, ``varianceSmoothedMarginalDensity_le,
+      ``varianceSmoothedMarginal_real_density] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
