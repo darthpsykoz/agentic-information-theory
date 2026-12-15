@@ -1,3 +1,9 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.OperationalConverseCapacity
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockPowerEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalNoiseBlockSplit
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalNoiseSplit
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.OperationalConverseReduction
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConverseQuantitative
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianUniformBlockHalf
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockVolume
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConverseCodeNormalization
@@ -613,7 +619,13 @@ run_cmd do
       ``gaussian_uniform_half_residual_dependent,
       ``normalize_finite_code_bounds,
       ``blockUnflatten_volume,
-      ``gaussian_uniform_half_split_all_blocks] do
+      ``gaussian_uniform_half_split_all_blocks,
+      ``Layers.converse_quantitative,
+      ``achievable_sum_le_of_finite_code_bounds,
+      ``physicalNoiseStandardCoordinates_law, ``physicalNoiseMatrix_apply, ``physical_noise_split,
+      ``physical_noise_split_half, ``physical_noise_split_half_all_blocks,
+      ``map_density_equiv, ``block_scaled_gaussian_entropy,
+      ``mimoSumCapacity_le_of_finite_code_bounds, ``upper_dof_of_finite_code_bounds] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
