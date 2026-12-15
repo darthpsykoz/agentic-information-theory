@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoResidualSplit
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoSplitOutputNoise
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianComplementFloor
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoCrossProjection
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReceiveFrameComplement
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerVolumeReindex
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianReferenceBounds
@@ -787,7 +791,11 @@ run_cmd do
       ``canonical_independent_complement_lower,
       ``vectorGaussian_standard_kl_ne_top,
       ``layerVolumeReindex_map,
-      ``receive_frame_complement] do
+      ``receive_frame_complement,
+      ``mimoSmoothedCrossLaw_project,
+      ``canonical_gaussian_complement_floor,
+      ``mimoOutputNoise_sum_split,
+      ``mimoNoisyInterferenceLaw_residual] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
