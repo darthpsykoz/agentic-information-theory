@@ -258,7 +258,8 @@ private theorem sum_take_eq_sum_getD (gaps : List ℕ) (width : ℕ) :
       rw [Finset.sum_range_succ']
       simp [List.getD_eq_getElem?_getD, ih, Nat.add_comm]
 
-private theorem windowZeroCount_list (gaps : List ℕ) (start width : ℕ) :
+/-- A sliding-window zero count is the sum of the selected gaps. -/
+theorem windowZeroCount_list (gaps : List ℕ) (start width : ℕ) :
     windowZeroCount (fun i => (gaps.getD i 0 : ℝ)) start width =
       (((gaps.drop start).take width).sum : ℝ) := by
   rw [sum_take_eq_sum_getD, Nat.cast_sum, windowZeroCount]

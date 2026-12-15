@@ -28,7 +28,8 @@ private theorem exists_pairLcsLength (x y : List Bool) :
   obtain ⟨w, hw, he⟩ := Finset.exists_mem_eq_sup _ h List.length
   exact ⟨w, (mem_commonSubsequences.mp hw).1, (mem_commonSubsequences.mp hw).2, he⟩
 
-private theorem le_pairLcsLength {x y w : List Bool} (hx : w.Sublist x) (hy : w.Sublist y) :
+/-- Every common subsequence bounds the actual pair LCS from below. -/
+theorem le_pairLcsLength {x y w : List Bool} (hx : w.Sublist x) (hy : w.Sublist y) :
     w.length ≤ pairLcsLength x y := Finset.le_sup (mem_commonSubsequences.mpr ⟨hx, hy⟩)
 
 private theorem pairLcsLength_le (x y : List Bool) : pairLcsLength x y ≤ x.length := by
