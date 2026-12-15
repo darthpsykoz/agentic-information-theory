@@ -13,6 +13,8 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinU
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinFejerWindow
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinEntropySeries
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinUpperBound
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinPeriodization
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinPolynomialDual
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentAffineMajorant
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDual
@@ -2964,6 +2966,10 @@ run_cmd do
       ``bernsteinPolynomialError, ``bernsteinBestPolynomialError, ``bernstein_polynomial_window_zero,
       ``bernsteinWeightedEntropy_abs_le_error, ``bernsteinWeightedEntropy_eq_tail,
       ``bernsteinCosineTail_le, ``entropyUniformApproximationConstant_le_bernstein,
+      ``bernsteinUnitFejer_fourier, ``bernsteinFejer_modulated_periodization,
+      ``bernsteinFejer_periodization_mass, ``bernsteinFejer_cos_periodization,
+      ``exists_riesz_pair_compact_mass, ``exists_bernsteinPolynomial_dual_pair,
+      ``bernstein_dual_cosine_moment_zero,
       ``bernsteinFejerWindow_eq, ``bernsteinFejerWindow_mem_Icc, ``bernsteinFejerWindow_cos_mul,
       ``bernsteinUpperDensity_dominates, ``bernsteinGridHat_gap_mass,
       ``bernsteinUpperDensity_gap_mass, ``bernsteinUpperDensity_excess,

@@ -290,6 +290,64 @@ private theorem riesz_representation_compact (L : C₀(X, ℝ) →L[ℝ] ℝ) :
   change Lc f = positiveExtension Lc f - (positiveExtension Lc f - Lc f)
   ring
 
+/-- On a compact domain the positive Riesz components can be chosen with
+combined mass bounded by the original operator norm. -/
+theorem exists_riesz_pair_compact_mass [CompactSpace X]
+    (L : C₀(X, ℝ) →L[ℝ] ℝ) :
+    ∃ μ ν : Measure X, IsFiniteMeasure μ ∧ IsFiniteMeasure ν ∧
+      μ univ + ν univ ≤ ENNReal.ofReal ‖L‖ ∧
+      ∀ f : C₀(X, ℝ), L f = (∫ x, f x ∂μ) - ∫ x, f x ∂ν := by
+  let e : C_c(X, ℝ) := ⟨ContinuousMap.const X 1, HasCompactSupport.of_compactSpace _⟩
+  let Lc := restrictCompact L
+  let hb (f : C_c(X, ℝ)) (_ : 0 ≤ f) := restrictCompact_bddAbove L f
+  let P := positiveExtensionPos Lc hb
+  let N := positiveExtensionNeg Lc hb
+  let μ := RealRMK.rieszMeasure P
+  let ν := RealRMK.rieszMeasure N
+  have he : (0 : C_c(X, ℝ)) ≤ e := fun _ => zero_le_one
+  have he₁ (x : X) : e x = 1 := rfl
+  have hμ : μ univ ≤ ENNReal.ofReal (P e) :=
+    RealRMK.rieszMeasure_le_of_eq_one P (f := e) he isCompact_univ (fun x _ => he₁ x)
+  have hν : ν univ ≤ ENNReal.ofReal (N e) :=
+    RealRMK.rieszMeasure_le_of_eq_one N (f := e) he isCompact_univ (fun x _ => he₁ x)
+  have hP0 : 0 ≤ P e := by simpa using P.monotone' he
+  have hN0 : 0 ≤ N e := by simpa using N.monotone' he
+  have hsum : P e+N e ≤ ‖L‖ := by
+    have h : upperEnvelope Lc e ≤ (‖L‖+Lc e)/2 := by
+      apply csSup_le (image_nonempty_of_nonneg Lc he)
+      rintro _ ⟨g,hg,rfl⟩
+      let f : C_c(X, ℝ) := (2 : ℝ) • g-e
+      have hn : ‖(f : C₀(X, ℝ))‖ ≤ 1 := by
+        change ‖(f : C₀(X, ℝ)).toBCF‖ ≤ 1
+        apply (BoundedContinuousFunction.norm_le zero_le_one).2
+        intro x
+        change ‖2*g x-e x‖ ≤ 1
+        rw [Real.norm_eq_abs]
+        have hx₀ : 0 ≤ g x := hg.1 x
+        have hx₁ : g x ≤ e x := hg.2 x
+        rw [abs_le, he₁ x]
+        exact ⟨by linarith, by linarith [he₁ x]⟩
+      have h := (le_abs_self (L (f : C₀(X, ℝ)))).trans ((L.le_opNorm _).trans
+        (mul_le_of_le_one_right L.opNorm_nonneg hn))
+      have ha : L (f : C₀(X, ℝ)) = 2*Lc g-Lc e := by
+        change Lc ((2 : ℝ) • g-e) = _
+        simp [smul_eq_mul]
+      linarith [h,ha]
+    change positiveExtension Lc e + (positiveExtension Lc e - Lc e) ≤ _
+    rw [positiveExtension_of_nonneg _ he]
+    linarith
+  refine ⟨μ,ν,⟨hμ.trans_lt ENNReal.ofReal_lt_top⟩,⟨hν.trans_lt ENNReal.ofReal_lt_top⟩,?_,?_⟩
+  · exact (add_le_add hμ hν).trans
+      ((ENNReal.ofReal_add hP0 hN0).ge.trans (ENNReal.ofReal_le_ofReal hsum))
+  · intro f
+    let g : C_c(X, ℝ) := ⟨f.toContinuousMap, HasCompactSupport.of_compactSpace _⟩
+    have hg : (g : C₀(X, ℝ)) = f := by ext; rfl
+    rw [← hg]
+    rw [show (∫ x, (g : C₀(X, ℝ)) x ∂μ) = P g from RealRMK.integral_rieszMeasure P g,
+      show (∫ x, (g : C₀(X, ℝ)) x ∂ν) = N g from RealRMK.integral_rieszMeasure N g]
+    change Lc g = positiveExtension Lc g - (positiveExtension Lc g-Lc g)
+    ring
+
 omit [MeasurableSpace X] [BorelSpace X] in
 private theorem compactInC0_dense [Nonempty X] :
     DenseRange (fun f : C_c(X, ℝ) => (f : C₀(X, ℝ))) := by
@@ -373,5 +431,11 @@ theorem exists_signedRiesz_zeroAtInfty [Nonempty X] (L : C₀(X, ℝ) →L[ℝ] 
     _ = _ := (hsub J.posPart J.negPart).symm
 
 end RieszRepresentation
+
+run_cmd do
+  let axioms ← Lean.collectAxioms ``exists_riesz_pair_compact_mass
+  let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+  unless extra.isEmpty do
+    throwError "exists_riesz_pair_compact_mass depends on disallowed axioms: {extra}"
 
 end InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant
