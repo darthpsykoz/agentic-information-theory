@@ -1,3 +1,11 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.JacobianCriterion
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.JacobianNecessary
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ChartVariation
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.FreeVariations
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.JacobianGeneric
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockGraphs
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.JacobianSufficiency
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ImplicitRange
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TupleClosed
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TensorAlgebraic
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TensorEquivalence
@@ -240,7 +248,15 @@ run_cmd do
       ``exists_minor_tensor,
       ``tupleSet_tensor_iff,
       ``tensorLocus_algebraic, ``tensorLocus_conic,
-      ``tuple_closedness, ``generic_exceptional_locus] do
+      ``tuple_closedness, ``generic_exceptional_locus,
+      ``implicit_range,
+      ``jacobian_sufficient, ``modular_rank_attainable,
+      ``graph_blocks_feasible,
+      ``badJacobianBlocks_algebraic, ``badJacobianBlocks_proper,
+      ``exists_free_variations,
+      ``chartLink_variation,
+      ``jacobian_necessary,
+      ``jacobian_criterion, ``jacobian_generic] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
