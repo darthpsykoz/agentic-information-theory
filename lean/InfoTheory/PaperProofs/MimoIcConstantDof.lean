@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoOperationalEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoInterferenceEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalConditionalSmoothing
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoInterferenceMoment
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedInputInformation
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedInputReference
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedFlatBounds
@@ -721,7 +725,12 @@ run_cmd do
       ``mimoMessage_interference_independent, ``mimoMessageObservation_real_eq_independentShift,
       ``smoothedBlock_flat_moments, ``smoothedBlock_flat_conditionalKL, ``smoothedBlock_flat_marginal_bounds,
       ``smoothed_input_reference_eq_layer_sum,
-      ``conditionalSmoothedLayerJoint_snd, ``conditionalSmoothedLayer_information_le] do
+      ``conditionalSmoothedLayerJoint_snd, ``conditionalSmoothedLayer_information_le,
+      ``mimoInterferenceJoint_probability, ``mimoInterferenceJoint_moments, ``mimoNoisyInterferenceLaw_eq_smoothed,
+      ``mimoMessageCleanJoint_probability, ``mimoMessageCleanJoint_moments, ``mimoMessageObservation_real_eq_smoothed,
+      ``directSmoothedInputJoint_layer_coordinates,
+      ``mimoNoisyInterferenceLaw_probability, ``mimoMessageObservation_information_eq_real, ``mimoMessageObservation_interference_entropy_of_finite,
+      ``mimoMessageObservation_interference_entropy] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
