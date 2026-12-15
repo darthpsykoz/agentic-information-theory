@@ -1,3 +1,9 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoOutputQuadratures
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularLayerEntropyUpper
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerLatentEnergy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedBlockEntropyUpper
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedBlockMarginalDensity
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.CodeInputEnergy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SmoothedMarginalDensity
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoObservationProduct
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockConditionalPowerUpper
@@ -660,7 +666,14 @@ run_cmd do
       ``conditional_block_scaled_entropy_upper,
       ``mimoMessageObservation_eq_product_noise,
       ``varianceSmoothedMarginalDensity_measurable, ``varianceSmoothedMarginal_eq_withDensity, ``varianceSmoothedMarginalDensity_le,
-      ``varianceSmoothedMarginal_real_density] do
+      ``varianceSmoothedMarginal_real_density,
+      ``codeInputLaw_probability, ``codeInputLaw_coordinate_integrable, ``codeInputLaw_energy_le,
+      ``smoothedBlock_marginal_real_density,
+      ``smoothedBlock_referenceEntropy_upper,
+      ``layerLatentPast_energy_eq,
+      ``triangular_input_entropy_upper,
+      ``mimoOutputComplex_real, ``mimoReceiverQuadratures_law, ``mimoReceiverQuadratures_block_law,
+      ``mimoOutputComplex_noise] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
