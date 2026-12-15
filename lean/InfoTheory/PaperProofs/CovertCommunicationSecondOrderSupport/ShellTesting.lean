@@ -54,7 +54,7 @@ theorem randomizedBeta_change_alternative (N F G : ProbDist Ω) {α : ℝ} (hα 
   rw [hsym] at h
   exact abs_le.mpr ⟨by linarith only [beta_transfer N F G hα], by linarith only [h]⟩
 
-private theorem shell_reference_tv (Q₀ Q₁ : ProbDist Z) (h₀ : ∀ z, 0 < Q₀.pmf z)
+theorem shell_reference_tv (Q₀ Q₁ : ProbDist Z) (h₀ : ∀ z, 0 < Q₀.pmf z)
     {C : ℝ} {n w : ℕ} (hn : 0 < n) (hw : w ≤ n) (hc : (w : ℝ) ≤ C * √n)
     (hs : ∀ z, |referenceScore Q₀ (fun _ : Unit => Q₁) n (fun _ => w) z| ≤ 1/2) :
     let F := binaryShell Q₀ Q₁ hw
@@ -134,7 +134,7 @@ theorem binaryShell_testing_uniform (hBE : PetrovBerryEsseenFiniteIID.{u})
   exact ⟨by linarith only [(abs_le.mp htv).2], by linarith only [(abs_le.mp hmd).1]⟩
 
 run_cmd do
-  for result in #[``finiteTV_change_alternative, ``randomizedBeta_change_alternative,
+  for result in #[``shell_reference_tv, ``finiteTV_change_alternative, ``randomizedBeta_change_alternative,
       ``binaryShell_testing_error, ``binaryShell_testing_uniform] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax

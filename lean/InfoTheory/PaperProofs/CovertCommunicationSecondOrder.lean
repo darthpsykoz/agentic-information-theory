@@ -1,3 +1,16 @@
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.TestingMaximum
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.TestingConverse
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.DetectionRound
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.DetectionApproximation
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellConstraint
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ScoreDetection
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ScoreTest
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.PowerShortfall
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.DetectionMargin
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.SymmetricPower
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.FlipMono
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.FlipBound
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.CodePower
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.TestingAchievability
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.KeyedTransfer
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellTesting
@@ -211,7 +224,7 @@ run_cmd do
       ``finiteTV_eq_null_shortfall, ``finiteTV_le_half_l2_density, ``randomizedTest_power_excess_le, ``klNats_ge_event_binary, ``likelihoodUnion_null_bound, ``likelihoodUnion_kl_cost,
       ``codebookWardenLaw_uniform_eq_keyed, ``codebookWarden_marginal, ``averageActiveWeight_sq_le_kl,
       ``randomizedBeta_likelihoodThreshold, ``randomizedBeta_le_deterministic, ``logLikelihoodBeta_bracket,
-      ``referenceLogLikelihood_eq, ``referenceBeta_bracket, ``normalCDF_increment_bounds,
+      ``referenceLogLikelihood_eq, ``referenceBeta_bracket, ``normalCDF_neg, ``normalCDF_increment_bounds,
       ``gaussQinv_cdf, ``referenceBeta_gaussian_error, ``referenceTV_gaussian_error,
       ``referenceIncrement_moments, ``finiteMean_iid_sum, ``finiteVariance_iid_sum,
       ``referenceTilt_bound_by_radius, ``referenceLogLikelihood_moments, ``referenceRadius_binary,
@@ -262,10 +275,24 @@ run_cmd do
       ``keyedKL_achievable, ``keyedKL_thirdOrder,
       ``shell_round_shift,
       ``tv_shift_margin, ``md_shift_margin,
-      ``finiteTV_change_alternative, ``randomizedBeta_change_alternative,
+      ``shell_reference_tv, ``finiteTV_change_alternative, ``randomizedBeta_change_alternative,
       ``binaryShell_testing_error, ``binaryShell_testing_uniform,
       ``KeyedMeasure, ``keyedMeasure_relabel, ``keyedMeasure_of_shell,
-      ``keyedMeasure_achievable, ``keyedTV_achievable, ``keyedMD_achievable] do
+      ``keyedMeasure_achievable, ``keyedTV_achievable, ``keyedMD_achievable,
+      ``codePower_average, ``codePower_converse,
+      ``sum_flip_le_sqrt,
+      ``flip_power_mono,
+      ``symmetric_word_power,
+      ``detection_margin,
+      ``shellPower, ``shellPower_word, ``shellPower_step, ``shellPower_shortfall,
+      ``scoreTest, ``scoreTest_symm, ``scoreTest_mono, ``scoreTest_power,
+      ``scoreTest_power_le_of_betaAlpha, ``randomizedBeta_ge_of_finiteTV, ``betaAlpha_ge_of_finiteTV,
+      ``shellPower_converse,
+      ``detection_approx,
+      ``detection_round,
+      ``testing_converse,
+      ``keyedMeasure_maximum, ``keyedMeasure_mono, ``testingBeta,
+      ``keyedTV_thirdOrder, ``keyedMD_thirdOrder] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

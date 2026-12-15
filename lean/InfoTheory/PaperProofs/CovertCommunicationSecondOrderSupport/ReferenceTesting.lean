@@ -550,7 +550,7 @@ private theorem finiteTV_eq_logLikelihoodCDF (N R : ProbDist Ω)
   · simp [h, max_eq_left (sub_nonneg.mpr h)]
   · simp [h, max_eq_right (sub_nonpos.mpr (le_of_not_ge h))]
 
-private theorem normalCDF_neg (t : ℝ) : normalCDF (-t) = 1 - normalCDF t := by
+theorem normalCDF_neg (t : ℝ) : normalCDF (-t) = 1 - normalCDF t := by
   let μ := ProbabilityTheory.gaussianReal 0 1
   have hm : μ.map Neg.neg = μ := by
     simpa [μ] using (ProbabilityTheory.gaussianReal_map_neg (μ := (0 : ℝ)) (v := 1))
@@ -594,4 +594,12 @@ theorem referenceTV_gaussian_error {Z I : Type*} [Fintype Z] [Fintype I]
   constructor <;> linarith
 
 end
+
+run_cmd do
+  for result in #[``randomizedBeta_likelihoodThreshold, ``randomizedBeta_le_deterministic, ``logLikelihoodBeta_bracket, ``referenceLogLikelihood_eq, ``referenceBeta_bracket, ``normalCDF_increment_bounds, ``gaussQinv_cdf, ``referenceBeta_gaussian_error, ``referenceTV_gaussian_error, ``normalCDF_neg] do
+    let axioms ← Lean.collectAxioms result
+    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless extra.isEmpty do
+      throwError "{result} depends on disallowed axioms: {extra}"
+
 end InfoTheory.PaperProofs.CovertCommunicationSecondOrder
