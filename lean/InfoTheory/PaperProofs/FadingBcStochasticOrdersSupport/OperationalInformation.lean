@@ -26,12 +26,11 @@ noncomputable def fadingConditionalInformation {U : Type*} [MeasurableSpace U]
     (μ : Measure ℂ) (ν : Measure U) (κ : Kernel U ℂ) : ℝ≥0∞ :=
   ∫⁻ u, fadingAuxiliaryInformation μ ((κ u).map (fun x => (x, x))) ∂ν
 
-private theorem measurable_coherentRowKL {A : Type*} [MeasurableSpace A]
-    (W : Kernel A CoherentOutput) [IsMarkovKernel W]
-    (M : Measure CoherentOutput) [IsProbabilityMeasure M] :
-    Measurable (fun x => klDiv (W x) M) := by
+/-- Conditional relative entropy is measurable for two coherent-output kernels. -/
+theorem measurable_coherentKernelKL {A : Type*} [MeasurableSpace A]
+    (W Q : Kernel A CoherentOutput) [IsMarkovKernel W] [IsMarkovKernel Q] :
+    Measurable (fun x => klDiv (W x) (Q x)) := by
   classical
-  let Q := Kernel.const A M
   let f (z : A × CoherentOutput) := ENNReal.ofReal (klFun ((W.rnDeriv Q z.1 z.2).toReal))
   have hf : Measurable f :=
     ENNReal.measurable_ofReal.comp (measurable_klFun.comp
@@ -44,7 +43,6 @@ private theorem measurable_coherentRowKL {A : Type*} [MeasurableSpace A]
       filter_upwards [Kernel.rnDeriv_eq_rnDeriv_measure (κ := W) (η := Q) (a := x)] with y hy
       simp only [f, hy]
     · rfl
-  change Measurable (fun x => klDiv (W x) (Q x))
   simp_rw [h]
   exact Measurable.ite (Kernel.measurableSet_absolutelyContinuous W Q)
     (hf.lintegral_kernel_prod_right' (κ := Q)) measurable_const
@@ -97,7 +95,9 @@ theorem fading_information_chain {U : Type*} [MeasurableSpace U] (μ : Measure �
     rfl
   rw [h0, hU, fadingConditionalInformation]
   change (∫⁻ x, klDiv (W x) M ∂ν.bind κ) = _
-  rw [Measure.lintegral_bind (Kernel.aemeasurable κ) (measurable_coherentRowKL W M).aemeasurable]
+  have hmW : Measurable (fun x => klDiv (W x) M) :=
+    measurable_coherentKernelKL W (Kernel.const ℂ M)
+  rw [Measure.lintegral_bind (Kernel.aemeasurable κ) hmW.aemeasurable]
   calc
     _ = ∫⁻ u, klDiv ((W ∘ₖ κ) u) M +
         fadingAuxiliaryInformation μ ((κ u).map (fun x => (x,x))) ∂ν := by
@@ -105,7 +105,7 @@ theorem fading_information_chain {U : Type*} [MeasurableSpace U] (μ : Measure �
       intro u
       rw [Kernel.comp_apply]
       exact fading_relativeInformation_chain μ (κ u) M
-    _ = _ := lintegral_add_left (measurable_coherentRowKL (W ∘ₖ κ) M) _
+    _ = _ := lintegral_add_left (measurable_coherentKernelKL (W ∘ₖ κ) (Kernel.const U M)) _
 
 /-- More-capable order can be applied inside the conditional input
 experiment with only finite total input power, as in the converse. -/
@@ -125,7 +125,7 @@ theorem fading_conditionalInformation_le {U : Type*} [MeasurableSpace U]
 
 open Lean in
 run_cmd do
-  for result in #[``fadingInputInformation_eq_joint, ``fading_relativeInformation_chain,
+  for result in #[``fadingInputInformation_eq_joint, ``measurable_coherentKernelKL, ``fading_relativeInformation_chain,
       ``fading_information_chain, ``fading_conditionalInformation_le] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
