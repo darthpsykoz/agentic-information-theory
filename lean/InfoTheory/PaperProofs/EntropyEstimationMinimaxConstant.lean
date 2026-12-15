@@ -17,6 +17,8 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinP
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinPolynomialDual
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinLowerValue
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentAffineMajorant
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BesselComputability
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.RationalQuadrature
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDual
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.JordanEnvelope
@@ -803,6 +805,249 @@ theorem witness_entropyTarget_cosine_tail (σ : SignedMeasure ℝ≥0)
 noncomputable def subunitBesselSpan : Submodule ℝ (ZeroAtInftyContinuousMap ℝ≥0 ℝ) :=
   Submodule.span ℝ (Set.range fun t : Set.Ioo (0 : ℝ) 1 => besselKernel_c0 t.property.1)
 
+/-- The explicit modulus for the Bessel kernel in the entropy coordinate. -/
+theorem besselKernel_lipschitz_entropyCoordinate {t y z : ℝ}
+    (ht : 0 ≤ t) (hy : 0 ≤ y) (hz : 0 ≤ z) :
+    |besselKernel t y-besselKernel t z| ≤ t*|y-z| := by
+  have h := angularBesselKernel_product_lipschitz (mul_nonneg ht hy) (mul_nonneg ht hz)
+  change |besselKernel t y-besselKernel t z| ≤ |t*y-t*z| at h
+  rwa [← mul_sub, abs_mul, abs_of_nonneg ht] at h
+
+/-- The explicit modulus for the Bessel kernel in its spectral frequency. -/
+theorem besselKernel_lipschitz_frequency {t u y : ℝ} (ht : 0 ≤ t) (hu : 0 ≤ u) (hy : 0 ≤ y) :
+    |besselKernel t y-besselKernel u y| ≤ y*|t-u| := by
+  have he (x z : ℝ) : besselKernel x z = besselKernel z x := by
+    simp [besselKernel, mul_comm x z]
+  rw [he t y,he u y]
+  exact besselKernel_lipschitz_entropyCoordinate hy ht hu
+
+/-- Rational evaluation of the actual Bessel kernel, with an exact rational error bound. -/
+theorem besselKernel_rational_certificate (t y : ℚ) (ht : 0 ≤ t) (hy : 0 ≤ y) {M : ℕ}
+    (hM : 2*(t*y) ≤ ((M : ℚ)+1)^2) :
+    |besselKernel (t : ℝ) (y : ℝ)-(besselRationalPartial (t*y) M : ℝ)| ≤
+      (besselRationalRemainder (t*y) M : ℝ) := by
+  have hz : 0 ≤ (t : ℝ)*(y : ℝ) := by exact_mod_cast mul_nonneg ht hy
+  have he : (2*Real.sqrt ((t : ℝ)*(y : ℝ)))^2/4 = (t : ℝ)*(y : ℝ) := by
+    rw [mul_pow,Real.sq_sqrt hz]
+    ring
+  unfold besselKernel
+  rw [angularIntegral_eq_series, he]
+  simpa only [Rat.cast_mul] using besselSeries_rational_truncation (mul_nonneg ht hy) hM
+
+/-- The actual entropy target truncated at the finite cutoff `T`. -/
+noncomputable def entropyTargetTruncated (T y : ℝ) : ℝ :=
+  ∫ t in (1 : ℝ)..T, besselKernel t y*t ^ (-(2 : ℝ))
+
+/-- The explicit uniform absolute truncation error in the rational-upper-bound procedure. -/
+theorem entropyTargetTruncated_abs_error {T : ℝ} (hT : 1 ≤ T) (y : ℝ) :
+    |entropyTarget y-entropyTargetTruncated T y| ≤ 1/T := by
+  have hT₀ : 0 < T := zero_lt_one.trans_le hT
+  let f (t : ℝ) := besselKernel t y*t ^ (-(2 : ℝ))
+  have hfi := entropyTarget_integrand_integrable y
+  have hsplit : entropyTarget y-entropyTargetTruncated T y = ∫ t in Set.Ioi T, f t := by
+    unfold entropyTarget entropyTargetTruncated
+    rw [intervalIntegral.integral_of_le hT, ← Set.Ioc_union_Ioi_eq_Ioi hT,
+      setIntegral_union Set.Ioc_disjoint_Ioi_same measurableSet_Ioi
+        (hfi.mono_set fun _ h => h.1) (hfi.mono_set (Set.Ioi_subset_Ioi hT)), add_sub_cancel_left]
+  rw [hsplit, ← Real.norm_eq_abs]
+  refine (norm_integral_le_of_norm_le (integrableOn_Ioi_rpow_of_lt (by norm_num : (-2 : ℝ) < -1) hT₀) ?_).trans_eq ?_
+  · filter_upwards [ae_restrict_mem (μ := volume) (s := Set.Ioi T) measurableSet_Ioi] with t ht
+    have hp : 0 < t := hT₀.trans ht
+    dsimp [f]
+    rw [abs_mul, abs_of_nonneg (Real.rpow_nonneg hp.le _)]
+    exact mul_le_of_le_one_left (Real.rpow_nonneg hp.le _) (besselKernel_abs_le_one t y)
+  · rw [integral_Ioi_rpow_of_lt (by norm_num) hT₀]
+    norm_num
+    rw [Real.rpow_neg hT₀.le, Real.rpow_one]
+
+/-- The explicit `log T` modulus of the truncated integral on the entropy half-line. -/
+theorem entropyTargetTruncated_lipschitz {T y z : ℝ} (hT : 1 ≤ T) (hy : 0 ≤ y) (hz : 0 ≤ z) :
+    |entropyTargetTruncated T y-entropyTargetTruncated T z| ≤ Real.log T * |y-z| := by
+  let f (t : ℝ) := besselKernel t y*t ^ (-(2 : ℝ))
+  let g (t : ℝ) := besselKernel t z*t ^ (-(2 : ℝ))
+  have hfi : IntervalIntegrable f volume 1 T := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hT]
+    exact (entropyTarget_integrand_integrable y).mono_set fun _ h => h.1
+  have hgi : IntervalIntegrable g volume 1 T := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hT]
+    exact (entropyTarget_integrand_integrable z).mono_set fun _ h => h.1
+  have hcont : ContinuousOn (fun t : ℝ => |y-z| * t⁻¹) (Set.Icc 1 T) := by
+    have hc : ContinuousOn (fun t : ℝ => t) (Set.Icc 1 T) := continuousOn_id
+    exact (hc.inv₀ (fun _ h => (zero_lt_one.trans_le h.1).ne')).const_mul _
+  have hi : IntervalIntegrable (fun t : ℝ => |y-z| * t⁻¹) volume 1 T :=
+    ContinuousOn.intervalIntegrable_of_Icc hT hcont
+  have hcompare : (∫ t in (1 : ℝ)..T, |f t-g t|) ≤ ∫ t in (1 : ℝ)..T, |y-z| * t⁻¹ := by
+    apply intervalIntegral.integral_mono_on hT (hfi.sub hgi).abs hi
+    intro t ht
+    have hp : 0 < t := zero_lt_one.trans_le ht.1
+    change |f t-g t| ≤ _
+    unfold f g
+    rw [← sub_mul, abs_mul, abs_of_nonneg (Real.rpow_nonneg hp.le _)]
+    calc
+      _ ≤ (t*|y-z|)*t ^ (-(2 : ℝ)) :=
+        mul_le_mul_of_nonneg_right (besselKernel_lipschitz_entropyCoordinate hp.le hy hz)
+          (Real.rpow_nonneg hp.le _)
+      _ = _ := by
+        rw [Real.rpow_neg hp.le,Real.rpow_ofNat]
+        field_simp
+  change |(∫ t in (1 : ℝ)..T, f t)-(∫ t in (1 : ℝ)..T, g t)| ≤ _
+  rw [← intervalIntegral.integral_sub hfi hgi]
+  refine (intervalIntegral.abs_integral_le_integral_abs hT).trans (hcompare.trans_eq ?_)
+  rw [intervalIntegral.integral_const_mul, integral_inv (by
+    rw [Set.uIcc_of_le hT]
+    exact fun h => (by norm_num : ¬ (1 : ℝ) ≤ 0) h.1), div_one, mul_comm]
+
+private theorem entropyTarget_integrand_lipschitz_frequency {t u y : ℝ}
+    (ht : 1 ≤ t) (hu : 1 ≤ u) (hy : 0 ≤ y) :
+    |besselKernel t y*t ^ (-(2 : ℝ))-besselKernel u y*u ^ (-(2 : ℝ))| ≤ (y+2)*|t-u| := by
+  have ht₀ : 0 < t := zero_lt_one.trans_le ht
+  have hu₀ : 0 < u := zero_lt_one.trans_le hu
+  have ht' : t ^ (-(2 : ℝ)) ≤ 1 := by
+    rw [Real.rpow_neg ht₀.le,Real.rpow_ofNat,inv_le_one₀ (by positivity : 0 < t^2)]
+    nlinarith
+  have he : |t ^ (-(2 : ℝ))-u ^ (-(2 : ℝ))| ≤ 2*|t-u| := by
+    rw [Real.rpow_neg ht₀.le,Real.rpow_neg hu₀.le,Real.rpow_ofNat,Real.rpow_ofNat,
+      show (t^2)⁻¹-(u^2)⁻¹ = (u-t)*(u+t)/(t^2*u^2) by field_simp; ring,
+      abs_div,abs_mul,abs_sub_comm u t,abs_of_nonneg (by positivity : 0 ≤ u+t),
+      abs_of_nonneg (by positivity : 0 ≤ t^2*u^2)]
+    have hnt : t ≤ t^2 := by nlinarith
+    have hnu : u ≤ u^2 := by nlinarith
+    have hu2 : 1 ≤ u^2 := by nlinarith
+    have ht2 : 1 ≤ t^2 := by nlinarith
+    have htprod := hnt.trans (le_mul_of_one_le_right (sq_nonneg t) hu2)
+    have hupro := hnu.trans (le_mul_of_one_le_left (sq_nonneg u) ht2)
+    calc
+      _ = |t-u| * ((u+t)/(t^2*u^2)) := by ring
+      _ ≤ |t-u| * 2 := mul_le_mul_of_nonneg_left
+        ((div_le_iff₀ (by positivity)).2 (by linarith)) (abs_nonneg _)
+      _ = _ := by ring
+  have h := abs_add_le ((besselKernel t y-besselKernel u y)*t ^ (-(2 : ℝ)))
+    (besselKernel u y*(t ^ (-(2 : ℝ))-u ^ (-(2 : ℝ))))
+  rw [show (besselKernel t y-besselKernel u y)*t ^ (-(2 : ℝ)) +
+      besselKernel u y*(t ^ (-(2 : ℝ))-u ^ (-(2 : ℝ))) =
+      besselKernel t y*t ^ (-(2 : ℝ))-besselKernel u y*u ^ (-(2 : ℝ)) by ring,
+    abs_mul,abs_mul,abs_of_nonneg (Real.rpow_nonneg ht₀.le _)] at h
+  have h₁ := (mul_le_of_le_one_right (abs_nonneg (besselKernel t y-besselKernel u y)) ht').trans
+    (besselKernel_lipschitz_frequency ht₀.le hu₀.le hy)
+  have h₂ := (mul_le_of_le_one_left (abs_nonneg (t ^ (-(2 : ℝ))-u ^ (-(2 : ℝ))))
+    (besselKernel_abs_le_one u y)).trans he
+  have hh := h.trans (add_le_add h₁ h₂)
+  exact hh.trans_eq (by ring)
+
+/-- The rational approximation to the high-frequency entropy target. -/
+def entropyTargetRationalQuadrature (T y : ℚ) (N M : ℕ) : ℚ :=
+  let Δ := (T-1)/(N : ℚ)
+  Δ * ∑ i ∈ Finset.range N,
+    besselRationalPartial ((1+(i : ℚ)*Δ)*y) M/(1+(i : ℚ)*Δ)^2
+
+/-- The actual target is enclosed by explicit truncation, mesh, and rational Bessel errors. -/
+theorem entropyTarget_rational_certificate {T y : ℚ} (hT : 1 ≤ T) (hy : 0 ≤ y)
+    {N M : ℕ} (hN : 0 < N) (hM : 2*(T*y) ≤ ((M : ℚ)+1)^2) :
+    |entropyTarget (y : ℝ)-(entropyTargetRationalQuadrature T y N M : ℝ)| ≤
+      (1/(T : ℝ)) + ((y : ℝ)+2)*((T : ℝ)-1)^2/(N : ℝ) +
+        ((T : ℝ)-1)*(besselRationalRemainder (T*y) M : ℝ) := by
+  let Δ : ℚ := (T-1)/(N : ℚ)
+  let t (i : ℕ) : ℚ := 1+(i : ℚ)*Δ
+  let f (u : ℝ) := besselKernel u (y : ℝ)*u ^ (-(2 : ℝ))
+  have hΔ : 0 ≤ Δ := div_nonneg (sub_nonneg.mpr hT) (Nat.cast_nonneg _)
+  have hT' : 1 ≤ (T : ℝ) := by exact_mod_cast hT
+  have hy' : 0 ≤ (y : ℝ) := by exact_mod_cast hy
+  have hnode (i : ℕ) (hi : i ≤ N) : (t i : ℚ) ∈ Set.Icc 1 T := by
+    have hi' : (i : ℚ) ≤ (N : ℚ) := by exact_mod_cast hi
+    have hh := mul_le_mul_of_nonneg_right hi' hΔ
+    have he : (N : ℚ)*Δ = T-1 := by
+      unfold Δ
+      field_simp [show (N : ℚ) ≠ 0 by exact_mod_cast hN.ne']
+    exact ⟨le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg _) hΔ),by unfold t; linarith⟩
+  have hf : ContinuousOn f (Set.Icc 1 (T : ℝ)) := by
+    unfold f
+    apply ((besselKernel_continuous.comp (continuous_id.prodMk continuous_const))).continuousOn.mul
+    exact continuousOn_id.rpow_const (fun t ht => Or.inl (zero_lt_one.trans_le ht.1).ne')
+  have hR := lipschitz_intervalIntegral_left_sum_error hT' (show 0 ≤ (y : ℝ)+2 by linarith) hN hf
+    (fun u hu v hv => entropyTarget_integrand_lipschitz_frequency hu.1 hv.1 hy')
+  let Q : ℝ := (Δ : ℝ) * ∑ i ∈ Finset.range N, f (t i : ℝ)
+  have hsum : |entropyTargetTruncated (T : ℝ) (y : ℝ)-Q| ≤ ((y : ℝ)+2)*((T : ℝ)-1)^2/(N : ℝ) := by
+    change |(∫ x in (1 : ℝ)..(T : ℝ), f x)-Q| ≤ _
+    simpa [Q,t,Δ] using hR
+  have hTerm (i : ℕ) (hi : i < N) :
+      |f (t i : ℝ)-((besselRationalPartial (t i*y) M/(t i)^2 : ℚ) : ℝ)| ≤
+        (besselRationalRemainder (T*y) M : ℝ) := by
+    have hn := hnode i hi.le
+    have hpos : 0 < (t i : ℝ) := by exact_mod_cast (zero_lt_one.trans_le hn.1)
+    have hn' : (1 : ℝ) ≤ (t i : ℝ) := by exact_mod_cast hn.1
+    have hq := besselKernel_rational_certificate (t i) y (zero_le_one.trans hn.1) hy
+      ((mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hn.2 hy) (by norm_num)).trans hM)
+    have hrem : (besselRationalRemainder (t i*y) M : ℝ) ≤
+        (besselRationalRemainder (T*y) M : ℝ) := by
+      exact_mod_cast (show besselRationalRemainder (t i*y) M ≤ besselRationalRemainder (T*y) M from
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (mul_nonneg (zero_le_one.trans hn.1) hy)
+            (mul_le_mul_of_nonneg_right hn.2 hy) _) (by norm_num)) (sq_nonneg _))
+    have he : ((t i : ℝ)^2)⁻¹ ≤ 1 := by
+      rw [inv_le_one₀ (by positivity : 0 < (t i : ℝ)^2)]
+      nlinarith
+    unfold f
+    push_cast
+    rw [Real.rpow_neg hpos.le,Real.rpow_ofNat,div_eq_mul_inv,← sub_mul,abs_mul,
+      abs_of_nonneg (by positivity : 0 ≤ ((t i : ℝ)^2)⁻¹)]
+    exact ((mul_le_of_le_one_right (abs_nonneg _) he).trans hq).trans hrem
+  have he : |Q-(entropyTargetRationalQuadrature T y N M : ℝ)| ≤
+      ((T : ℝ)-1)*(besselRationalRemainder (T*y) M : ℝ) := by
+    unfold Q entropyTargetRationalQuadrature
+    change |(Δ : ℝ)*∑ i ∈ Finset.range N, f (t i : ℝ) -
+      ((Δ * ∑ i ∈ Finset.range N, besselRationalPartial (t i*y) M/(t i)^2 : ℚ) : ℝ)| ≤ _
+    rw [Rat.cast_mul,Rat.cast_sum,← mul_sub,← Finset.sum_sub_distrib,abs_mul,abs_of_nonneg (by exact_mod_cast hΔ)]
+    have ht := (Finset.abs_sum_le_sum_abs (fun i =>
+      f (t i : ℝ)-((besselRationalPartial (t i*y) M/(t i)^2 : ℚ) : ℝ)) (Finset.range N)).trans
+      (Finset.sum_le_sum fun i hi => hTerm i (Finset.mem_range.mp hi))
+    refine (mul_le_mul_of_nonneg_left ht (by exact_mod_cast hΔ)).trans_eq ?_
+    simp [Δ]
+    have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
+    field_simp
+  have htail := entropyTargetTruncated_abs_error hT' (y : ℝ)
+  have heq : entropyTarget (y : ℝ)-(entropyTargetRationalQuadrature T y N M : ℝ) =
+      (entropyTarget (y : ℝ)-entropyTargetTruncated (T : ℝ) (y : ℝ)) +
+      (entropyTargetTruncated (T : ℝ) (y : ℝ)-Q) +(Q-(entropyTargetRationalQuadrature T y N M : ℝ)) := by ring
+  rw [heq]
+  exact (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add htail hsum)) he)
+
+/-- Rational frequencies strictly below one supply the generators used by the effective procedure. -/
+noncomputable def rationalSubunitBesselSpan :
+    Submodule ℚ (ZeroAtInftyContinuousMap ℝ≥0 ℝ) :=
+  Submodule.span ℚ (Set.range (fun q : {q : ℚ // (q : ℝ) ∈ Set.Ioo 0 1} =>
+    besselKernel_c0 q.property.1))
+
+/-- A single subunit Bessel generator has arbitrarily close rational-frequency generators in sup norm. -/
+theorem besselKernel_c0_rational_approximation {t ε : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) (hε : 0 < ε) :
+    ∃ q : {q : ℚ // (q : ℝ) ∈ Set.Ioo 0 1},
+      ‖besselKernel_c0 q.property.1-besselKernel_c0 ht‖ < ε := by
+  obtain ⟨q,hq₀,hq₁,hbound⟩ := exists_rational_dilation_uniform (besselKernel 1)
+    (fun x y hx hy => by simpa using besselKernel_lipschitz_entropyCoordinate zero_le_one hx hy)
+    (besselKernel_tendsto_zero zero_lt_one) ht ht₁ hε
+  refine ⟨⟨q,hq₀,hq₁⟩,lt_of_le_of_lt ?_ (half_lt_self hε)⟩
+  change ‖(besselKernel_c0 hq₀-besselKernel_c0 ht).toBCF‖ ≤ ε/2
+  apply (BoundedContinuousFunction.norm_le (half_pos hε).le).2
+  intro y
+  change ‖besselKernel (q : ℝ) y-besselKernel t y‖ ≤ ε/2
+  have he (s : ℝ) : besselKernel s y = besselKernel 1 (s*y) := by simp [besselKernel]
+  rw [Real.norm_eq_abs,he q,he t]
+  exact hbound y y.property
+
+/-- Rational finite Bessel combinations are dense in the actual subunit approximation space. -/
+theorem subunitBesselSpan_subset_rational_closure :
+    (subunitBesselSpan : Set (ZeroAtInftyContinuousMap ℝ≥0 ℝ)) ⊆
+      closure (rationalSubunitBesselSpan : Set (ZeroAtInftyContinuousMap ℝ≥0 ℝ)) := by
+  unfold subunitBesselSpan rationalSubunitBesselSpan
+  apply real_span_subset_rat_span_closure
+  rintro _ ⟨t,rfl⟩
+  apply Metric.mem_closure_iff.2
+  intro ε hε
+  obtain ⟨q,hq⟩ := besselKernel_c0_rational_approximation t.property.1 t.property.2 hε
+  refine ⟨besselKernel_c0 q.property.1, Submodule.subset_span ⟨q,rfl⟩, ?_⟩
+  rw [dist_comm,dist_eq_norm]
+  exact hq
+
 /-- The paper's finite-budget approximation constant. -/
 noncomputable def entropyApproximationConstant (a : ℝ) : ℝ :=
   sInf (Set.range fun h : subunitBesselSpan => momentNorm a (entropyTarget_c0 - h.val))
@@ -849,6 +1094,29 @@ theorem entropyApproximationConstant_nonneg {a : ℝ} (ha : 0 ≤ a) :
 private theorem entropyApproximationConstant_le_error {a : ℝ} (ha : 0 ≤ a)
     (h : subunitBesselSpan) : entropyApproximationConstant a ≤ momentNorm a (entropyTarget_c0 - h.val) :=
   csInf_le (entropyApproximationValues_bdd ha) ⟨h,rfl⟩
+
+/-- Analytic completeness of the rational upper certificates in Proposition 1. -/
+theorem exists_entropyApproximation_rational_affine {a ε : ℝ} (ha : 0 < a) (hε : 0 < ε) :
+    ∃ h : rationalSubunitBesselSpan, ∃ u v : ℚ, 0 < u ∧ 0 < v ∧
+      (∀ y : ℝ≥0, |entropyTarget y-h.val y| < (u : ℝ)+(v : ℝ)*y) ∧
+      (u : ℝ)+a*(v : ℝ) < entropyApproximationConstant a+ε := by
+  have hε₀ : 0 < ε/3 := by positivity
+  obtain ⟨_,⟨h,rfl⟩,hh⟩ := Real.lt_sInf_add_pos
+    (Set.range_nonempty (fun g : subunitBesselSpan => momentNorm a (entropyTarget_c0-g.val))) hε₀
+  change momentNorm a (entropyTarget_c0-h.val) < entropyApproximationConstant a+ε/3 at hh
+  have hc := subunitBesselSpan_subset_rational_closure h.property
+  obtain ⟨g,hg,hgn⟩ := Metric.mem_closure_iff.1 hc (ε/3) hε₀
+  have hnorm : ‖(h.val-g).toBCF‖ < ε/3 := by
+    rw [ZeroAtInftyContinuousMap.norm_toBCF_eq_norm, ← dist_eq_norm]
+    exact hgn
+  have hM : momentNorm a (entropyTarget_c0-g) < entropyApproximationConstant a+2*(ε/3) := by
+    have ht := momentNorm_add_le ha.le (entropyTarget_c0-h.val) (h.val-g)
+    rw [sub_add_sub_cancel] at ht
+    have hg' := (momentNorm_le_uniform ha.le (h.val-g)).trans_lt hnorm
+    linarith
+  obtain ⟨u,v,hu,hv,hm,hupper⟩ :=
+    exists_rational_strict_momentNorm_majorant ha hε₀ (entropyTarget_c0-g)
+  exact ⟨⟨g,hg⟩,u,v,hu,hv,hm,by linarith⟩
 
 theorem entropyApproximationConstant_le_one {a : ℝ} (ha : 0 ≤ a) :
     entropyApproximationConstant a ≤ 1 := by
@@ -3000,7 +3268,10 @@ run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
       ``angularCosIntegral_continuous, ``angularCosIntegral_tendsto_zero, ``besselKernel_continuous,
-      ``besselKernel_tendsto_zero, ``entropyTarget_continuous, ``entropyTarget_tendsto_zero,
+      ``besselKernel_tendsto_zero, ``entropyTarget_continuous, ``entropyTarget_tendsto_zero, ``besselKernel_lipschitz_entropyCoordinate,
+      ``besselKernel_lipschitz_frequency, ``entropyTargetTruncated_abs_error, ``besselKernel_rational_certificate,
+      ``entropyTargetTruncated_lipschitz, ``entropyTarget_rational_certificate, ``besselKernel_c0_rational_approximation,
+      ``subunitBesselSpan_subset_rational_closure, ``exists_entropyApproximation_rational_affine,
       ``besselKernel_c0, ``entropyTarget_c0, ``entropyKernelIntegrand,
       ``entropyKernelConstant, ``entropyKernelIntegrand_integrable, ``bessel_entropy_kernel_identity,
       ``bessel_entropy_kernel_split, ``bernstein_hat_weight, ``bernstein_weight_tail,

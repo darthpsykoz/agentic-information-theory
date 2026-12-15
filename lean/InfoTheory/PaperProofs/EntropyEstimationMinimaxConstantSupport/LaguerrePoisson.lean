@@ -16,10 +16,10 @@ namespace InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant
 noncomputable def ordinaryLaguerre (k : ℕ) (u : ℝ) : ℝ :=
   ∑ j ∈ Finset.range (k + 1), (k.choose j : ℝ) * ((-u) ^ j / (j ! : ℝ))
 
-private noncomputable def besselSeriesTerm (v : ℝ) (j : ℕ) : ℝ :=
+noncomputable def besselSeriesTerm (v : ℝ) (j : ℕ) : ℝ :=
   (-v) ^ j / (j ! : ℝ)^2
 
-private theorem summable_norm_besselSeriesTerm (v : ℝ) :
+theorem summable_norm_besselSeriesTerm (v : ℝ) :
     Summable (fun j => ‖besselSeriesTerm v j‖) := by
   refine (Real.summable_pow_div_factorial |v|).of_nonneg_of_le (fun _ => norm_nonneg _) ?_
   intro j
@@ -132,7 +132,7 @@ private theorem integral_angularSeriesTerm (a : ℝ) (j : ℕ) :
   simp only [mul_pow, div_pow, ← pow_mul]
   field_simp
 
-private theorem angularIntegral_eq_series (a : ℝ) :
+theorem angularIntegral_eq_series (a : ℝ) :
     (∫ θ in (0 : ℝ)..(2*Real.pi), Real.cos (a * Real.cos θ)) / (2*Real.pi) =
       ∑' j, besselSeriesTerm (a^2/4) j := by
   have hπ : 0 ≤ 2 * Real.pi := by positivity
