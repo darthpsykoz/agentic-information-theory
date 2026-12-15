@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.SoftCovering
 import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.BlockMoments
 import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.Benchmark
 import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.Comparison
@@ -190,7 +191,8 @@ run_cmd do
       ``weakRate_le_of_informationGap, ``equivocationRate_le_of_informationGap,
       ``weakRate_nonpos_of_zeroCapacity, ``equivocationRate_nonpos_of_zeroCapacity,
       ``GaussianWiretapBlockCode.zeroRateCode_exact, ``zero_secrecy_capacities,
-      ``scale_noise, ``block_moments] do
+      ``scale_noise, ``block_moments,
+      ``truncated_ratio_bound, ``soft_covering_bound] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

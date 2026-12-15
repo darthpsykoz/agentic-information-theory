@@ -54,7 +54,7 @@ The entry module `InfoTheory.PaperProofs.DirtyPaperWiretapCapacity` and its `Dir
 | Lemma 3 (Properties of the Scalar Gaussian Comparison Law) | `DirtyPaperWiretapCapacity.denominator_pos`, `phi_branches_eq` | `WEAKER` (strict positivity of the penalty denominator and agreement of the two rate branches, including zero residual; Gaussian mutual information and conditional-variance claims remain pending) |
 | Lemma 4 (ODE Comparison in the Interior Regime $0 < w < A$) | `DirtyPaperWiretapCapacity.mmse_comparison`, `interior_endpoint_comparison` | `WEAKER` (conditional scalar MMSE comparison and endpoint inequality; the derivation of the hypotheses from I-MMSE and conditional estimation remains pending) |
 | Lemma 5 (Continuity and Monotonicity of $\Phi(v, k)$) | `DirtyPaperWiretapCapacity.continuousOn_phi`, `antitone_phi`, `exists_phi_maximizer` | `MATCH` |
-| Lemma 6 (Continuous-Alphabet Gaussian Soft Covering) | Pending Lean 4 formalization | `NONE` |
+| Lemma 6 (Continuous-Alphabet Gaussian Soft Covering) | `DirtyPaperWiretapCapacity.truncated_ratio_bound`, `soft_covering_bound` give the finite-codebook expected TV bound for measurable likelihood ratios on general alphabets, with the exact discarded mass and half-square-root term. The Gaussian exponential tail and asymptotic conclusion remain pending. | `WEAKER` |
 | Lemma 7 (Reliability and Strong Secrecy via Maximal Coupling) | Pending Lean 4 formalization | `NONE` |
 
 The continuation passed the targeted entry build, standard-axiom guard, and kernel replay of the entry and the three changed support modules `DirtyPaperWiretapCapacitySupport.Scalar`, `Optimizer`, and `InfiniteState`. The new proofs use no cited-theorem hypotheses. The manuscript can state the verified scalar limit independently of the operational identification in Theorem 1.
@@ -62,6 +62,8 @@ The continuation passed the targeted entry build, standard-axiom guard, and kern
 The entry module and `DirtyPaperWiretapCapacitySupport.FanoConverse`, `OperationalConverse`, and `ZeroCapacity` passed the targeted build, entry axiom guard, and individual kernel replays. The new code model uses the actual continuous observation laws of a measurable randomized encoder with a uniform finite message, an independent private seed, and the specified Gaussian state and noises. Deterministic data processing takes the actual Bob law to the law of the decoded message to apply finite-alphabet Fano. Each limit theorem uses the actual Eve leakage or equivocation. The weak converse keeps only the printed lower bound on message count, while the equivocation converse uses convergence of the normalized log count. The positive-capacity transfer takes the finite-block information bound as an explicit premise. The zero-capacity clause discharges that premise with the Gaussian degradation and zero-power proofs. The new proofs use no cited-theorem hypotheses.
 
 `DirtyPaperWiretapCapacitySupport.BlockMoments` and the entry passed the targeted build, standard-axiom guards and kernel replays. Lemma 1 treats the independent tuple as a single random element and allows any square-integrable measurable signal satisfying the power constraint. It uses no cited-theorem premise.
+
+`DirtyPaperWiretapCapacitySupport.SoftCovering` and the entry passed the targeted build, standard-axiom guards and kernel replays. The bound integrates with respect to the target output probability law, using the conditional density relative to that law. It uses no cited-theorem premise.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
