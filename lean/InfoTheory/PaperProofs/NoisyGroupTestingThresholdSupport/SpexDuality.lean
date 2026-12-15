@@ -354,7 +354,7 @@ theorem spex_local_threshold_above {θ p x β : ℝ} (hθ : 0 < θ) (hθ₁ : θ
   rintro w ⟨hw,hAw,_⟩
   exact hanti.injOn ⟨hw.1.le,hw.2.le⟩ hz (hAw.trans hAz.symm)
 
-private theorem spex_difference {p x β y z : ℝ} (hp : p ∈ Ioo 0 1) :
+theorem spex_difference {p x β y z : ℝ} (hp : p ∈ Ioo 0 1) :
     spexB p x β y z - spexA p x β y z =
       β*x*y*(2*z-1)*logLikelihoodStep p := by
   have hp' : 1-p ∈ Ioo 0 1 := ⟨by linarith [hp.2], by linarith [hp.1]⟩
