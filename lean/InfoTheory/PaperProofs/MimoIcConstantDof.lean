@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AdditiveObservation
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SignalLaw
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SignalChain
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.IndependentShift
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianUpper
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.JointMajorant
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MixtureRow
@@ -209,7 +213,12 @@ run_cmd do
       ``vectorGaussianPDF_ratio, ``vectorGaussian_eq_withDensity_ratio, ``gaussianLogRatio_le,
       ``vectorGaussian_le_floorOutputMixture,
       ``compProd_le_density_majorant,
-      ``floorQuantizedGaussian_upperBound, ``floorQuantizedGaussian_estimate] do
+      ``floorQuantizedGaussian_upperBound, ``floorQuantizedGaussian_estimate,
+      ``independentShiftJoint_probability, ``independentShiftJoint_map_input,
+      ``independentShiftJoint_information_le,
+      ``jointMutualInformation_signal_le,
+      ``quantizationGaussianJoint_add_signal,
+      ``additiveObservation_chain, ``additiveObservation_lowerBound] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
