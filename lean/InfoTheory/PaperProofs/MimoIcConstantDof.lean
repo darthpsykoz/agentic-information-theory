@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DigitSeparation
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GenericFeasibility
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AlgebraicNull
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ChannelSections
@@ -183,7 +184,9 @@ run_cmd do
       ``lower_dof_of_symmetric, ``dof_of_sections,
       ``line_exception_finite, ``polynomial_nonzero_ae, ``AlgebraicSet.ae_avoid, ``algebraic_finite_union,
       ``crossMaps_entries, ``feasible_all_coordinates, ``generic_tuple_iff, ``generic_permute_iff,
-      ``generic_uniform_iff, ``exceptional_finite_union, ``exceptional_locus, ``dof_of_generic_inputs] do
+      ``generic_uniform_iff, ``exceptional_finite_union, ``exceptional_locus, ``dof_of_generic_inputs,
+      ``power_series_separate, ``digit_separation, ``uniform_digit_entropy,
+      ``real_null_of_dimH_zero, ``hochman_interval, ``hochman_specialization] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
