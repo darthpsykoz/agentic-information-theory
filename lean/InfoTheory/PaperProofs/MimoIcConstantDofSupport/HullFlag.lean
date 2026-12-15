@@ -233,7 +233,7 @@ theorem universalTuples_of_not_mem_exceptional (hH : H ∉ exceptionalCrossLinks
 def Uniform (C : Configuration H) (p : DimensionPair M N) : Prop :=
   (∀ i, finrank ℂ (C.V i) = p.1.val) ∧ (∀ j, finrank ℂ (C.W j) = p.2.val)
 
-private theorem exists_permuted_configuration (hH : UniversalTuples H) (C : Configuration H)
+theorem exists_permuted_configuration (hH : UniversalTuples H) (C : Configuration H)
     (σ : Equiv.Perm (Fin K)) :
     ∃ D : Configuration H,
       (∀ i, finrank ℂ (D.V i) = finrank ℂ (C.V (σ i))) ∧
@@ -252,13 +252,13 @@ private theorem uniform_value {p : DimensionPair M N} {C : Configuration H}
   simp [functional, transmitDim, receiveDim, hC.1, hC.2, Finset.sum_const, nsmul_eq_mul]
   ring
 
-private theorem exists_uniform_configuration {p : DimensionPair M N}
+theorem exists_uniform_configuration {p : DimensionPair M N}
     (hp : Attainable K M N p) (H : CrossLink K M N) :
     ∃ C : Configuration H, C.Uniform p := by
   obtain ⟨V, W, hV, hW, hVW⟩ := hp H
   exact ⟨⟨V, W, hVW⟩, hV, hW⟩
 
-private theorem uniform_attainable {p : DimensionPair M N} {C : Configuration H}
+theorem uniform_attainable {p : DimensionPair M N} {C : Configuration H}
     (hH : UniversalTuples H) (hC : C.Uniform p) : Attainable K M N p := by
   intro G
   obtain ⟨D, hV, hW⟩ := hH C G
@@ -541,6 +541,14 @@ theorem hull_flag (hK : 2 ≤ K) (hM : 0 < M)
   exact hull_flag_of_support (by omega) (universalTuples_of_not_mem_exceptional hH)
     p t hstart (by simp [hend]) hAtt hx
     (fun i j hij hj => ht (hij.le.trans hj) hj hij) hstrict hs
+
+run_cmd do
+  for result in #[``exists_permuted_configuration, ``exists_uniform_configuration,
+      ``uniform_attainable, ``hull_flag] do
+    let axioms ← Lean.collectAxioms result
+    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless extra.isEmpty do
+      throwError "{result} depends on disallowed axioms: {extra}"
 
 end Configuration
 end InfoTheory.PaperProofs.MimoIcConstantDof

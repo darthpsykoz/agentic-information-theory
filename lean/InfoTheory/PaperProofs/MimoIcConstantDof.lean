@@ -1,3 +1,5 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GenericFeasibility
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AlgebraicNull
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ChannelSections
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.JacobianCertificate
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.IncidenceDimension
@@ -178,7 +180,10 @@ run_cmd do
       ``surjective_of_modular_rank, ``jacobian_cast, ``modular_jacobian_surjective, ``modular_attainable,
       ``section_transfer, ``integer_rate_measurable, ``lift_symmetric_power,
       ``ae_symmetric_rate, ``normalized_bounds, ``symmetric_sum_le,
-      ``lower_dof_of_symmetric, ``dof_of_sections] do
+      ``lower_dof_of_symmetric, ``dof_of_sections,
+      ``line_exception_finite, ``polynomial_nonzero_ae, ``AlgebraicSet.ae_avoid, ``algebraic_finite_union,
+      ``crossMaps_entries, ``feasible_all_coordinates, ``generic_tuple_iff, ``generic_permute_iff,
+      ``generic_uniform_iff, ``exceptional_finite_union, ``exceptional_locus, ``dof_of_generic_inputs] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
