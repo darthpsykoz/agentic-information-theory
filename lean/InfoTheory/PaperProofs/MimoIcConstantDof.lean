@@ -1,3 +1,9 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DependentLayerChain
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockAjnComplete
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockAjnMoments
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockAjnCosts
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReceiverBlockKL
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalShiftKL
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TimewiseLinear
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.BlockAjn
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.UsersSmoothedBlockKL
@@ -490,7 +496,15 @@ run_cmd do
       ``usersOutputJoint_map_inputs,
       ``blockOutputFlat_surjective, ``usersOutputJoint_map_output, ``usersSmoothedBlockOutput_conditionalKL_ne_top,
       ``smoothed_block_ajn_of_costs,
-      ``timewiseLinear_surjective] do
+      ``timewiseLinear_surjective,
+      ``conditionalTranslate_coarsen_kl_ne_top,
+      ``receiverSmoothedBlock_conditionalKL_ne_top,
+      ``blockPast_integrable_iff, ``smoothedBlock_coordinate_sq, ``smoothedBlock_reference_cost,
+      ``receiverBlock_coordinate_sq, ``receiverBlock_reference_cost,
+      ``smoothedBlockJoint_fst, ``blockPast_fst_fst, ``usersOutput_fst, ``receiverCurrentShift_moments,
+      ``smoothed_block_ajn,
+      ``dependentLayerSplit_apply, ``dependentLayerSplit_map_pi, ``dependent_layer_last_step,
+      ``dependent_layer_empty, ``dependent_layer_prefix_kl_finite, ``dependent_layer_chain] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
