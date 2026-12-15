@@ -57,7 +57,7 @@ private theorem gainSpan_mono {r : ℕ} (e : Fin r → ℝ) : Monotone (gainSpan
   obtain ⟨a, ha, he⟩ := mem_gainMonomials.mp hv
   exact mem_gainMonomials.mpr ⟨a, ha.trans h, he⟩
 
-private theorem gainDimension_pos {r : ℕ} (e : Fin r → ℝ) (l : ℕ) :
+theorem gainDimension_pos {r : ℕ} (e : Fin r → ℝ) (l : ℕ) :
     0 < gainDimension e l := by
   rw [gainDimension, Module.finrank_pos_iff_exists_ne_zero]
   exact ⟨⟨1, Submodule.subset_span (one_mem_gainMonomials e l)⟩, fun h =>
@@ -310,5 +310,12 @@ theorem digitCounting {r : ℕ} (e : Fin r → ℝ) :
   refine ⟨gainDimension_ratio_liminf e, fun l b hb => ⟨fun Q _ => gainDigits_card b Q, ?_⟩⟩
   obtain ⟨b', _⟩ := exists_gainMonomialBasis e (l + 1)
   exact signedGainDigitSums_card_le e b hb b'
+
+run_cmd do
+  for result in #[``gainDimension_pos, ``gainDimension_ratio_liminf, ``exists_gainMonomialBasis, ``gainDigits_card, ``digitCounting] do
+    let axioms ← Lean.collectAxioms result
+    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless extra.isEmpty do
+      throwError "{result} depends on disallowed axioms: {extra}"
 
 end InfoTheory.PaperProofs.MimoIcConstantDof

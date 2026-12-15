@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeParameters
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DigitSeparation
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GenericFeasibility
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AlgebraicNull
@@ -186,7 +187,9 @@ run_cmd do
       ``crossMaps_entries, ``feasible_all_coordinates, ``generic_tuple_iff, ``generic_permute_iff,
       ``generic_uniform_iff, ``exceptional_finite_union, ``exceptional_locus, ``dof_of_generic_inputs,
       ``power_series_separate, ``digit_separation, ``uniform_digit_entropy,
-      ``real_null_of_dimH_zero, ``hochman_interval, ``hochman_specialization] do
+      ``real_null_of_dimH_zero, ``hochman_interval, ``hochman_specialization,
+      ``good_depth, ``good_digit_range, ``choose_contraction, ``edge_window,
+      ``alphabet_dimension, ``gain_log_slack, ``edge_load_bound, ``edge_parameters] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
