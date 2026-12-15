@@ -1,9 +1,13 @@
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.TestingAchievability
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.KeyedTransfer
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellTesting
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShiftMargin
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShiftRound
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.KeyedAsymptotics
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.RateExpansion
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellNullKL
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellExistence
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellRound
-import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.KeyedTransfer
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.KeyedConverse
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.PermutationKey
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.RateUpper
@@ -255,7 +259,13 @@ run_cmd do
       ``coordinateAverage_iidDist, ``binaryShell_marginal, ``binaryShell_kl_split,
       ``binaryShell_kl_null_uniform, ``binaryShell_kl_null_le,
       ``thirdOrderRate, ``binaryRate_expand,
-      ``keyedKL_achievable, ``keyedKL_thirdOrder] do
+      ``keyedKL_achievable, ``keyedKL_thirdOrder,
+      ``shell_round_shift,
+      ``tv_shift_margin, ``md_shift_margin,
+      ``finiteTV_change_alternative, ``randomizedBeta_change_alternative,
+      ``binaryShell_testing_error, ``binaryShell_testing_uniform,
+      ``KeyedMeasure, ``keyedMeasure_relabel, ``keyedMeasure_of_shell,
+      ``keyedMeasure_achievable, ``keyedTV_achievable, ``keyedMD_achievable] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
