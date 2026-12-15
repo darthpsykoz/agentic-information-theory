@@ -89,6 +89,10 @@ I checked the two-shell spectral argument, the support of the common divisor, ca
 
 Tectonic compiled the revised draft with no overfull boxes, unresolved citations or references, or bookmark warnings. All 5 bibliography entries are cited. The manuscript and bibliography contain no internal work logs or file references.
 
+### Exposition Polish (2026-12-15)
+
+Elevated the Abstract, Section I (Introduction), and Section V (Conclusion and Open Problems) to strengthen classical coding-theory motivation, quantitative prior-art positioning (full-width Table I and four-point benchmark analysis), pre-Section II conceptual proof mechanisms, explicit main-contribution summaries, and four sharply scoped open problems, and tightened the plain-language summary in `README.md`. Sections II--IV, the Appendix, `references.bib`, and all theorem/lemma/proposition/equation/table/citation labels in `labels.json` remain unchanged; `editorial_status` and the Paper-to-Lean Verification Map are unchanged pending formalization.
+
 ## Known Limitations
 
 The proof needs perfect coverage for the gap condition. The numerical exclusion checks a superset of all possible violations of Theorem 2. It imposes no global cutoff on parameters of codes satisfying that bound. Neither open radius is resolved.

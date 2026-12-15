@@ -4,7 +4,7 @@
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{mathtools}
 \usepackage{bm}
-\usepackage{booktabs}
+\usepackage{booktabs,array,tabularx}
 \usepackage{cite}
 \usepackage{graphicx}
 \usepackage{xcolor}
@@ -37,69 +37,109 @@ Supplementary material at \url{https://github.com/gokhanmergen/agentic-informati
 \thispagestyle{plain}
 
 \begin{abstract}
-Can a Hamming space over an alphabet whose size is not a prime power admit a perfect two-error-correcting code? A necessary condition comes from the two distinct integral roots of the Lloyd polynomial. For roots $r<s$, dividing the identity $r+(s-r)=s$ by $\gcd(r,s)$ gives a primitive sum $a+b=c$. Let $P$ be the product of the distinct primes dividing $abc$. For any alphabet of size at least six and any such code with at least two codewords, we prove the elementary bound $c>\max\{P^{9/4}/520,P^{16/7}/800\}$. The main difficulty is that passing to coprime integers can remove a large common factor from both roots. We divide a quadratic identity by the square of this factor before using congruences to control the primes in the roots and in their difference. An auxiliary integer is divisible by the square of every prime at least five dividing the difference. An exact integer search gives the complementary bound $c>P^{23/11}$. We derive the finite search ranges from a putative violation, allowing both the alphabet size and block length to vary without an initial cutoff. The bounds require neither linearity of the code nor any conjecture about primitive sums. The existence question remains open.
+Whether a Hamming space over a non-prime-power alphabet admits a nontrivial perfect two-error-correcting code remains an open problem in coding theory. For any perfect two-error-correcting code with at least two codewords over an alphabet of size $q \ge 6$, Lloyd's theorem yields two distinct integral roots $1 \le r < s \le n$ of a quadratic polynomial, while perfect coverage forces every prime divisor of the gap $d = s - r$ to divide $q$. Dividing $r + d = s$ by $g = \gcd(r,s)$ produces a primitive sum $a + b = c$ with radical $P = \rad(abc) \le 2q$. We prove the elementary superquadratic bound $c > \max\{P^{9/4}/520, P^{16/7}/800\}$ uniformly for all $q \ge 6$, without assuming linearity of the code or coprimality of $q$ with $6$. Because removing $g = 2^\alpha 3^\beta$ can absorb the growth of $k = 4(n-2)/q^2$, we divide a quadratic identity by $g^2$ before using congruences to place the primes at least five of $rs$ and $d$ in separate $O((k/g)^2)$ targets, giving exponent $9/4$. Since every prime at least five dividing $d$ divides both $q$ and $k - 1$, its square divides $9q - (k-1)(k+8)$, eliminating $k$ to reach exponent $16/7$. Pairing this bound with an exact integer search over a finite region derived from any putative violation yields $c > P^{23/11}$ for all $P$, without prior computational exclusions or the $abc$ conjecture. The general existence question remains open.
 \end{abstract}
 \begin{IEEEkeywords}
 Perfect codes, Lloyd polynomial, Hamming space, radical of an integer, $abc$ triples.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{A}{ decoder} that corrects every pattern of at most two symbol errors assigns the entire Hamming ball of radius two around each codeword to that codeword. For a perfect code these balls cover every received word exactly once. Can such a partition have at least two centers when the alphabet size $q$ is not a prime power? Counting the words in a ball gives the necessary divisibility
+\IEEEPARstart{A}{ perfect} $e$-error-correcting code $C$ in the Hamming space $Q^n$ over a finite alphabet $Q$ of size $q$ partitions $Q^n$ into disjoint closed Hamming balls of radius $e$ centered on the codewords, achieving equality in the sphere-packing bound. Over prime-power alphabets, the parameters of all nontrivial perfect codes ($e \ge 1$, $|C| \ge 2$, excluding odd-length binary repetition codes) were completely classified in the early 1970s by van Lint, Tiet\"av\"ainen, and Zinoviev and Leont'ev: every such code shares the parameters of a single-error-correcting Hamming code or of the binary ($e = 3$) or ternary ($e = 2$) Golay code. Over non-prime-power alphabets, no finite-field structure is available, codes need not be linear or additive, and the existence question has remained open for over half a century. Remarkably, Best and Hong---building on earlier obstructions of Bassalygo, Zinoviev, Leont'ev, and Feldman and of Reuvers---ruled out all nontrivial perfect codes with radius $e \ge 3$ over non-prime-power alphabets, leaving only the two smallest radii $e = 1$ and $e = 2$ undecided.
+
+Moving from $e \ge 3$ down to $e = 1$ and $e = 2$ exposes a sharp arithmetic and combinatorial obstruction. Counting words in a closed radius-$e$ ball gives the sphere-packing divisibility $V_e = \sum_{i=0}^e \binom{n}{i}(q-1)^i \mid q^n$, restricting the prime divisors of $V_e$ to those of~$q$. For $e = 1$, sphere packing ($1 + n(q-1) \mid q^n$) and Lloyd's single integral root still leave infinite families of admissible parameters: although Golomb and Posner ruled out length $n = 7$ over $q = 6$ via orthogonal Latin squares and Heden and coauthors developed stronger algebraic and projection conditions, cases as small as $q = 6$, $n = 43$ pass every known algebraic test. For $e = 2$, the ball size satisfies
 \[
- V=1+n(q-1)+\binom n2(q-1)^2\ \mid\ q^n,
+ V = 1 + n(q-1) + \binom{n}{2}(q-1)^2 \ \mid\ q^n,
 \]
-where $n$ is the block length. The possible prime divisors of $V$ are therefore known as soon as one fixes $q$.
+so the prime divisors of $V$ are fixed once $q$ is chosen. This divisibility supports effective tests for individual alphabets: Cazorla Garc\'ia~\cite[Thm.~1 and Secs.~4--5]{Cazorla} solves a family of $q$-dependent Diophantine equations and filters the surviving lengths against Lloyd's theorem, excluding every non-prime-power $q \le 200$ except $94$ and $166$, as well as all non-prime-power $q \le 600$ whose prime divisors are at most~$11$. Because the Diophantine coefficients depend on~$q$, however, alphabet-by-alphabet searches do not yield a uniform obstruction when~$q$ varies without bound.
 
-This observation leads to effective tests for individual alphabets. Cazorla Garc\'ia~\cite[Thm.~1 and Secs.~4--5]{Cazorla} solves a family of Diophantine equations and tests the surviving lengths against Lloyd's theorem. Among non-prime-power sizes $q\le200$, the method excludes all except $94$ and $166$. It also excludes such sizes up to $600$ when every prime divisor is at most $11$. The coefficient of the Diophantine equation depends on $q$, which limits the direct use of these computations when the alphabet varies.
-
-Lloyd's theorem provides a second way to organize the search. In its arbitrary-alphabet form~\cite[Thm.~1]{Lenstra}, it requires two distinct integral zeros $1\le r<s\le n$ of a quadratic polynomial for radius two. The product satisfies $q^2rs=2V$, so every prime dividing either root divides $2q$. The difference $d=s-r$ obeys the identity of Reuvers~\cite[Lemma~3.2.7(e)]{Reuvers}
+Lloyd's theorem provides a second structural handle valid for arbitrary (possibly nonlinear) codes through the Hamming association scheme. In its arbitrary-alphabet form due to Lenstra~\cite[Thm.~1]{Lenstra}, a nontrivial perfect $2$-code forces a quadratic Lloyd polynomial to have two distinct integral roots $1 \le r < s \le n$ with $q^2 rs = 2V$, so every prime dividing $rs$ divides $2q$. Moreover, the root gap $d = s - r$ obeys the identity of Reuvers~\cite[Lemma~3.2.7(e)]{Reuvers},
 \begin{equation}\label{eq:reuvers}
- q(d^2-1)=2(r+s-3).
+ q(d^2 - 1) = 2(r + s - 3),
 \end{equation}
-Thus the two roots are close relative to their size and draw their primes from a restricted set. Bennett~\cite[Thm.~3 and Sec.~2]{Bennett} exploits these restrictions to obtain finiteness even when only the largest prime divisor of $q$ is bounded.
+which shows that $r$ and $s$ are tightly clustered relative to their magnitude while drawing their prime factors from a restricted set. Bennett~\cite[Thm.~3 and Sec.~2]{Bennett} exploited these two properties to prove finiteness of perfect $2$-codes whenever only the largest prime divisor of~$q$ is bounded. Going further, Sambale~\cite[Thms.~9--10]{Sambale} showed that perfect coverage forces every prime dividing the difference~$d$ itself to divide~$q$, ruling out all alphabets with exactly two distinct prime factors (which resolves both $94 = 2 \cdot 47$ and $166 = 2 \cdot 83$ from~\cite{Cazorla}), and excluded all $6 \le q \le 10^7$ and all $q \ge 6$ with largest prime divisor at most~$19$ via separate computations~\cite[Thms.~18--19]{Sambale}.
 
-The difference itself carries further information. Sambale~\cite[Thms.~9--10]{Sambale} shows that every prime dividing $d$ divides $q$ and rules out alphabet sizes with exactly two distinct prime factors. This covers both exceptions to the $q\le200$ calculation above. Separate computations in the same preprint~\cite[Thms.~18--19]{Sambale} exclude all $6\le q\le10^7$ and all $q\ge6$ with largest prime divisor at most $19$. What restriction survives when both $q$ and its largest prime divisor can grow?
-
-To see how the difference helps in this regime, put
+What uniform arithmetic restriction survives when both $q$ and its largest prime divisor can grow arbitrarily? Forming
 \[
- g=\gcd(r,s),\qquad (a,b,c)=(r,d,s)/g,\qquad P=\rad(abc),
+ g = \gcd(r,s),\qquad (a,b,c) = (r,d,s)/g,\qquad P = \rad(abc),
 \]
-where $\rad(m)$ is the product of the distinct primes dividing $m$. Now $a+b=c$ is a sum of pairwise coprime positive integers and $P\le2q$. This gives a necessary condition in terms of the size of a sum relative to its prime divisors. A superquadratic lower bound on $c$ forces repeated prime factors to account for much of the size of the three terms. Table~\ref{tab:comparison} compares such bounds for the same sum.
+where $\rad(m)$ is the product of the distinct primes dividing~$m$, turns $r + d = s$ into a primitive sum $a + b = c$ of pairwise coprime positive integers with radical $P \le 2q$. Lower bounds on~$c$ in terms of~$P$ measure the $abc$-quality $\log c / \log P$ forced by any hypothetical perfect $2$-code: a superquadratic lower bound compels high prime-power multiplicities to account for most of the size of $a, b, c$. Working uniformly over every alphabet of size $q \ge 6$ (which covers all non-prime-power alphabets while excluding the ternary Golay code at $q = 3$) and any perfect $2$-code with $|C| \ge 2$, we prove both the elementary superquadratic bound
+\[
+ c > \max\!\left\{\frac{P^{9/4}}{520},\ \frac{P^{16/7}}{800}\right\}
+\]
+(Theorem~\ref{thm:elementary}) and the complementary unit-constant bound $c > P^{23/11}$ for every radical size~$P$ (Theorem~\ref{thm:unit}), without assuming linearity of the code, coprimality of~$q$ with~$6$, prior computational exclusions, or the $abc$ conjecture.
 
-\begin{table}[t]
+\subsection{Prior Art, Technical Barriers, and Quantitative Positioning}
+
+To position our bounds quantitatively against prior nonexistence results and primitive-sum estimates (summarized in Table~\ref{tab:comparison}), we address four benchmark questions:
+
+\begin{enumerate}
+  \item \emph{Strongest existing bounds and computational exclusions:}
+  In addition to the fixed-alphabet exclusions of~\cite{Cazorla}, the bounded-largest-prime finiteness of~\cite{Bennett}, and the two-prime and computational exclusions ($q \le 10^7$; largest prime $\le 19$) of~\cite[Thms.~9--10, 18--19]{Sambale}, Sambale established explicit radical bounds on the exact same primitive triple $(a,b,c)$: $c > 0.0018\,P^{3/2}$ for all $q \ge 10$~\cite[Thm.~15]{Sambale}, sharpened to $c > 0.046\,P^2$ for $q \ge 10$ under the coprimality hypothesis $\gcd(q,6) = 1$~\cite[p.~11]{Sambale}. In fact, a uniform quadratic estimate is already implicit in the earlier restrictions across \emph{all} $q \ge 6$: the integer $k = 4(n-2)/q^2$ satisfies $4s > kq(q-1)$, while $g \mid 5k + 1$~\cite[proof of Thm.~12]{Sambale} gives $k/g \ge 1/6$, whence
+  \[
+   \frac{c}{P^2} > \frac{k}{16g}\!\left(1 - \frac{1}{q}\right) \ge \frac{1 - 1/q}{96} > \frac{1}{120}
+  \]
+  without any coprimality condition on~$q$. The true benchmark to surpass uniformly across all $q \ge 6$---including alphabets divisible by high powers of~$2$ and~$3$---is therefore the quadratic exponent~$2$.
+
+  \item \emph{Specific technical barriers---the common divisor $g$ and loss of normalization:}
+  Although every prime dividing $g = \gcd(r,s)$ divides both $q$ and $q - 6$ and thus forces $g = 2^\alpha 3^\beta$, this $3$-smooth factor can still grow linearly with~$k$ (up to $5k + 1$) whenever $q$ carries large powers of $2$ or $3$; imposing $\gcd(q,6) = 1$ in~\cite[p.~11]{Sambale} avoids this difficulty only by forcing $g = 1$. When $g$ is allowed to grow, dividing $(r,d,s)$ by~$g$ to form the primitive triple $(a,b,c)$ can absorb most of the growth of~$k$. Precisely in the critical regime where $P$ is comparable to~$q$ (so $\lambda = 2q/P$ is bounded) while $t = k/g$ stays moderate even as $k$ and $g$ grow together, estimates on the unnormalized roots lose their force after division by~$g$, and the basic support inequality $P \le 2(k+8)b$ still retains the unnormalized parameter~$k$. Separately, elementary superquadratic bounds incur substantial denominators ($520$ and $800$) that limit their effect at moderate~$P$; removing the multiplicative constant requires enclosing every putative violation inside a completely bounded parameter space without importing external alphabet cutoffs.
+
+  \item \emph{New conceptual and analytical ingredients:}
+  Four linked steps overcome these barriers. First, Section~\ref{sec:prelim} gives a self-contained spectral derivation directly from the distance-$1$ and distance-$2$ adjacency matrices of the Hamming scheme, recovering both distinct integral Lloyd roots and the gap divisibility $d \mid q^{n-1}$ for arbitrary nonlinear codes. Writing $X$ and $Y$ for the products of distinct primes at least five dividing $rs$ and $d$, respectively, yields $X \mid k + 8$, $Y \mid k - 1$, $\gcd(X,Y) = 1$, $Y \mid b$, and $P \le 6XY$.
+
+  Second, to prevent $g$ from erasing congruence leverage, Lemma~\ref{lem:targets} normalizes the quadratic identity
+  \[
+   d^2 - (5k+1)^2 = k(q - 25k - 11)
+  \]
+  by dividing by $g^2$ \emph{before} reducing modulo primes. Since $\gcd(g,k) = 1$, both $h = (5k+1)/g$ and $j = (q - 25k - 11)/g^2$ are integers satisfying $b^2 = h^2 + kj$. Because $g = 2^\alpha 3^\beta$ is invertible modulo both $X$ and $Y$, modular reduction places $X$ and $Y$ in separate nonzero integers $169j - 21h^2$ and $h^2 + j$ of size $O(t^2)$ throughout the small-alphabet range $q < k^2$, yielding $P = O(t^4) = O(W^4)$ (with $W = 20c/P^2$) and exponent $9/4$.
+
+  Third, because every prime at least five dividing $d$ divides \emph{both} $q$ and $k - 1$, its \emph{square} divides both terms of the auxiliary integer
+  \[
+   D := 9q - (k-1)(k+8) = (k+8)d^2 - (k-1)(k+9)q,
+  \]
+  while $X \mid D$ directly, giving $XY^2 \mid D$ (Lemma~\ref{lem:targets}). For large alphabets ($q \ge k^2$), $0 < D \le 9q$ already bounds $P \le 11000 W^2$. When $D = 0$ (with $q < k^2$, $k > 1$), the identity $9d^2 - (k-1)^2(k+9) = kD$ makes $m = 3d/(k-1) = \sqrt{k+9}$ integral, and combining $\gcd(g, k-1) \mid 6$ with $\gcd(g, m) \mid 4$ collapses the common divisor to $g \le 24$, again forcing $P < 1152 W^2$. In the remaining range ($q < k^2$, $D \ne 0$), comparing $XY^2 \mid D$ (with $|D| \le 9k^2$) against $Y \le b \le t\sqrt{q/k}$ produces two bounds with opposite $k$-dependence---$P/k < 864t$ and $Pk < 13800^2 t^6 \lambda/2$---whose product eliminates~$k$ cleanly and yields $P^2 < 40^7 W^7$, i.e., $c > P^{16/7}/800$ (Theorem~\ref{thm:elementary}).
+
+  Fourth, to eliminate the constant for all~$P$, Theorem~\ref{thm:unit} first proves unconditionally that $j \ne 0$ for any actual code (as $j = 0$ forces $4s = d(qd-3)$ with $qd - 3 \le 24$, contradicting $q \ge 36$). Any putative violation $c \le P^{23/11}$ then combines with Theorem~\ref{thm:elementary} to force $P^{15/77} < 800$, hence $P^{1/11} < 23$ (since $800^7 < 23^{15}$) and $W < 460$, while $j \ne 0$ converts the upper bound on $|q - 25k - 11|$ into an explicit finite ceiling on~$g$ alongside bounds on $h, k, b$. An exact integer enumeration (Proposition~\ref{prop:search} and the Appendix) tests every surviving tuple and leaves zero candidates, establishing $c > P^{23/11}$ without any prior computational exclusions.
+
+  \item \emph{Sharpness, scope boundaries, and remaining gaps:}
+  The elementary bound $c > P^{16/7}/800$ dominates for large radicals (strictly exceeding $P^{23/11}$ for every $P \ge 23^{11}$ because $800^7 < 23^{15}$), whereas $c > P^{23/11}$ removes the multiplicative denominator across all~$P$. Both theorems apply uniformly to arbitrary (possibly nonlinear) codes over every $q \ge 6$ without coprimality restrictions or $abc$-type conjectures. On the other hand, a hypothetical perfect $2$-code whose primitive triple achieves $abc$-quality $\log c / \log P > 16/7$ (or $> 23/11$ at moderate~$P$) violates neither theorem, so unconditional nonexistence over composite alphabets with three or more distinct prime factors remains open.
+\end{enumerate}
+
+\begin{table}[!t]
 \centering
-\caption{Strict lower bounds on the largest term of the primitive sum}\label{tab:comparison}
-\small
-\begin{tabular}{@{}lll@{}}
+\caption{Comparison of Nonexistence Results and Radical Lower Bounds for Perfect Two-Error-Correcting Codes}\label{tab:comparison}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}X @{}}
 \toprule
-Source & Alphabet condition & Lower bound on $c$\\
+Method / Source & Alphabet Scope & Nonexistence or Primitive-Sum Bound \\
 \midrule
-Sambale~\cite[Thm.~15]{Sambale} & $q\ge10$ & $0.0018P^{3/2}$\\
-Sambale~\cite[p.~11]{Sambale} & $q\ge10$, $\gcd(q,6)=1$ & $0.046P^2$\\
-Theorem~\ref{thm:elementary}, elementary & $q\ge6$ & $\max\{P^{9/4}/520,P^{16/7}/800\}$\\
-Theorem~\ref{thm:unit}, computer-assisted & $q\ge6$ & $P^{23/11}$\\
+Diophantine tests~\cite[Thm.~1, Secs.~4--5]{Cazorla} & Fixed non-prime-power $q \le 200$; or $q \le 600$ (primes $\le 11$) & Excludes all $q \le 200$ except $94, 166$, and all $q \le 600$ with prime divisors $\le 11$ \\
+Close-root method~\cite[Thm.~3, Sec.~2]{Bennett} & Arbitrary $q$, bounded largest prime factor & Finiteness of perfect $2$-codes via restricted primes and~\eqref{eq:reuvers} \\
+Gap support \& search~\cite[Thms.~9--10, 18--19]{Sambale} & Two-prime $q$; $6 \le q \le 10^7$; largest prime $\le 19$ & Proves $\rad(d) \mid q$; excludes all two-prime $q$ (incl.\ $94, 166$), $q \le 10^7$, and largest prime $\le 19$ \\
+Radical bounds~\cite[Thm.~15, p.~11]{Sambale} & $q \ge 10$ (general; and $\gcd(q,6) = 1$) & $c > 0.0018\,P^{3/2}$ ($q \ge 10$); $c > 0.046\,P^2$ ($q \ge 10$, $\gcd(q,6) = 1$) \\
+Uniform quadratic baseline (from~\cite[proof of Thm.~12]{Sambale}) & All $q \ge 6$ (no coprimality condition) & $c > P^2/120$ (from $4s > kq(q-1)$ and $g \mid 5k + 1$) \\
+\midrule
+\textbf{Elementary bounds, Theorem~\ref{thm:elementary} \& Lemma~\ref{lem:targets}} & \textbf{All $q \ge 6$, arbitrary (nonlinear) codes} & \textbf{$c > \max\{P^{9/4}/520,\; P^{16/7}/800\}$ (normalized congruences and squared gap divisibility $XY^2 \mid D$)} \\
+\textbf{Unit-constant bound, Theorem~\ref{thm:unit} \& Proposition~\ref{prop:search}} & \textbf{All $q \ge 6$, arbitrary (nonlinear) codes} & \textbf{$c > P^{23/11}$ for every $P$ (self-contained exact integer search; no prior exclusions or $abc$ conjecture)} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\subsection{Why the common divisor matters}
-There is already a uniform quadratic estimate implicit in the earlier restrictions. The integer $k=4(n-2)/q^2$ satisfies $4s>kq(q-1)$, while $g\mid5k+1$~\cite[proof of Thm.~12]{Sambale} gives $k/g\ge1/6$. For $q\ge6$ we obtain
-\[
- \frac{c}{P^2}>\frac{k}{16g}(1-1/q)\ge\frac{1-1/q}{96}>\frac1{120}.
-\]
-To gain an exponent beyond two, we need additional information precisely when $P$ is comparable to $q$ and $g$ absorbs much of the growth of $k$. A bound on the unnormalized roots can lose this information in passing to the primitive sum.
+\subsection{Main Contributions}
 
-The key step is to normalize the identity
-\[
- d^2-(5k+1)^2=k(q-25k-11)
-\]
-before using the prime restrictions. Since $g$ is coprime to $k$, the quotient $(q-25k-11)/g^2$ is an integer. In the range $q<k^2$, two congruences then place the primes at least five dividing $rs$ and those dividing $d$ in separate nonzero integers of size $O((k/g)^2)$. This gives the exponent $9/4$. The stronger estimate uses the fact that each prime at least five dividing $d$ divides both $q$ and $k-1$. Consequently its square divides both terms of
-\[
- (k+8)d^2-(k-1)(k+9)q=9q-(k-1)(k+8).
-\]
-Every prime at least five dividing $rs$ also divides the right-hand side. Comparing this divisibility with the size of $b=d/g$ gives two bounds with opposite dependence on $k$. Combining them yields the exponent $16/7$.
+Our main results are:
+\begin{itemize}
+  \item \emph{Self-contained spectral and arithmetic reduction (Section~\ref{sec:prelim}):}
+  Directly from perfect coverage by radius-two Hamming balls over any alphabet $q \ge 6$ with $|C| \ge 2$, we derive the two distinct integral Lloyd roots $1 \le r < s \le n$, the gap divisibility $d \mid q^{n-1}$, the parametrization~\eqref{eq:k}--\eqref{eq:roots}, the $3$-smoothness $g = 2^\alpha 3^\beta$, and the disjoint prime-support constraints~\eqref{eq:support}.
+  \item \emph{Normalized congruences and squared gap divisibility (Lemma~\ref{lem:targets}):}
+  Dividing $d^2 - (5k+1)^2 = k(q - 25k - 11)$ by $g^2$ produces exact integers $h = (5k+1)/g$ and $j = (q - 25k - 11)/g^2$ with $b^2 = h^2 + kj$ satisfying $X \mid 169j - 21h^2$, $Y \mid h^2 + j$, and $XY^2 \mid D := 9q - (k-1)(k+8)$ for the prime-support products $X, Y$ of primes at least five in $rs$ and $d$.
+  \item \emph{Uniform superquadratic elementary bounds (Theorem~\ref{thm:elementary}):}
+  Applying Lemma~\ref{lem:targets} across the regimes $q \ge k^2$, $D = 0$ (where $g \le 24$), and $q < k^2$ with $D \ne 0$ proves both $c > P^{9/4}/520$ and $c > P^{16/7}/800$ uniformly for every $q \ge 6$ and arbitrary nonlinear codes, raising the asymptotic quality lower bound to $16/7$.
+  \item \emph{Unit-constant radical bound via exact integer exclusion (Theorem~\ref{thm:unit} and Proposition~\ref{prop:search}):}
+  Proving $j \ne 0$ and reducing any violation $c \le P^{23/11}$ to an explicit bounded domain of $129\,259$ pairs $(g,h)$ and $5\,358\,779$ triples $(g,h,b)$ ruled out by exact integer arithmetic establishes $c > P^{23/11}$ for every radical size~$P$, without prior computational exclusions or any $abc$ hypothesis.
+\end{itemize}
 
-Section~\ref{sec:prelim} derives the needed prime restrictions directly from the partition, including the extra condition on the difference. Section~\ref{sec:elementary} proves the elementary bounds and treats separately the case where the last display vanishes. The larger exponent is most useful for large $P$. For smaller $P$ the constant matters, and Section~\ref{sec:unit} proves $c>P^{23/11}$ by showing that any violation would force $20c/P^2<460$. This bounds the parameters of an exhaustive search described in the Appendix. Neither argument requires earlier computational exclusions or an assumption about the $abc$ conjecture.
+\subsection{Organization}
+Section~\ref{sec:prelim} derives the Lloyd roots, the gap divisibility $d \mid q^{n-1}$, and the prime-support constraints directly from the Hamming-ball partition. Section~\ref{sec:elementary} proves Lemma~\ref{lem:targets} and establishes the elementary bounds $c > \max\{P^{9/4}/520, P^{16/7}/800\}$ (Theorem~\ref{thm:elementary}), treating the large-alphabet, vanishing-$D$, and remaining ranges separately. Section~\ref{sec:unit} proves $j \ne 0$, reduces any violation of $c > P^{23/11}$ to the bounded domain of Proposition~\ref{prop:search}, and establishes Theorem~\ref{thm:unit}. Section~V synthesizes the structural picture and states open problems. The Appendix details the reproducible exact integer enumeration underlying Proposition~\ref{prop:search}.
 
 \section{Preliminaries and Notation}\label{sec:prelim}
 
@@ -266,12 +306,23 @@ For $k\ge8$ the nonvanishing of $j$ yields
 Also $b\le t\sqrt{q/k}<TU$. For $k\le7$ use $g\le5k+1\le36$ and $b<7\cdot4140<TU$. In either range $b\le kB_k/g$, and $h=5t+1/g<2301$. The congruence on $b$ follows from Lemma~\ref{lem:targets}. All three tests of Proposition~\ref{prop:search} follow from Section~\ref{sec:prelim}, a contradiction.
 \end{IEEEproof}
 
-\section{Conclusion}
-Perfect coverage constrains all three terms of the primitive sum. The restriction on the difference is especially useful because the same prime appears in the alphabet size and in $k-1$. Retaining both occurrences makes the elementary lower bound on the quality $\log c/\log P$ approach $16/7$ as $P$ grows. The finite exclusion gives a strict lower bound of $23/11$ for every $P$, including the range where the constants in the elementary estimates are costly.
+\section{Conclusion and Open Problems}
+Perfect coverage by radius-two Hamming balls imposes tight, coupled prime-support constraints on all three terms of the primitive sum $a + b = c$ obtained from the Lloyd roots $r < s$ and their gap $d = s - r$. Whereas unnormalized estimates lose leverage when the $3$-smooth common divisor $g = \gcd(r,s) = 2^\alpha 3^\beta$ grows alongside $k = 4(n-2)/q^2$, dividing $d^2 - (5k+1)^2 = k(q - 25k - 11)$ by $g^2$ prior to congruence reduction separates the primes at least five of $rs$ and $d$ into distinct $O((k/g)^2)$ targets (Lemma~\ref{lem:targets}), already clearing the quadratic barrier to exponent $9/4$. Retaining both occurrences of each prime $p \ge 5$ dividing $d$---in $q$ and in $k - 1$---yields the squared gap divisibility $XY^2 \mid D = 9q - (k-1)(k+8)$, which collapses $g \le 24$ when $D = 0$ and eliminates the unnormalized parameter $k$ when $D \ne 0$, pushing the elementary lower bound on the $abc$-quality $\log c / \log P$ toward $16/7$ uniformly for all $q \ge 6$ (Theorem~\ref{thm:elementary}). Pairing this estimate with the unconditional nonvanishing $j \ne 0$ traps every putative violation of $c > P^{23/11}$ inside the bounded exact integer search of Proposition~\ref{prop:search}, securing a strict unit-constant quality bound above $23/11$ across all radical sizes~$P$ without prior computational exclusions or any $abc$ hypothesis (Theorem~\ref{thm:unit}).
 
-A natural question is whether the full prime powers in the difference yield stronger restrictions. For a prime dividing $d$, the identity $d^2=kq-(k-1)$ couples the multiplicities in $q$ and $k-1$. The present estimate uses only two factors of that prime when it is at least five. Can the additional multiplicities force a larger exponent or reduce the number of parameters needed for the finite exclusion?
+Four concrete open problems stand out beyond the scope of the present theorems:
+\begin{enumerate}
+  \item \emph{Higher prime-power multiplicities in the root gap $d$:}
+  For any prime $p \ge 5$ dividing~$d$, the identity $d^2 = kq - (k-1)$ couples the $p$-adic valuations $v_p(q)$ and $v_p(k-1)$ to $2v_p(d)$; in particular, $v_p(k-1) \ge \min(2v_p(d), v_p(q))$ implies that $p^{2\min(v_p(d), v_p(q))}$ divides $D = (k+8)d^2 - (k-1)(k+9)q$. Lemma~\ref{lem:targets} uses only the squarefree squared factor $Y^2 \mid D$ (two powers of each prime $p \ge 5$ dividing~$d$) and ignores higher powers as well as $2$- and $3$-adic multiplicities. Can incorporating full prime-power valuations in $d, q, k - 1$ push the elementary radical exponent strictly beyond $16/7$ or shrink the search box of Proposition~\ref{prop:search}?
 
-A second question concerns the converse direction. Which primitive sums of quality above $23/11$ can satisfy both the Lloyd identities and the integrality conditions imposed by a perfect partition? The search bounds apply only to violations of the quality inequality. They leave this class of sums, and hence the general existence question, unresolved.
+  \item \emph{Bounding the $3$-smooth common divisor $g = 2^\alpha 3^\beta$ when $D \ne 0$:}
+  In the exceptional case $D = 0$ ($q < k^2$, $k > 1$), the integrality of $m = 3d/(k-1) = \sqrt{k+9}$ pairs $\gcd(g, k-1) \mid 6$ with $\gcd(g, m) \mid 4$ to collapse $g \le 24$, immediately recovering $P = O(W^2)$. For $D \ne 0$, however, $g$ can in principle grow linearly with~$k$, which is the main reason the elementary exponent stalls at $16/7$ and why Theorem~\ref{thm:unit} needs $j \ne 0$ to bound~$g$. Can one establish an unconditional sublinear bound on~$g$ in terms of~$k$ (or~$q$) when $D \ne 0$, improving the radical exponent for alphabets divisible by high powers of $2$ and $3$?
+
+  \item \emph{Characterizing or ruling out residual high-quality primitive triples:}
+  Theorems~\ref{thm:elementary} and~\ref{thm:unit} show that any nontrivial perfect $2$-code over $q \ge 6$ must generate a primitive triple $(a,b,c)$ of quality $\log c / \log P > 23/11$ for all~$P$ and asymptotically at least $16/7$. Which primitive sums in this high-quality regime can simultaneously satisfy the Lloyd identities~\eqref{eq:reuvers}--\eqref{eq:roots}, the sphere-packing divisibility $V \mid q^n$, and the gap support condition $d \mid q^{n-1}$? Because Proposition~\ref{prop:search} bounds only violations of $c > P^{23/11}$, controlling or eliminating solutions above this quality threshold remains the central obstacle to unconditional nonexistence over composite alphabets with three or more distinct prime factors.
+
+  \item \emph{Integrating combinatorial nonnegativity with radical obstructions:}
+  Section~\ref{sec:prelim} extracts the integral Lloyd roots and the gap divisibility $d \mid q^{n-1}$ from the spectral equation of a perfect partition without invoking the full $\{0,1\}$-valuedness of the code indicator~$f$, nonnegativity of the code's Krawtchouk distance distribution, or higher $p$-adic divisibility from $V \mid q^n$. Determining whether combining those combinatorial constraints with Theorems~\ref{thm:elementary}--\ref{thm:unit} rules out new infinite families of composite alphabets with at least three prime factors remains open.
+\end{enumerate}
 
 \appendix
 \section{Reproducing the Finite Exclusion}
