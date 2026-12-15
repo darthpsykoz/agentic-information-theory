@@ -9,6 +9,9 @@ import Mathlib.Topology.Instances.NNReal.Lemmas
 import Mathlib.Tactic.FieldSimp
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.AngularDecay
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinWeights
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinUpperKernel
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinFejerWindow
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentAffineMajorant
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDual
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.JordanEnvelope
@@ -2877,6 +2880,10 @@ run_cmd do
       ``besselKernel_c0, ``entropyTarget_c0, ``entropyKernelIntegrand,
       ``entropyKernelConstant, ``entropyKernelIntegrand_integrable, ``bessel_entropy_kernel_identity,
       ``bessel_entropy_kernel_split, ``bernstein_hat_weight, ``bernstein_weight_tail,
+      ``bernsteinFejerWindow_eq, ``bernsteinFejerWindow_mem_Icc, ``bernsteinFejerWindow_cos_mul,
+      ``bernsteinUpperDensity_dominates, ``bernsteinGridHat_gap_mass,
+      ``bernsteinUpperDensity_gap_mass, ``bernsteinUpperDensity_excess,
+      ``momentNorm_eq_affine_majorant, ``exists_rational_strict_momentNorm_majorant,
       ``witnessIntegral, ``witnessBesselTransform, ``bessel_gap_entropy_pairing,
       ``witnessBesselTransform_continuous, ``witness_gap_iff, ``witness_entropyTarget_spectral,
       ``cosineAngularAverage_spectral_gap_iff, ``cosineAngularAverage_spectral_tail,
