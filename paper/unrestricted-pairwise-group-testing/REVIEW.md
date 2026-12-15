@@ -112,6 +112,12 @@ Crossref records checked for titles, authors, issue dates, pages and DOIs. The t
 - Rechecked the [1959 publisher abstract](https://onlinelibrary.wiley.com/doi/abs/10.1002/j.1538-7305.1959.tb03914.x), Čižikovienė–Skorniakov v1 pp. 4 and 6, and Malinovsky–Skorniakov v1 §1.2, Theorems 1–2 and Comment 1(b), at the links above. Used these restatements for Ungar and Yao–Hwang. Distinguished the final-triple hypothesis in the abstract and explained the finite-size gap left by the first converse. The introduction ties the overlapping-pool example to the proof without implying that the known mean itself is new.
 - **Strongest Case for Rejection.** A known nested optimum and a numerical certificate for tuned scalar parameters could suggest an improvement confined to a recurrence. The argument instead bounds all reachable posteriors of unrestricted trees and determines the exact equality cases. This supports the Full-Paper Preprint target. Correctness 4/5 pending Lean, novelty 5/5, significance 5/5, exposition 4/5. Retain major-update.
 
+### Exposition Polish Pass (2026-12-15)
+
+- Elevated the Abstract, Section I (Introduction), and Section V (Conclusion and Open Problems) to full *IEEE T-IT* exposition standards while keeping Sections II--IV, the Appendix, `references.bib`, and all theorem/lemma/equation/table/citation labels (`labels.json`) 100% intact.
+- Expanded Section I with structured four-point quantitative prior-art positioning, a full-width comparative Table~I (`tabularx`), an explicit conceptual proof roadmap (complement-invariant conditional-support potential, oscillating finite-state correction with auxiliary triple state, and certified interval arithmetic), a dedicated Main Contributions summary, and an Organization paragraph.
+- Expanded Section V with a unified structural synthesis and four concrete open problems strictly aligned with Theorem~1 and Lemmas~1--3 (lower asymptotic cutoff below~$R$, heterogeneous unrestricted priors, optimal continuations after overlapping prefixes, and analytic scalar calibration / lower-prevalence regimes).
+
 ## Known Limitations
 
 The theorem concerns a product prior with a common defect probability and exact recovery. It does not characterize optimal continuations for every possible posterior, solve the unequal-prior problem or locate the lower cutoff for asymptotic optimality. The interval calculation proves only Lemma 3.
