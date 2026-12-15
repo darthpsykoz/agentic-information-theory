@@ -1,5 +1,6 @@
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DigitCounting
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ExactDimension
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.OperationalMeasurability
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.OrthogonalLayers
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ProjectionCollision
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.Quantization
@@ -151,7 +152,8 @@ run_cmd do
       ``quantizedGaussianObservation_lowerBound, ``floorQuantizedGaussian_lowerBound,
       ``realCoordinateDistance_lt_of_floor_eq, ``latticeFloor_collision_probability,
       ``latticeFloor_collision_le_energy, ``entropy_ge_collisionEntropy,
-      ``floorQuantizedEntropy_ge_collisionEntropy, ``floorQuantizedEntropy_ge_log_energy] do
+      ``floorQuantizedEntropy_ge_collisionEntropy, ``floorQuantizedEntropy_ge_log_energy,
+      ``mimoRateAchievable_measurableSet, ``mimoOperationalCapacityDoF_measurable] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
