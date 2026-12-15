@@ -518,8 +518,64 @@ theorem binaryList_operationalZeroRate (hMulti : FixedListCommonSubsequenceBound
     exact hzero
   · exact (binaryFixedList_operationalConsequence hMulti L h).2.1 δ ⟨hδ.1.le,hδ.2⟩
 
+/-- The unconditional fixed-list common subsequence theorem. -/
+theorem fixedListCommon : FixedListCommonSubsequenceBound := by
+  intro j hj
+  obtain ⟨hm,hD,ht,hr,hs,hc,hk,hk',hside,hmaster⟩ := listParameters hj
+  have hne : j ≠ 2 := by omega
+  have hdy : ∃ p q : ℕ, middleFraction j = (p:ℝ)/2^q :=
+    ⟨1,j.log2+1,by simp [middleFraction,one_div]⟩
+  obtain ⟨A,hA⟩ := Rotation.parametric (show 2 ≤ j by omega) hm.1 hm.2 hdy
+    hD ht hr hs (by simp [Rotation.lossRate,hne]) hc hk hk'
+    (by simp [Rotation.lossRate,hne]) hside hmaster
+  refine ⟨A,?_⟩
+  filter_upwards [hA] with n hn C hlen hsize
+  obtain ⟨S,hS,hcard,y,hy,hsub⟩ := hn C hlen hsize
+  refine ⟨S,hS,hcard,y,?_,hsub⟩
+  rw [deletionMargin,ite_eq_right hne]
+  linarith only [hy]
+
+/-- Theorem 3(1), with a uniform threshold in δ for each L ≥ 2. -/
+theorem binaryFixedList_bound (L : ℕ) (hL : 2 ≤ L) :
+    let θ := 1/2-deletionMargin (L+1)
+    (∃ A : ℝ, ∀ᶠ n : ℕ in atTop, ∀ δ ∈ Set.Icc θ 1,
+      (maxDeletionListSize Bool n ⌊δ*(n : ℝ)⌋₊ L : ℝ) ≤ 2^(log2 (n : ℝ)^A)) ∧
+    (∀ δ ∈ Set.Icc θ 1, deletionListRate Bool L δ=0) ∧
+    deletionListThreshold Bool L ≤ θ ∧ θ < 1/2 :=
+  binaryFixedList_operationalConsequence fixedListCommon L hL
+
+/-- Theorem 3(3), operational list size. -/
+theorem binaryList_divergence (κ : ℝ) (hκ : 0 < κ) (hκ' : κ < 1 / 2) :
+    ∃ ε₀ > 0, ∀ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∀ L : ℕ, 1 ≤ L →
+      0 < deletionListRate Bool L (1 / 2 - ε) →
+      κ * Real.log (1 / ε) / Real.log (Real.log (1 / ε)) ≤ (L : ℝ) :=
+  positiveBinaryRate_listSizeLowerBound (binaryList_operationalZeroRate fixedListCommon) κ hκ hκ'
+
+/-- Corollary 1, including both endpoints and all list sizes. -/
+theorem binaryList_shortening (L : ℕ) (hL : 1 ≤ L) (δ : ℝ)
+    (hδ : δ ∈ Set.Icc 0 (1/2-deletionMargin (L+1))) :
+    deletionListRate Bool L δ ≤ 1-δ/(1/2-deletionMargin (L+1)) := by
+  rcases eq_or_lt_of_le hL with he | he
+  · subst L
+    have hθ : 1/2-deletionMargin (1+1) = (1-pairGain)/2 := by
+      norm_num [deletionMargin] <;> ring
+    rw [hθ] at hδ ⊢
+    exact adversarial_deletion_binary_unique_shortening hδ
+  have hp : 0 < 1/2-deletionMargin (L+1) := by
+    rw [deletionMargin,ite_eq_right (by omega)]
+    linarith [listGain_lt_one (show 3 ≤ L+1 by omega)]
+  obtain ⟨⟨A,hA⟩,_,_,hθ⟩ := binaryFixedList_bound L he
+  have h := deletionListRate_le_threshold_line Bool hL hp (by linarith) hδ.1 hδ.2
+    (fun d hd => (zeroDeletionListRate_of_quasipolynomial Bool hL d A
+      (hA.mono fun n hn => hn d ⟨hd.1.le,hd.2.le⟩)).2)
+  have heq : log2 (Fintype.card Bool : ℝ) = 1 := by
+    simp only [Fintype.card_bool,Nat.cast_ofNat,log2]
+    exact div_self (Real.log_pos (by norm_num)).ne'
+  rwa [heq,mul_one] at h
+
 run_cmd do
-  for result in #[``mem_wordsOfLength, ``wordsOfLength_card, ``exists_maxDeletionListSize_code,
+  for result in #[``fixedListCommon, ``binaryFixedList_bound, ``binaryList_divergence, ``binaryList_shortening,
+      ``mem_wordsOfLength, ``wordsOfLength_card, ``exists_maxDeletionListSize_code,
       ``card_le_maxDeletionListSize, ``maxDeletionListSize_le_alphabet_pow,
       ``one_le_maxDeletionListSize, ``maxDeletionListSize_le_prefix_factor,
       ``commonSubsequence_card_le_of_listDecodable, ``nat_sub_floor_le_of_common_length,
