@@ -5,8 +5,7 @@ import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.ProductHypercontractiv
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.ProductMarginal
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.SmallEventHyperplane
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.EntropyInitializationPosterior
-import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.DirectionalEnumerator
-import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.BinomialLowerTail
+import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.DirectionalAsymptotics
 
 /-! Formal components of Reed–Muller achievability on binary-input DMCs. -/
 
@@ -40,7 +39,7 @@ run_cmd do
       ``origin_bit_mutualInfo_le_mean_abs, ``reed_muller_entropy_initialization, ``reed_muller_secondMoment_ge_gap_sq,
       ``sampledDerivative_eq_subspaceDerivative, ``sampledDerivative_compress,
       ``directional_bad_frame_card_le, ``low_weight_derivative_majority, ``rm_low_weight_log_le_directional,
-      ``binomial_cumulative_lower_tail] do
+      ``binomial_cumulative_lower_tail, ``reed_muller_directional_derivative_weight_enumerator] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
