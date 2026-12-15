@@ -40,13 +40,13 @@ tags: [coding-theory, reed-muller-codes, channel-capacity, asymmetric-channels, 
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-Ten of thirteen whole numbered results match. No external theorem enters as a `CITED` hypothesis.
+Eleven of thirteen whole numbered results match. No external theorem enters as a `CITED` hypothesis.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Section II basic sanity ($0 \le P_B \le 1$, nesting, $\dim \RM \le 2^m$, $1 \in \RM(m,0)$) | `InfoTheory.Known.Certificates.ReedMullerCapacityGeneralDmc` (`rmBlockError_nonneg`, `rmBlockError_le_one`, `reedMullerCode_mono`, `finrank_le`, `one_mem_rm_zero`, `finrank_rm_zero`) | `MATCH` |
-| Proposition 1 (basic structure of the Reed–Muller code) | Parts 2 and 3 are verified below. `rm_finrank_le_binomial_sum` gives the dimension upper bound from the generators. Monomial independence and minimum distance remain open in Lean. | `WEAKER` |
-| Proposition 1(2)--(3) ($1 \in \RM(n,r)$ and affine precomposition closure) | `one_mem_rm_zero` and `reedMullerCode_mono` give the all-ones word in every order. `InfoTheory.PaperProofs.ReedMullerGeneralDmc.reedMullerCode_comp_affine` proves closure under every affine map, and `reedMullerOutputLaw_map_translate` checks translation invariance of the actual marginal output law. The full monomial basis and minimum-distance clauses remain open. | `MATCH` (Parts 2 and 3) |
+| Proposition 1 (basic structure of the Reed–Muller code) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.reedMullerMonomialBasis_apply` verifies the actual monomial basis. `reedMuller_finrank_eq_binomial_sum` and `reedMuller_rate_eq_binomial_cdf` give the exact dimension and fair-binomial probability. Parts 2 and 3 are verified below. `reedMuller_minimum_weight` proves the printed nonzero-word weight bound for every order at most the dimension. | `MATCH` |
+| Proposition 1(2)--(3) ($1 \in \RM(n,r)$ and affine precomposition closure) | `one_mem_rm_zero` and `reedMullerCode_mono` give the all-ones word in every order. `InfoTheory.PaperProofs.ReedMullerGeneralDmc.reedMullerCode_comp_affine` proves closure under every affine map, and `reedMullerOutputLaw_map_translate` checks translation invariance of the actual marginal output law. Applying closure also to an affine bijection's inverse gives its action on the code. | `MATCH` (Parts 2 and 3) |
 | Lemma 1(1) & eq. (10) of Lemma 1(2) (gluing involution, fiber cardinality, cross-multiplied joint-mass factorization $M_U M_V = M_{U\cup V} M_{U\cap V}$) | `InfoTheory.Solutions.ReedMullerCapacityGeneralDmcSupport.RestrictionGluing` (`reedMullerCode_glue`, `restrictionFiber_card_mul`, `jointRestrictionMass_mul`) | `MATCH` |
 | Lemma 1(2), marginalization to an arbitrary subset $S$ | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.jointRestrictionProbability_eq_mass` | `MATCH` |
 | Lemma 1(3), conditional factorization for compatible restriction atoms given a positive intersection atom | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.jointRestriction_conditional_factorization` | `MATCH` |
