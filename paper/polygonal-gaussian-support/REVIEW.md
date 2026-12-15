@@ -108,6 +108,12 @@ Additional source checks for Section I
 
 **Build** — Tectonic compiled the revised draft with no overfull boxes, undefined references or citations, or bookmark errors.
 
+### Exposition Polish Pass (2026-12-15, Senior *IEEE T-IT* Exposition Editor)
+
+- Elevated the **Abstract**, **Section I (Introduction)**, and **Section VIII (Discussion and Open Problems)** to flagship full-paper standards while preserving Sections II--VII, Appendix A, all theorem/lemma/corollary/proposition statements, proofs, constants, and labels unchanged.
+- Upgraded `Table~\ref{tab:scope}` into a full-width quantitative prior-art comparison across scalar, rotationally symmetric, general planar, polygonal, and ellipsoidal regimes; articulated the three technical barriers explicitly; added a complete conceptual proof roadmap for the support-hull reduction, edge-adapted contour deformation, uniform pole residues, rescaled boundary maximum principle, degeneration-robust compactness argument, and ellipsoid analysis; and expanded the concluding section into a unified synthesis with four concrete open problems (effective bounds on $N(D,m)$, higher-dimensional polytopes $d\ge 3$, noncircular ellipses/curved planar bodies, and complex/peak-average MIMO extensions).
+- Sharpened the `README.md` plain-language summary and verified clean compilation, strict bibliography checks, and date-stamp consistency with zero errors, warnings, undefined references/citations, or overfull hboxes.
+
 ## Known Limitations / Fatal Weaknesses
 
 The complex proof has no kernel verification. The uniform bound in terms of diameter and vertex count has no explicit upper estimate. No general assertion for smooth noncircular ellipses, higher-dimensional polytopes or exact capacity is made.
