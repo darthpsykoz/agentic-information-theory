@@ -1,3 +1,8 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.VertexInterference
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.UniformSignals
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PairInformation
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ProjectedNoise
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SubspaceFrames
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EffectiveProjection
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DirectTransfer
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PairedSignals
@@ -297,7 +302,17 @@ run_cmd do
       ``continuous_pairSignals, ``pairSignals_distance, ``mimoRestrictedProjection_pairSignals,
       ``ae_linear_surjection, ``effectiveDirect_surjective, ``ae_effectiveDirect,
       ``continuous_synthesize, ``splitChannel_direct, ``splitChannel_cross,
-      ``projectedDirect_synthesize, ``projectedCrossLaw_split] do
+      ``projectedDirect_synthesize, ``projectedCrossLaw_split,
+      ``exists_subspace_frame, ``synthesize_mem, ``exists_receive_frame,
+      ``tinNoiseLaw_receiver, ``tinNoiseLaw_receiver_standard, ``complex_realification_sum,
+      ``projected_realification_apply, ``tinNoiseLaw_projection_reduction,
+      ``orthonormal_rows_dual_sq, ``standardGaussian_charFunDual, ``standardGaussian_map_orthonormal_rows,
+      ``tinNoiseLaw_map_orthonormal_rows,
+      ``compact_map_signal, ``pair_information_lower,
+      ``uniformCube_probability, ``uniformCube_compact_support, ``uniformCube_ae_interior,
+      ``dimensionBall_volume, ``uniformCube_interior_ball, ``uniformCube_exact,
+      ``exists_uniform_signal, ``exists_uniform_signal_zero,
+      ``exactDimensional_dirac_zero, ``vertex_projectedCrossLaw] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
