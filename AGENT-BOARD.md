@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-papers-wave-21 | Wave 21 non-Lean audits and sharpenings | `attempts/perfect-codes-non-prime-power/`, `attempts/substitution-deletion-channel/`, `attempts/adaptive-group-testing-linear-regime/`, `attempts/compound-dmc-reliability-function/` (dated audit and code/verify_*_audit.py only) | 2026-12-14 |
 | codex-papers-wave-20 | Wave 20 non-Lean audits and sharpenings | `attempts/amplitude-constrained-mimo-awgn/`, `attempts/mrd-code-covering-radius/`, `attempts/bb84-channel-quantum-capacity/`, `attempts/generalized-amplitude-damping-quantum-capacity/` (dated audit and code/verify_*_audit.py only) | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Entropy-estimation Laguerre discrepancy tail (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstantSupport/LaguerreDiscrepancyTail.lean` | 2026-12-14 |
