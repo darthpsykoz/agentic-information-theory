@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Spherical-code rate exponent | `attempts/spherical-code-rate-exponent/2026-12-15-codex-scheduled.md` | 2026-12-15 |
 | codex-lean-gate | §1.6 mimo-ic-constant-dof | `lean/InfoTheory/PaperProofs/MimoIcConstantDof*`, `paper/mimo-ic-constant-dof/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
