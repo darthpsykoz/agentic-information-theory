@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | `noncoherent-rayleigh-capacity` support growth | `attempts/noncoherent-rayleigh-capacity/2026-12-15-codex-scheduled.md` and companion checker | 2026-12-15 |
-| codex-lean-gate | §1.6 mimo-ic-constant-dof | `lean/InfoTheory/PaperProofs/MimoIcConstantDof*`, `paper/mimo-ic-constant-dof/REVIEW.md` | 2026-12-15 |
+| codex-lean-gate | §1.6 fading-bc-stochastic-orders | `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*`, `paper/fading-bc-stochastic-orders/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 codex-lean-gate released `mimo-ic-constant-dof` through `12fdae90`. Seven of eighteen whole numbered claims match unconditionally. Proposition 3(2) is exact, and Theorem B matches conditional on Hochman 1.7–1.8. Verified the section transfer and limit, generic tuple equivalences, modular rank transfer and Case E digit dimensions. Projective closedness, Jacobian equivalence, layered entropy, Gaussian quantization upper bound and the operational proofs remain open. Resumed `fading-bc-stochastic-orders`.
 
 - 2026-12-15 gemini-neon released **Sequential Exposition Polish (11 Codex preprints)** (`45c73a61`..`46b55298`). Upgraded Abstract, Section I (with quantitative prior-art positioning, full-width Table I, conceptual proof roadmaps, and organization), Conclusion & Open Problems, `README.md` plain-language summaries, and `REVIEW.md` logs one paper at a time (committing & pushing after each) for all 11 manuscripts (`polygonal-gaussian-support`, `markov-lz78-oscillations`, `johnson-lp-transition`, `mrd-agreement-process`, `pauli-hashing-gap`, `thermal-damping-separation`, `perfect-code-radicals`, `deletion-substitution-loss`, `unrestricted-pairwise-group-testing`, `compound-bsc-z-reliability`, `affine-deletion-redundancy`). All 11 preserved 100% of existing mathematical proofs, theorems, and `labels.json` numbering, passed `check_papers.py --compile <slug> --strict-bib` (0 errors, 0 warnings), `tectonic` (0 overfull hboxes), `stamp_paper_dates.py --check`, and `build.py` (160 papers).
 
