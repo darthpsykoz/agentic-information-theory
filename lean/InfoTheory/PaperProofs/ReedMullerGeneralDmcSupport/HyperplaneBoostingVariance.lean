@@ -52,7 +52,8 @@ private theorem originSign_sq {m r : ℕ} (c : reedMullerCode m r) : originSign 
   unfold originSign
   split <;> norm_num
 
-private theorem expect_one {m r k : ℕ} (W : DMC Bool (Fin k)) :
+/-- The actual positive joint Reed–Muller law has total mass one. -/
+theorem jointExpectation_one {m r k : ℕ} (W : DMC Bool (Fin k)) :
     jointExpectation (m := m) (r := r) W (fun _ => 1) = 1 := by
   classical
   have h := (jointExpectation_ambient W (fun _ : JointState m r k => 1)).trans
@@ -109,7 +110,7 @@ private theorem posterior_hyperplane_energy {n r k : ℕ} (W : DMC Bool (Fin k))
       rw [← sq, mul_pow]
       simp only [S, originSign_sq, mul_one]
     simp_rw [hs]
-    have hOne := expect_one (m := n) (r := r) W
+    have hOne := jointExpectation_one (m := n) (r := r) W
     unfold jointExpectation at hOne ⊢
     simp only [mul_one] at hOne
     rw [← sum_mul, hOne, one_mul]
@@ -232,7 +233,7 @@ theorem two_hyperplane_variance_recursion {n r k : ℕ} (W : DMC Bool (Fin k)) (
   nlinarith only [hFin]
 
 run_cmd do
-  for result in #[``extrinsic_inner_tower, ``two_hyperplane_variance_recursion] do
+  for result in #[``jointExpectation_one, ``extrinsic_inner_tower, ``two_hyperplane_variance_recursion] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

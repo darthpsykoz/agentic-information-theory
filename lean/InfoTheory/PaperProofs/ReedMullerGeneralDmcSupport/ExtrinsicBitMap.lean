@@ -19,7 +19,8 @@ noncomputable def extrinsicOutputMass {m r k : ℕ} (W : DMC Bool (Fin k)) (z : 
   classical
   exact ∑ c : reedMullerCode m r, puncturedAtom W c z
 
-private theorem originBitMass_nonneg {m r k : ℕ} (W : DMC Bool (Fin k)) (z : PuncturedOutput m k) (b : ZMod 2) :
+/-- Origin bit and punctured-output atom masses are nonnegative. -/
+theorem originBitMass_nonneg {m r k : ℕ} (W : DMC Bool (Fin k)) (z : PuncturedOutput m k) (b : ZMod 2) :
     0 ≤ originBitMass (r := r) W z b := by
   unfold originBitMass
   exact sum_nonneg (fun c _ => by split <;> first | exact puncturedAtom_nonneg W c z | exact le_rfl)
@@ -264,7 +265,7 @@ theorem extrinsic_error_indicator_invariant {m r k : ℕ} (W : DMC Bool (Fin k))
   rw [hT]
 
 run_cmd do
-  for result in #[``extrinsicOutputMass_eq_bits, ``extrinsicPosteriorBias_eq_bit_masses,
+  for result in #[``originBitMass_nonneg, ``extrinsicOutputMass_eq_bits, ``extrinsicPosteriorBias_eq_bit_masses,
       ``extrinsic_bit_map_optimal, ``extrinsic_bit_map_formula, ``extrinsic_joint_posterior_invariant,
       ``extrinsic_error_indicator_invariant] do
     let axioms ← Lean.collectAxioms result
