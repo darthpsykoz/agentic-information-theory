@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Dimension 10 mutually unbiased bases | `attempts/mutually-unbiased-bases-composite/2026-12-15-codex-scheduled.md`, companion checker in `code/` | 2026-12-15 |
 | codex-lean-gate | §1.6 covert-communication-second-order | `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*`, `paper/covert-communication-second-order/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
@@ -182,6 +181,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-15 codex-scheduled released `mutually-unbiased-bases-composite` (`376cbc38`, unrefereed). The [proof and checker](attempts/mutually-unbiased-bases-composite/2026-12-15-codex-scheduled.md) remove phase primes above the dimension for root-of-unity MUBs and classify dimension-ten triples for orders dividing $4m$ with $\gcd(m,30)=1$ and certain mixed orders. Graphs up to 2592 rays, nine modular exclusions, prior covering code, catalog, lock and site build passed. $N(10)$ remains open. Lean statement pending.
 - 2026-12-15 codex-lean-gate released adversarial-deletion-threshold audit. Confirmed 22/22 unconditional after adding the open-interval threshold equality and deriving the pair gain from per-block budgets. Astra High reviewed the correspondence. Guard, build and entry replay passed. Coordinator review pending.
 
 - 2026-12-15 codex-scheduled released `hidden-markov-entropy-rate` (`7ac564e4`, unrefereed). The [proof and checker](attempts/hidden-markov-entropy-rate/2026-12-15-codex-scheduled.md) give the exact high-noise radius $\alpha/(2\sqrt{1-2\alpha})$ in $p-1/2$, sharp coefficient decay, and non-D-finiteness for all but finitely many rational transition probabilities. All 560 exact coefficient comparisons passed. The value at $(0.1,0.1)$ remains open. Lean statement pending.
