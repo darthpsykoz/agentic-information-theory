@@ -1,3 +1,5 @@
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.MLReliability
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.RivalError
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellML
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.RivalTail
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.RivalProjection
@@ -228,7 +230,9 @@ run_cmd do
       ``rival_scores, ``zero_score_mass,
       ``restrict_score, ``one_active_projection, ``two_active_projection,
       ``activeRivalTail_le, ``activeRivalTail_crude, ``activeTiltTail_le,
-      ``shellML_error_le, ``shellML_good, ``shellML_failure_le] do
+      ``shellML_error_le, ``shellML_good, ``shellML_failure_le,
+      ``word_miss, ``rival_bound, ``scaled_rival_bound, ``ml_budget,
+      ``binaryRate_large, ``survivor_log, ``shellML_reliability] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
