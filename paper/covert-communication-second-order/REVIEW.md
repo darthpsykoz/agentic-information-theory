@@ -44,11 +44,13 @@ The Lean average-error model uses the paper’s uniform message and shared key, 
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Lemma~\ref{lem:sparse-l2} (Sparse constant-composition $L^2$, TV, and KL comparison) | `finiteTV_le_half_l2_density` proves the exact implication from weighted $L^2$ error to TV for the true likelihood ratios. `binaryShell_ratio_uniform` proves the deterministic ratio bound, including weight zero. The finite KL comparisons below are verified. The composition rates and sharper binary asymptotic estimate remain open. | `WEAKER` |
+| Lemma~\ref{lem:sparse-l2} (Sparse constant-composition $L^2$, TV, and KL comparison) | `finiteTV_le_half_l2_density` proves the exact implication from weighted $L^2$ error to TV for the true likelihood ratios. `binaryShell_ratio_uniform` proves the deterministic ratio bound, including weight zero. The finite KL comparisons below are verified. `binary_shell_l2` and `binary_shell_kl_sharp` verify the binary comparison. The general multi-input composition rates remain open. | `WEAKER` |
 | Lemma~\ref{lem:sparse-l2}(1), finite TV versus weighted $L^2$ comparison | `finiteTV_le_half_l2_density` | `MATCH` |
 | Lemma 1(2), finite continuity inequality with both printed constants | `mul_log_continuity_bound`, `kl_l2_continuity` | `MATCH` |
 | Lemma 1(3), finite KL and chi-square bounds from ratio domination | `kl_le_shellChiSq`, `shellChiSq_le_norm` | `MATCH` |
 | Lemma~\ref{lem:binary-rel} (Binary reliability to $O(1)$: exponential shortfall & ML overlap) | `shellOverlap_moment`, `shellOverlap_moment_le`, `shellOverlap_mgf_eq` and `shellOverlap_mgf_le` establish the exact factorial moments and exponential overlap bound for a uniform rival. Part (1) is verified as detailed below. Part (2) still requires the channel-specific ML estimates and rate calibration. | `WEAKER` |
+| Lemma 1(1), binary sparse comparison | `binary_shell_l2` gives an explicit uniform squared-error constant times $(w/n)^2$, bounds both norms, and controls TV. | `MATCH` (binary case) |
+| Lemma 1(3), sharper binary KL and Pearson asymptotics | `binary_shell_kl_sharp` proves the uniform $n^{-1+\varepsilon}$ upper bound for every fixed $\varepsilon>0$, hence also the $O(n^{-1/2})$ bound. | `MATCH` |
 | Lemma 1(3), deterministic binary likelihood-ratio bound | `binaryShell_density`, `binaryShell_density_exp`, `binaryShell_ratio_finite`, `binaryShell_ratio_uniform` | `MATCH` |
 | Lemma 2(1), exponential and first moments of weight shortfall | `weightShortfall` proves both estimates for every $x\ge1$ on deterministic keyed codes. `weightShortfall_zeroVariance` is unconditional in the zero-dispersion case. | `MATCH` (conditional on `CITED` Petrov, Ch. V, Thm. 3 for positive dispersion) |
 | Lemma 2(2), random overlap and deletion guarantees | `shellOverlap_mgf_le`, `overlapMean_le`, `overlapScore_variance_le`, `overlapBad_sum_le`, `shellExpurgation_failure_le`, `shellExpurgation_survivors` | `MATCH` (overlap and deletion components only) |
@@ -85,6 +87,8 @@ The entry and `ShellRatio`, `ShellExpurgation` and `WeightShortfall` passed the 
 `DensityContinuity` and the entry passed the targeted build, standard-axiom guards and kernel replays. The finite continuity and Pearson bounds apply to arbitrary finite alternatives with a common full-support null law. The Pearson comparison also requires a positive reference alternative. No cited-theorem input is used.
 
 The entry and `ScoreIntervals`, `ShellMoments`, `ShellSeries` and `InverseMoment` passed the targeted build, standard-axiom guards and kernel replays. `reference_inverseMoment` and `shellChiSq_threshold` provide a finite inverse-moment route to the sharper comparison. The only cited premise here is the existing Petrov bound for `ScoreIntervals`.
+
+The entry and `BinaryApproximation` passed the targeted build, standard-axiom guards and individual kernel replays. Lemma 1(3) now matches unconditionally. The sharper binary estimate uses bounded negative moments of the sparse reference likelihood in place of a Hoeffding cutoff.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 

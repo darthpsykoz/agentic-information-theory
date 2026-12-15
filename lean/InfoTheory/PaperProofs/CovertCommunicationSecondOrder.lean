@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.BinaryApproximation
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellSeries
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellMoments
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ScoreIntervals
@@ -208,7 +209,8 @@ run_cmd do
       ``activeScore_cdf, ``activeScore_unitInterval, ``activeScore_unitInterval_of_half, ``activeScore_miss,
       ``binaryShell_secondMoment, ``binaryShell_crossMoment,
       ``binaryReference_secondMoment, ``binaryShell_l2_identity,
-      ``shellSeries_eq, ``shellInclusion_gap, ``shellSeries_le] do
+      ``shellSeries_eq, ``shellInclusion_gap, ``shellSeries_le,
+      ``binary_shell_l2, ``binary_shell_kl_sharp] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
