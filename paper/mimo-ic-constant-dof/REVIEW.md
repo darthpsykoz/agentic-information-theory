@@ -132,7 +132,7 @@ python3 certify_hull.py --r1 6    # former Corollary 4 (WSJ d*, M <= 6); superse
 |---|---|---|
 | Layer bounds | `physical_code_layer_sum_boxes` | Checked for all codes respecting power $P\ge1$ |
 | Direct rate bound | `physical_code_direct_bound` | Checked with the direct covariance condition and a complete transmit frame |
-| Receiver rate bound | `mimo_fano_interference_entropy`, `physical_code_layered_entropy` | The comparison of noisy interference entropy with projected smoothed entropy remains open |
+| Receiver rate bound | `physical_code_receiver_bound_of_entropy_comparison` | The comparison of noisy interference entropy with projected smoothed entropy remains open |
 | Capacity and high-power limit | `upper_dof_of_finite_code_bounds` | Checked assuming the finite-code estimates |
 
 #### Envelope and normalization
@@ -174,6 +174,8 @@ In `MimoFanoEntropy`, `mimoMessageObservation_information_ne_top` proves finiten
 The first rate inequality follows from `physical_code_smoothed_information_le` in `PhysicalCodeInformationBound` and `physical_code_direct_bound` in `PhysicalCodeDirectBound`. They give $(1-P_e)\sum_j\log|\mathcal M_j|\le\sum_\ell L_\ell+nC$ for every positive block length, a complete orthonormal transmit frame and positive smoothing scale satisfying the direct covariance condition. For the other inequality, `mimoCrossUserNoise_reserved_half_blocks` in `MimoCrossNoiseUsers` verifies the noise split with independent user draws. `unconditional_reference_pair_chain` in `UnconditionalPairEntropy` and `conditional_entropy_independent_noise_lower` in `ConditionalNoiseLower` prove the pair chain rule and the contribution of independent noise after coarsening the conditioning variable under the stated moment and divergence bounds. The entry and supports passed kernel replay.
 
 The physical code specialization of Lemma 4 is `physical_code_layered_entropy` in `PhysicalCodeLayeredEntropy`. For the same Gaussian amplitude $\delta>0$ it uses real layer noise variance $\delta^2/2$ and complex input variance $\delta^2$, with a uniform constant from the cited AJN theorem. `mimoCrossPackedMap_noisy` in `MimoCrossPhysical` identifies the combined cross map with the physical sum of noisy cross signals. `physicalNoisyInputLaw_pi` in `MimoPhysicalInputProduct` separates the product of smoothed user laws into independent input and noise blocks. The entry and supports passed kernel replay.
+
+The second rate inequality is reduced by `physical_code_receiver_bound_of_entropy_comparison` in `PhysicalCodeReceiverBound` to $h(\Phi_j^*A_j S_{-j})\le h(\sum_{i\ne j} H_{ji}X_i^n+Z_j^n)+nB$ for all receivers and all codes, with $B$ independent of block length and code. This comparison is an unproved internal premise. `mimoInterferenceLaw_eq_codeInputs` in `MimoCrossCleanLaw` identifies the clean interference law with the image of the independent code inputs. `blockGaussian_entropy_floor` in `GaussianEntropyFloor` bounds the entropy of the Gaussian block from below, including zero dimensions. The entry and supports passed kernel replay.
 
 ### Lemma 4 verification details
 
