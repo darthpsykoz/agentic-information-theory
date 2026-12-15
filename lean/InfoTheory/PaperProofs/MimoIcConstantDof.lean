@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeFrames
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeInput
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ScalarMassSet
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ScalarDigitDimension
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.VertexRate
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.FrameRate
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.VertexInterference
@@ -317,7 +321,12 @@ run_cmd do
       ``exactDimensional_dirac_zero, ``vertex_projectedCrossLaw,
       ``frameInputs_prob, ``frameInterference_prob, ``frame_total_law, ``ae_frame_rate,
       ``vertex_nonpositive_rate, ``vertex_common_direct_sections,
-      ``vertex_configuration_rate, ``vertex_attainable_rate] do
+      ``vertex_configuration_rate, ``vertex_attainable_rate,
+      ``digitLaw_probability, ``scalar_digit_exact_of_hausdorff,
+      ``scalar_exact_positive_mass_set, ``scalar_disjoint_ball_packing, ``scalar_exact_mass_and_packing,
+      ``edgeScalarVectorLaw_prob, ``edgeDigitPair_prob, ``edgeDigitPair_compact, ``edgeDigitPair_exact,
+      ``edgeInput_zero, ``edgeInput_succ, ``edgeInput_prob, ``edgeInput_compact, ``edgeInput_exact,
+      ``exists_edge_nested_frame, ``exists_edge_receive_frame, ``edge_cross_coefficients] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
