@@ -1,3 +1,6 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeDigitWords
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeHighInput
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeRate
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.VectorDigitFamily
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeCross
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ScalarHausdorff
@@ -343,7 +346,13 @@ run_cmd do
       ``scalar_mass_hausdorff_bound, ``scalar_exact_hausdorff_le, ``scalar_digit_exact_lower,
       ``projectedCross_synthesize_matrix, ``projectedCross_synthesize_high, ``edgeHighGain_mem_enumeration,
       ``edgeHighLinear_pack, ``projectedCross_eq_edgeHighLinear, ``projectedCross_eq_edgeHighLinear_of_configuration,
-      ``iidWords_pi, ``vectorDigitLaw_pi_linear] do
+      ``iidWords_pi, ``vectorDigitLaw_pi_linear,
+      ``padded_interference_dimension, ``scalar_digitLaw_compact, ``edge_rate_fixed_gap,
+      ``edge_rate_from_digit_interference,
+      ``edgeHighCoordinates_index, ``edgeHighCoordinates_continuous, ``edgeHighCoordinates_pair,
+      ``edgeHighLaw_prob, ``edgeHighCoordinates_law,
+      ``edgeScalarVectorLaw_digit, ``edgeDigitPair_digit, ``edgePairReorder_append,
+      ``digitSeries_compact_range, ``vectorDigitLaw_words_of_mem] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
