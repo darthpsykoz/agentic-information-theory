@@ -26,6 +26,8 @@ import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairRegularSig
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.RegularityException
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.RegularityLabelLaw
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.RegularityEvent
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.RegularityLabelEvent
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.RegularityDyadicSelection
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SubintervalDeficit
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignatureCount
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignaturePigeonhole
@@ -469,6 +471,13 @@ run_cmd do
       ``regularity_exception_fraction_le, ``regularityFiniteLabel_tail,
       ``regularityIntervalLabelLaw_refine, ``regularityEventMass_diff_le_tv,
       ``regularityEventMass_dyadicMean_diff_le,
+      ``regularityLabelAt_tail_eq, ``regularityIntervalLabelLaw_tail_eq,
+      ``regularityWidth_split, ``regularityBlockStart_child, ``regularityDyadicLabelLaw_refine,
+      ``regularity_sum_children, ``regularityConditionalLabelEntropy_drop,
+      ``regularityGapCount_refine, ``regularityDyadicDensity_nonneg, ``regularityDyadicDensity_refine,
+      ``regularityDyadicDensityPotential_drop, ``regularityConditionalLabelEntropy_antitone,
+      ``regularityDyadicDensityPotential_antitone, ``regularityDyadicDensityPotential_le_one,
+      ``regularityDyadicExceptionalMass_le, ``exists_actual_regularity_depth,
       ``nestedResidual_counts, ``nestedTokenDemandCount, ``thresholdTokenDemandCount,
       ``nestedTokenDemandSandwich, ``thresholdTokenDemandSandwich,
       ``demandUnpairedAt_iff_label, ``mem_observedResidual_iff_label, ``removeCommonPrefix, ``slidingDeficit_eq_total, ``integerIntervalDeficitLipschitz,
