@@ -1920,6 +1920,144 @@ theorem entropyFixedSizeMinimaxRisk_infiniteBudget_upper {ι : Type*} {l : Filte
   rw [mul_pow, Real.sq_sqrt (entropyFixedSizeMinimaxRisk_nonneg hS0)]
   exact hi
 
+private theorem entropyFixedSizeMinimaxRisk_subthreshold_large {ι : Type*} {l : Filter ι}
+    (n S : ι → ℕ) (hn : Tendsto n l atTop) (hS : Tendsto S l atTop)
+    (hbudget : Tendsto (fun i => (n i : ℝ)*Real.log (S i)/S i) l (𝓝 0))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ i in l, (n i : ℝ)*Real.log (S i)/(S i : ℝ) *
+      Real.sqrt (entropyFixedSizeMinimaxRisk (n i) (S i)) ≤ ε := by
+  let A (i : ι) := (n i : ℝ)*Real.log (S i)/(S i : ℝ)
+  let M (i : ι) := (entropyFixedSamplePoissonMean (n i) : ℝ)*Real.log (S i)/(S i : ℝ)
+  have hS' : Tendsto (fun i => (S i : ℝ)) l atTop := tendsto_natCast_atTop_atTop.comp hS
+  have hlog := (Real.tendsto_pow_log_div_mul_add_atTop (1 : ℝ) 0 3 one_ne_zero).comp hS'
+  have hlog' : Tendsto (fun i => Real.log (S i)^3/(S i : ℝ)) l (𝓝 0) := by
+    simp only [one_mul, add_zero] at hlog
+    exact hlog
+  have hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2) l (𝓝 0) := by
+    have h := hbudget.mul hlog'
+    rw [zero_mul] at h
+    apply h.congr
+    intro i
+    change (A i)*(Real.log (S i)^3/(S i : ℝ)) = _
+    unfold A
+    simp only [div_eq_mul_inv]
+    ring
+  have hM : Tendsto M l (𝓝[Set.Ici 0] 0) := by
+    rw [tendsto_nhdsWithin_iff]
+    have hnonneg : ∀ᶠ i in l, 0 ≤ M i := by
+      filter_upwards [hS'.eventually_ge_atTop 1] with i hs
+      exact div_nonneg (mul_nonneg (NNReal.coe_nonneg _) (Real.log_nonneg hs)) (Nat.cast_nonneg _)
+    refine ⟨tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hbudget hnonneg ?_, hnonneg⟩
+    filter_upwards [hS'.eventually_ge_atTop 1] with i hs
+    exact div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (entropyFixedSamplePoissonMean_le _) (Real.log_nonneg hs))
+      (Nat.cast_nonneg _)
+  let t : Set.Ioo (0 : ℝ) 1 := ⟨1/2, by norm_num⟩
+  let k := besselKernel_c0 t.property.1
+  let g : subunitBesselSpan := ⟨k, Submodule.subset_span ⟨t,rfl⟩⟩
+  have hG : (entropyTarget_c0-k) 0 = 0 := by
+    change entropyTarget 0 - besselKernel (1/2) 0 = 0
+    rw [entropyTarget_zero, besselKernel_right_zero, sub_self]
+  have hB : ∀ᶠ i in l, momentNorm (M i) (entropyTarget_c0-g.val) ≤ 0+ε/2 := by
+    have h := (momentNorm_tendsto_zero_of_eval_zero _ hG).comp hM
+    exact (h.eventually (gt_mem_nhds (show 0 < ε/2 by positivity))).mono fun i hi => by
+      change momentNorm (M i) (entropyTarget_c0-k) < ε/2 at hi
+      rw [zero_add]
+      exact hi.le
+  have h := entropyFixedSizeMinimaxRisk_eventually_le_approximation n S hn hS hsmall
+    (show (0 : ℝ) ≤ 0 by rfl) hε g hB
+  filter_upwards [h, hS'.eventually_ge_atTop 1] with i hi hs
+  have hS0 : 0 < S i := by exact_mod_cast (zero_lt_one.trans_le hs)
+  apply le_of_pow_le_pow_left₀ two_ne_zero hε.le
+  rw [mul_pow, Real.sq_sqrt (entropyFixedSizeMinimaxRisk_nonneg hS0)]
+  simpa only [zero_add] using hi
+
+/-- In the sub-threshold regime the actual normalized fixed-size minimax risk tends to zero. -/
+theorem entropyFixedSizeMinimaxRisk_subthreshold {ι : Type*} {l : Filter ι}
+    (n S : ι → ℕ) (hS : Tendsto S l atTop)
+    (hbudget : Tendsto (fun i => (n i : ℝ)*Real.log (S i)/S i) l (𝓝 0)) :
+    Tendsto (fun i => (n i : ℝ)*Real.log (S i)/(S i : ℝ) *
+      Real.sqrt (entropyFixedSizeMinimaxRisk (n i) (S i))) l (𝓝 0) := by
+  let large : Set ι := {i | Real.sqrt (S i : ℝ) < (n i : ℝ)}
+  let l' := l ⊓ 𝓟 large
+  have hS' : Tendsto (fun i => (S i : ℝ)) l atTop := tendsto_natCast_atTop_atTop.comp hS
+  have hnl : Tendsto n l' atTop := by
+    rw [tendsto_atTop]
+    intro b
+    have hroot := Real.tendsto_sqrt_atTop.comp hS'
+    have he := hroot.eventually_ge_atTop (b : ℝ)
+    apply eventually_inf_principal.mpr
+    filter_upwards [he] with i hi hlarge
+    exact_mod_cast (hi.trans ((show Real.sqrt (S i : ℝ) < (n i : ℝ) from hlarge).le))
+  have hSl := hS.mono_left (inf_le_left : l' ≤ l)
+  have hAl := hbudget.mono_left (inf_le_left : l' ≤ l)
+  have hlogSq : Tendsto (fun i => Real.log (S i)^2 / Real.sqrt (S i : ℝ)) l (𝓝 0) := by
+    have hl := Real.tendsto_log_atTop.comp hS'
+    have h := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 2 (1/2) (by norm_num)).comp hl
+    apply h.congr'
+    filter_upwards [hS'.eventually_gt_atTop 0] with i hi
+    change Real.log (S i)^(2 : ℝ)*Real.exp (-(1/2)*Real.log (S i)) = _
+    rw [Real.rpow_two, Real.sqrt_eq_rpow, Real.rpow_def_of_pos hi]
+    simp only [div_eq_mul_inv]
+    rw [← Real.exp_neg]
+    congr 2
+    ring
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  have hlarge := eventually_inf_principal.mp
+    (entropyFixedSizeMinimaxRisk_subthreshold_large n S hnl hSl hAl (show 0 < ε/2 by positivity))
+  have hsmall := hlogSq.eventually (gt_mem_nhds hε)
+  filter_upwards [hS'.eventually_ge_atTop 1, hlarge, hsmall] with i hs hi hlog
+  let r := entropyFixedSizeMinimaxRisk (n i) (S i)
+  let L := Real.log (S i : ℝ)
+  have hs0 : 0 < (S i : ℝ) := zero_lt_one.trans_le hs
+  have hsN : 0 < S i := by exact_mod_cast hs0
+  have hL : 0 ≤ L := Real.log_nonneg hs
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity :
+    0 ≤ (n i : ℝ)*Real.log (S i)/(S i : ℝ) * Real.sqrt r)]
+  by_cases hc : i ∈ large
+  · exact (hi hc).trans_lt (by linarith)
+  · have hc' : (n i : ℝ) ≤ Real.sqrt (S i : ℝ) := le_of_not_gt hc
+    have hroot : Real.sqrt r ≤ L :=
+      (Real.sqrt_le_iff.mpr ⟨hL, entropyFixedSizeMinimaxRisk_le_log_sq hsN⟩)
+    calc
+      _ ≤ (n i : ℝ)*L/(S i : ℝ) * L :=
+        mul_le_mul_of_nonneg_left hroot (by positivity)
+      _ ≤ Real.sqrt (S i : ℝ)*L/(S i : ℝ) * L := by gcongr
+      _ = L^2/Real.sqrt (S i : ℝ) := by
+        field_simp [(Real.sqrt_pos.mpr hs0).ne', hs0.ne']
+        linear_combination L^2 * Real.sq_sqrt hs0.le
+      _ < ε := hlog
+
+/-- The second sub-threshold conclusion in Theorem 1, with the logarithm of the sample size. -/
+theorem entropyFixedSizeMinimaxRisk_subthreshold_log_n {ι : Type*} {l : Filter ι}
+    (n S : ι → ℕ) (hS : Tendsto S l atTop)
+    (hbudget : Tendsto (fun i => (n i : ℝ)*Real.log (S i)/S i) l (𝓝 0)) :
+    Tendsto (fun i => (n i : ℝ)*Real.log (n i)/(S i : ℝ) *
+      Real.sqrt (entropyFixedSizeMinimaxRisk (n i) (S i))) l (𝓝 0) := by
+  have h := entropyFixedSizeMinimaxRisk_subthreshold n S hS hbudget
+  have hS' : Tendsto (fun i => (S i : ℝ)) l atTop := tendsto_natCast_atTop_atTop.comp hS
+  have hlogN (i : ι) : 0 ≤ Real.log (n i : ℝ) := by
+    rcases Nat.eq_zero_or_pos (n i) with hz | hp
+    · simp [hz]
+    · exact Real.log_nonneg (by exact_mod_cast hp)
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
+  · exact Eventually.of_forall fun i => mul_nonneg
+      (div_nonneg (mul_nonneg (Nat.cast_nonneg _) (hlogN i)) (Nat.cast_nonneg _)) (Real.sqrt_nonneg _)
+  · filter_upwards [hS'.eventually_gt_atTop 0,
+      (Real.tendsto_log_atTop.comp hS').eventually_ge_atTop 1,
+      hbudget.eventually (gt_mem_nhds (show (0 : ℝ) < 1 by norm_num))] with i hs hL hb
+    change (n i : ℝ)*Real.log (S i)/(S i : ℝ) < 1 at hb
+    change 1 ≤ Real.log (S i : ℝ) at hL
+    have hNS : (n i : ℝ) ≤ (S i : ℝ) :=
+      (le_mul_of_one_le_right (Nat.cast_nonneg _) hL).trans
+        (by simpa using ((div_lt_iff₀ hs).mp hb).le)
+    have hlog : Real.log (n i : ℝ) ≤ Real.log (S i) := by
+      rcases Nat.eq_zero_or_pos (n i) with hz | hp
+      · simpa only [hz, Nat.cast_zero, Real.log_zero] using (zero_le_one.trans hL)
+      · exact Real.log_le_log (Nat.cast_pos.mpr hp) hNS
+    gcongr
+
 end FixedSizeAchievability
 
 run_cmd do
@@ -1979,7 +2117,9 @@ run_cmd do
       ``entropyFixedSizeMinimaxRisk_laguerre_le,
       ``entropyFixedSizeMinimaxRisk_eventually_le_laguerre,
       ``entropyFixedSizeMinimaxRisk_finiteBudget_upper,
-      ``entropyFixedSizeMinimaxRisk_infiniteBudget_upper] do
+      ``entropyFixedSizeMinimaxRisk_infiniteBudget_upper,
+      ``entropyFixedSizeMinimaxRisk_subthreshold,
+      ``entropyFixedSizeMinimaxRisk_subthreshold_log_n] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
