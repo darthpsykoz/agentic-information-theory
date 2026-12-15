@@ -1884,34 +1884,40 @@ def _join_authors_apa(names):
 
 
 def cite_html(pp, open_=False):
-    """'How to cite' box (text + BibTeX) for a verified paper, or '' otherwise.
+    """'How to cite' box (text + BibTeX) for every manuscript.
 
-    A paper with a Zenodo DOI is cited as its Zenodo record, in Zenodo's own format:
+    A verified paper with a Zenodo DOI is cited as its Zenodo record, in Zenodo's own format:
     'Mergen, G. (2026). Title. Zenodo. https://doi.org/10.5281/zenodo.N'.
+    Verified papers without a DOI and unverified drafts use the IEEE-style preprint format
+    ('Preprint, Agentic Information Theory'); unverified manuscripts are marked as unverified
+    drafts (matching their 'Draft of ...' PDF date stamp) and never claim Lean 4 verification.
     """
-    if not pp.get("verified"):
+    is_verified = bool(pp.get("verified"))
+    date_str = pp.get("verified") or pp.get("last_reviewed") or pp.get("updated")
+    if not date_str:
         return ""
-    d = datetime.date.fromisoformat(pp["verified"][:10])
+    d = datetime.date.fromisoformat(date_str[:10])
     url = f'{SITE_URL}papers/{pp["slug"]}.html'
     authors = pp.get("authors") or [PAPER_AUTHOR]
     first_family = re.sub(r"[^a-z]", "", authors[0].split()[-1].lower()) or "mergen"
     key = first_family + str(d.year) + "-" + pp["slug"]
+    title_bib = " ".join(pp["title_tex"].replace("\\\\", " ").split())
     plain = _plain_title(pp["title_tex"])
     authors_bib = " and ".join(_fmt_author_bib(a) for a in authors)
-    doi = pp.get("zenodo_doi", "")
+    doi = pp.get("zenodo_doi", "") if is_verified else ""
     if doi:
         doi_url = f"https://doi.org/{doi}"
         text = f'{_join_authors_apa([_fmt_author_apa(a) for a in authors])} ({d.year}). {plain}. Zenodo. {doi_url}'
         bib = (f"@misc{{{key},\n"
                f"  author       = {{{authors_bib}}},\n"
-               f"  title        = {{{{{pp['title_tex']}}}}},\n"
+               f"  title        = {{{{{title_bib}}}}},\n"
                f"  month        = {_MON_BIB[d.month - 1]},\n"
                f"  year         = {{{d.year}}},\n"
                f"  publisher    = {{Zenodo}},\n"
                f"  doi          = {{{doi}}},\n"
                f"  url          = {{{doi_url}}}\n"
                f"}}")
-    else:
+    elif is_verified:
         kind = "Note preprint" if pp.get("paper_type") == "note" else "Full-paper preprint"
         has_lean = bool(_paper_lean_modules(pp.get("review_body", "")))
         note_suffix = "; results verified in Lean~4" if has_lean else ""
@@ -1920,11 +1926,27 @@ def cite_html(pp, open_=False):
                 f'{_MON_ABBR[d.month - 1]} {d.day}, {d.year}. [Online]. Available: {url}')
         bib = (f"@misc{{{key},\n"
                f"  author       = {{{authors_bib}}},\n"
-               f"  title        = {{{{{pp['title_tex']}}}}},\n"
+               f"  title        = {{{{{title_bib}}}}},\n"
                f"  howpublished = {{{VENUE_ABBR}}},\n"
                f"  year         = {{{d.year}}},\n"
                f"  month        = {_MON_BIB[d.month - 1]},\n"
                f"  note         = {{{kind}, {d.isoformat()}{note_suffix}}},\n"
+               f"  url          = {{{url}}}\n"
+               f"}}")
+    else:
+        is_archived = pp.get("editorial_status") == "archive-or-delete"
+        draft_label = "archived draft of" if is_archived else "draft of"
+        note_kind = "Archived draft (unverified)" if is_archived else "Draft preprint (unverified)"
+        authors_ieee = _join_authors([_fmt_author_ieee(a) for a in authors])
+        text = (f'{authors_ieee}, “{plain},” {VENUE_ABBR}, '
+                f'{draft_label} {_MON_ABBR[d.month - 1]} {d.day}, {d.year} (unverified). [Online]. Available: {url}')
+        bib = (f"@misc{{{key},\n"
+               f"  author       = {{{authors_bib}}},\n"
+               f"  title        = {{{{{title_bib}}}}},\n"
+               f"  howpublished = {{{VENUE_ABBR}}},\n"
+               f"  year         = {{{d.year}}},\n"
+               f"  month        = {_MON_BIB[d.month - 1]},\n"
+               f"  note         = {{{note_kind}, {d.isoformat()}}},\n"
                f"  url          = {{{url}}}\n"
                f"}}")
     sid = html.escape(pp["slug"])
