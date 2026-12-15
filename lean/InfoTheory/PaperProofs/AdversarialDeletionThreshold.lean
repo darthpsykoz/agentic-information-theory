@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiSignatureCount
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiClock
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.MultiSchedule
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.OperationalRate
@@ -614,7 +615,9 @@ run_cmd do
       ``Rotation.schedule_reservation,
       ``Rotation.schedule_geometry, ``Rotation.event_reservation, ``Rotation.event_order,
       ``Rotation.le_stop_iff, ``Rotation.schedule_valid, ``Rotation.clock_word,
-      ``Rotation.virtual_clock] do
+      ``Rotation.virtual_clock,
+      ``Rotation.credit_digits, ``Rotation.depth_slots, ``Rotation.signature_count,
+      ``Rotation.recorded_permitted, ``Rotation.recorded_signature_count] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
