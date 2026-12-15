@@ -28,6 +28,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PoissonClo
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.EntropyPriorMoments
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.EntropyPriorLimitConverse
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.EntropyTrajectoryLimits
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.EntropyScalingExamples
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
@@ -2717,6 +2718,155 @@ theorem entropyScalingRisk_tendsto_infiniteBudget (n S : ℕ → ℕ)
   unfold entropyScalingRisk
   simp only [Function.comp_apply, sub_add_cancel]
 
+private theorem entropyScalingRisk_infiniteBudget_uniform_asymptotic (n S : ℕ → ℕ)
+    (hn : Tendsto n atTop atTop) (hS : Tendsto S atTop atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2) atTop (𝓝 0))
+    (hbudget : Tendsto (fun i => (n i : ℝ)*Real.log (S i)/S i) atTop atTop) :
+    Tendsto (fun i => entropyScalingRisk n S i -
+      Real.log (n i)/Real.log (S i)*entropyUniformApproximationConstant) atTop (𝓝 0) := by
+  let r := entropyScalingRisk n S
+  let A (i : ℕ) := (n i : ℝ)*Real.log (S i)/S i
+  let b (i : ℕ) := Real.log (n i)/Real.log (S i)
+  let C := entropyUniformApproximationConstant
+  have he := entropyFixedSizeMinimaxRisk_biasDominated_asymptotic n S hn hS hsmall
+    (show 0 < (1 : ℝ) by norm_num) (hbudget.eventually_ge_atTop 1)
+  change Tendsto (fun i => r i-b i*entropyApproximationConstant (A i)) atTop (𝓝 0) at he
+  have hc := (entropyApproximationConstant_tendsto_uniform.comp hbudget).sub (tendsto_const_nhds (x := C))
+  change Tendsto (fun i => entropyApproximationConstant (A i)-C) atTop (𝓝 (C-C)) at hc
+  rw [sub_self] at hc
+  have hS' : Tendsto (fun i => (S i : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop.comp hS
+  have hphase : ∀ᶠ i in atTop, b i ∈ Icc (0 : ℝ) 2 := by
+    filter_upwards [hn.eventually_gt_atTop 0,hS'.eventually_gt_atTop 1,
+      entropyAchievability_sampleSize_eventually_le n S hS hsmall] with i hni hsi hnS
+    have hn0 : 0 < (n i : ℝ) := Nat.cast_pos.mpr hni
+    have hL := Real.log_pos hsi
+    refine ⟨div_nonneg (Real.log_nonneg (by exact_mod_cast hni)) hL.le, ?_⟩
+    unfold b
+    rw [div_le_iff₀ hL]
+    simpa only [Real.log_pow, Nat.cast_ofNat] using Real.log_le_log hn0 hnS
+  have hProd : Tendsto (fun i => b i*(entropyApproximationConstant (A i)-C)) atTop (𝓝 0) := by
+    apply Metric.tendsto_nhds.mpr
+    intro ε hε
+    have ht := Metric.tendsto_nhds.mp hc (ε/2) (by positivity)
+    filter_upwards [ht,hphase] with i hi hp
+    rw [Real.dist_eq, sub_zero] at hi ⊢
+    rw [abs_mul, abs_of_nonneg hp.1]
+    exact (mul_le_mul_of_nonneg_right hp.2 (abs_nonneg _)).trans_lt (by linarith)
+  have h := he.add hProd
+  rw [zero_add] at h
+  apply h.congr
+  intro i
+  change r i-b i*entropyApproximationConstant (A i)+b i*(entropyApproximationConstant (A i)-C) = _
+  change _ = r i-b i*C
+  ring
+
+/-- In the diverging-budget regime the normalized risk has a limit exactly when
+its logarithmic phase has a limit, and their ratio is the infinite-budget constant. -/
+theorem entropyScalingRisk_infiniteBudget_tendsto_iff (n S : ℕ → ℕ)
+    (hn : Tendsto n atTop atTop) (hS : Tendsto S atTop atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2) atTop (𝓝 0))
+    (hbudget : Tendsto (fun i => (n i : ℝ)*Real.log (S i)/S i) atTop atTop) (α : ℝ) :
+    Tendsto (entropyScalingRisk n S) atTop (𝓝 (α*entropyUniformApproximationConstant)) ↔
+      Tendsto (fun i => Real.log (n i)/Real.log (S i)) atTop (𝓝 α) := by
+  refine ⟨fun hr => ?_, entropyScalingRisk_tendsto_infiniteBudget n S hn hS hsmall hbudget⟩
+  let C := entropyUniformApproximationConstant
+  have he := entropyScalingRisk_infiniteBudget_uniform_asymptotic n S hn hS hsmall hbudget
+  have hC : C ≠ 0 := entropyUniformApproximationConstant_pos.ne'
+  have h := (hr.sub he).div_const C
+  change Tendsto _ atTop (𝓝 ((α*C-0)/C)) at h
+  rw [sub_zero, mul_div_cancel_right₀ _ hC] at h
+  apply h.congr
+  intro i
+  change (entropyScalingRisk n S i-(entropyScalingRisk n S i-Real.log (n i)/Real.log (S i)*C))/C = _
+  field_simp [hC] <;> ring
+
+/-- Every existing normalized limit in the diverging-budget regime lies
+between the two extremes in Corollary 1. -/
+theorem entropyScalingRisk_infiniteBudget_limit_mem_Icc (n S : ℕ → ℕ)
+    (hn : Tendsto n atTop atTop) (hS : Tendsto S atTop atTop)
+    (hsmall : Tendsto (fun i => (n i : ℝ)*Real.log (S i)^4/(S i : ℝ)^2) atTop (𝓝 0))
+    (hbudget : Tendsto (fun i => (n i : ℝ)*Real.log (S i)/S i) atTop atTop)
+    {r : ℝ} (hr : Tendsto (entropyScalingRisk n S) atTop (𝓝 r)) :
+    r ∈ Icc entropyUniformApproximationConstant (2*entropyUniformApproximationConstant) := by
+  let C := entropyUniformApproximationConstant
+  have hC : 0 < C := entropyUniformApproximationConstant_pos
+  have he : r/C*C = r := div_mul_cancel₀ _ hC.ne'
+  have hb := (entropyScalingRisk_infiniteBudget_tendsto_iff n S hn hS hsmall hbudget (r/C)).mp (he.symm ▸ hr)
+  have hhi : r/C ≤ 2 := by
+    apply le_of_tendsto hb
+    have hS' : Tendsto (fun i => (S i : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop.comp hS
+    filter_upwards [hn.eventually_gt_atTop 0,hS'.eventually_gt_atTop 1,
+      entropyAchievability_sampleSize_eventually_le n S hS hsmall] with i hni hsi hnS
+    have hn0 : 0 < (n i : ℝ) := Nat.cast_pos.mpr hni
+    change Real.log (n i)/Real.log (S i) ≤ 2
+    rw [div_le_iff₀ (Real.log_pos hsi)]
+    simpa only [Real.log_pow, Nat.cast_ofNat] using Real.log_le_log hn0 hnS
+  have hlo : 1 ≤ r/C := by
+    by_contra h
+    have hε : 0 < (1-r/C)/2 := by linarith
+    have hh := entropyLogRatio_eventually_ge_one_sub n S hn hS (show (0 : ℝ) < 1 by norm_num)
+      hε (hbudget.eventually_ge_atTop 1)
+    have hh' := le_of_tendsto_of_tendsto tendsto_const_nhds hb hh
+    linarith
+  exact ⟨by simpa only [one_mul] using (le_div_iff₀ hC).mp hlo, (div_le_iff₀ hC).mp hhi⟩
+
+/-- The three sample sizes printed in Corollary 1 have their exact normalized limits. -/
+theorem entropyScalingRisk_examples :
+    Tendsto (entropyScalingRisk id id) atTop (𝓝 entropyUniformApproximationConstant) ∧
+    Tendsto (entropyScalingRisk entropyScalingPolynomialSamples id) atTop
+      (𝓝 ((3/2)*entropyUniformApproximationConstant)) ∧
+    Tendsto (entropyScalingRisk entropyScalingNearlyQuadraticSamples id) atTop
+      (𝓝 (2*entropyUniformApproximationConstant)) := by
+  obtain ⟨hLsmall,hLbudget,hLphase⟩ := entropyScalingLinear_limits
+  obtain ⟨hP,hPsmall,hPbudget,hPphase⟩ := entropyScalingPolynomial_limits
+  obtain ⟨hQ,hQsmall,hQbudget,hQphase⟩ := entropyScalingNearlyQuadratic_limits
+  refine ⟨?_, ?_, ?_⟩
+  · simpa only [one_mul] using (entropyScalingRisk_tendsto_infiniteBudget id id
+      tendsto_id tendsto_id hLsmall hLbudget hLphase)
+  · exact entropyScalingRisk_tendsto_infiniteBudget _ id hP tendsto_id hPsmall hPbudget hPphase
+  · exact entropyScalingRisk_tendsto_infiniteBudget _ id hQ tendsto_id hQsmall hQbudget hQphase
+
+/-- Alternation of the two extreme trajectories in the exact nonconvergence example. -/
+noncomputable def entropyScalingAlternatingSamples (S : ℕ) : ℕ :=
+  if Even S then S else entropyScalingNearlyQuadraticSamples S
+
+/-- The alternating trajectory satisfies all stated asymptotic regime hypotheses
+and has no normalized fixed-size entropy minimax risk limit. -/
+theorem entropyScalingRisk_alternating_not_tendsto :
+    Tendsto entropyScalingAlternatingSamples atTop atTop ∧
+    Tendsto (fun S : ℕ => (entropyScalingAlternatingSamples S : ℝ)*Real.log S^4/(S : ℝ)^2) atTop (𝓝 0) ∧
+    Tendsto (fun S : ℕ => (entropyScalingAlternatingSamples S : ℝ)*Real.log S/S) atTop atTop ∧
+    ¬ ∃ r : ℝ, Tendsto (entropyScalingRisk entropyScalingAlternatingSamples id) atTop (𝓝 r) := by
+  obtain ⟨hLsmall,hLbudget,_⟩ := entropyScalingLinear_limits
+  obtain ⟨hQ,hQsmall,hQbudget,_⟩ := entropyScalingNearlyQuadratic_limits
+  have Hn : Tendsto entropyScalingAlternatingSamples atTop atTop := by
+    exact (tendsto_id.if' (p := Even) hQ).congr fun i => by
+      simp [entropyScalingAlternatingSamples]
+  have Hsmall : Tendsto (fun S : ℕ => (entropyScalingAlternatingSamples S : ℝ)*Real.log S^4/(S : ℝ)^2)
+      atTop (𝓝 0) :=
+    (hLsmall.if' (p := Even) hQsmall).congr fun i => by
+      by_cases h : Even i <;> simp [entropyScalingAlternatingSamples,h]
+  have Hbudget : Tendsto (fun S : ℕ => (entropyScalingAlternatingSamples S : ℝ)*Real.log S/S) atTop atTop :=
+    (hLbudget.if' (p := Even) hQbudget).congr fun i => by
+      by_cases h : Even i <;> simp [entropyScalingAlternatingSamples,h]
+  refine ⟨Hn,Hsmall,Hbudget,?_⟩
+  rintro ⟨r,hr⟩
+  let evenSub (i : ℕ) := 2*i
+  let oddSub (i : ℕ) := 2*i+1
+  have hEven : StrictMono evenSub := by intro i j hij; unfold evenSub; omega
+  have hOdd : StrictMono oddSub := by intro i j hij; unfold oddSub; omega
+  have hrEven : Tendsto (entropyScalingRisk entropyScalingAlternatingSamples id ∘ evenSub) atTop
+      (𝓝 entropyUniformApproximationConstant) :=
+    (entropyScalingRisk_examples.1.comp hEven.tendsto_atTop).congr fun i => by
+      simp [entropyScalingRisk, entropyScalingAlternatingSamples, evenSub, even_two_mul]
+  have hrOdd : Tendsto (entropyScalingRisk entropyScalingAlternatingSamples id ∘ oddSub) atTop
+      (𝓝 (2*entropyUniformApproximationConstant)) :=
+    (entropyScalingRisk_examples.2.2.comp hOdd.tendsto_atTop).congr fun i => by
+      simp [entropyScalingRisk, entropyScalingAlternatingSamples, oddSub, Nat.not_even_two_mul_add_one]
+  have h₁ := tendsto_nhds_unique hrEven (hr.comp hEven.tendsto_atTop)
+  have h₂ := tendsto_nhds_unique hrOdd (hr.comp hOdd.tendsto_atTop)
+  linarith only [h₁,h₂,entropyUniformApproximationConstant_pos]
+
 end MinimaxScalingRegimes
 
 run_cmd do
@@ -2788,7 +2938,9 @@ run_cmd do
       ``entropyFixedSizeMinimaxRisk_biasDominated_asymptotic,
       ``entropyCompactBudgetConstant_continuousAt,
       ``entropyScalingLimitPairs_liminf_limsup, ``entropyScalingRisk_tendsto_finiteBudget,
-      ``entropyScalingRisk_tendsto_infiniteBudget] do
+      ``entropyScalingRisk_tendsto_infiniteBudget,
+      ``entropyScalingRisk_infiniteBudget_tendsto_iff, ``entropyScalingRisk_infiniteBudget_limit_mem_Icc,
+      ``entropyScalingRisk_examples, ``entropyScalingRisk_alternating_not_tendsto] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
