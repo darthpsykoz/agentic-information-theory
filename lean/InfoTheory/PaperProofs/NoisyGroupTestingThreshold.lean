@@ -13,6 +13,7 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.VanishingStrongS
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.LocalEvidenceConverse
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.TrimmingSimulator
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.OptimizedDeletionDerivatives
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.InformationRowMean
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
