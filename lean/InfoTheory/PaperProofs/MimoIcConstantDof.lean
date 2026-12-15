@@ -1,3 +1,9 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SurjectiveGaussianDensity
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AjnGeometry
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SurjectiveOrthonormal
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SurjectiveRows
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AjnReferenceLayer
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AjnConditionalBridge
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AjnUncentered
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AjnReferenceBridge
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianFactorDensity
@@ -426,7 +432,14 @@ run_cmd do
       ``gaussian_linear_invertible_le_volume,
       ``gaussian_orthonormal_factor_le_volume,
       ``ajnDensity_eq_of_density, ``ajnEntropy_eq_reference_of_density,
-      ``ajn_uncentered_pointwise, ``ajn_conditional_layer] do
+      ``ajn_uncentered_pointwise, ``ajn_conditional_layer,
+      ``ajnDensity_representation, ``conditionalReferenceEntropy_ae_ajn,
+      ``ajn_reference_conditional_layer,
+      ``surjective_matrix_linearIndependent_rows,
+      ``independent_rows_orthonormal_decomposition,
+      ``product_subspace_map_eq, ``coordinate_product_image, ``ajn_geometry_of_coordinate_cross,
+      ``orthogonal_edge_ajn_geometry, ``coordinateCrossSum_single, ``orthogonal_edge_crossSum_geometry,
+      ``surjective_matrix_gaussian_le_volume, ``surjective_linear_gaussian_le_volume] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
