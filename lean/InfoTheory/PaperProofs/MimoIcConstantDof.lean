@@ -1,3 +1,8 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalCodeDirectBound
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalNoiseLower
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoCrossNoiseUsers
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalCodeInformationBound
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.UnconditionalPairEntropy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalInputInformationBound
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoCrossNoise
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.IndependentNoiseEntropy
@@ -741,7 +746,12 @@ run_cmd do
       ``blockIndependentShift_entropy_ge,
       ``mimoCrossNoiseQuadratures_law, ``mimoCrossNoiseStandard_law, ``mimoCrossNoiseMatrix_apply,
       ``mimoCrossNoise_reserved_half, ``mimoCrossNoise_reserved_half_blocks,
-      ``physical_smoothed_input_information_le] do
+      ``physical_smoothed_input_information_le,
+      ``unconditional_reference_pair_chain,
+      ``mimoUserInputJoint_snd, ``physical_code_smoothed_information_le,
+      ``mimoCrossUserNoiseQuadratures_law, ``mimoCrossUserNoise_reserved_half_blocks,
+      ``conditional_entropy_independent_noise_lower,
+      ``physical_code_direct_bound] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
