@@ -1,3 +1,14 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TupleClosed
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TensorAlgebraic
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TensorEquivalence
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TensorExistence
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TensorExtraction
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TensorDual
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TensorIncidence
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MultiProjective
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConicVanishing
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ProjectiveProjection
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ProjectiveFiber
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AdditiveObservation
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SignalLaw
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.SignalChain
@@ -218,7 +229,18 @@ run_cmd do
       ``independentShiftJoint_information_le,
       ``jointMutualInformation_signal_le,
       ``quantizationGaussianJoint_add_signal,
-      ``additiveObservation_chain, ``additiveObservation_lowerBound] do
+      ``additiveObservation_chain, ``additiveObservation_lowerBound,
+      ``projectiveFiber_separator,
+      ``projective_projection,
+      ``homogeneous_eval_vanish,
+      ``multiProjective_projection,
+      ``tensorLocus_elim,
+      ``finrank_coordinateAnnihilator, ``coordinateAnnihilator_twice,
+      ``subspace_of_minor_tensor,
+      ``exists_minor_tensor,
+      ``tupleSet_tensor_iff,
+      ``tensorLocus_algebraic, ``tensorLocus_conic,
+      ``tuple_closedness, ``generic_exceptional_locus] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
