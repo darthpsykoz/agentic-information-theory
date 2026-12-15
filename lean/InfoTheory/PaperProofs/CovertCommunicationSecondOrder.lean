@@ -1,3 +1,6 @@
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.WeightShortfall
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellExpurgation
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellRatio
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ShellOverlap
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.MixtureExpansion
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.MixtureInverse
@@ -188,7 +191,12 @@ run_cmd do
       ``phi_unique, ``phiRoot_spec, ``phiRoot_one, ``phiRoot_bracket, ``phiRoot_continuous,
       ``phi_remainder, ``mixture_expansions,
       ``binarySupports_card, ``shellOverlap_moment, ``shellOverlap_moment_le,
-      ``shellOverlap_mgf_eq, ``shellOverlap_mgf_le] do
+      ``shellOverlap_mgf_eq, ``shellOverlap_mgf_le,
+      ``binaryShell, ``binaryShell_density, ``binaryShell_density_exp,
+      ``binaryShell_ratio_finite, ``binaryShell_ratio_uniform,
+      ``overlapMean_le, ``overlapScore_variance_le, ``overlapBad_sum_le,
+      ``shellExpurgation_failure_le, ``shellExpurgation_survivors,
+      ``weightShortfall_zeroVariance, ``weightShortfall] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
