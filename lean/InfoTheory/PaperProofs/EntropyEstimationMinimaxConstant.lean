@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.WeightedSpectrum
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.InverseDecay
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.InverseEnvelope
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SpectrumEndpoints
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SpectrumDensity
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.RationalDerivatives
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.RationalPolynomial
@@ -3401,7 +3405,11 @@ run_cmd do
       ``realCosineTail_shrink, ``exists_strictCosineWitness_near, ``exists_smoothCosineWitness_near,
       ``exists_rat_polynomial_Icc,
       ``exists_rat_polynomial_iteratedDeriv_Icc,
-      ``exists_computableSpectrum_Csix] do
+      ``exists_computableSpectrum_Csix,
+      ``spectrum_endpoints,
+      ``inverseEnvelope_integrable,
+      ``bandInverse, ``bandInverse_continuous, ``bandInverse_decay,
+      ``exists_computableSpectrum_weighted] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
