@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.CanonicalPairEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoCrossSplitLaw
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.FlagReceiveFrames
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReverseHullFrameExistence
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalCodeFiniteBounds
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.MimoUserNoiseTranspose
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReverseHullEntropy
@@ -769,7 +773,11 @@ run_cmd do
       ``physical_code_receiver_bound_of_entropy_comparison,
       ``reverse_hull_width_cost, ``reverse_hull_sum,
       ``mimoUserNoise_transpose,
-      ``physical_code_finite_bounds_of_comparison] do
+      ``physical_code_finite_bounds_of_comparison,
+      ``reverse_hull_frames,
+      ``flag_receive_layers_orthogonal, ``flag_receive_frame_orthonormal,
+      ``mimoSmoothedCrossLaw_eq_draw,
+      ``canonical_entropy_eq_positive_reference, ``canonical_pair_entropy_chain] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
