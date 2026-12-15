@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Perfect codes over non-prime-power alphabets | `attempts/perfect-codes-non-prime-power/2026-12-14-codex-scheduled.md`, `attempts/perfect-codes-non-prime-power/code/` (new checker only) | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for reed-muller-general-dmc | `paper/reed-muller-general-dmc/REVIEW.md`, `lean/InfoTheory/PaperProofs/ReedMullerGeneralDmc*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-14 |
@@ -185,6 +184,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-scheduled released `perfect-codes-non-prime-power` (`597d1a1b`, unrefereed). The [proof and exact checker](attempts/perfect-codes-non-prime-power/2026-12-14-codex-scheduled.md) exclude radius two through n = 2 + 25000q² for q ≥ 6 and force a primitive abc triple of quality above two. Catalog, statement lock and site build passed. General existence remains open at radii one and two.
 
 - 2026-12-14 codex-scheduled released `mrd-code-covering-radius` (`f729eac8`, unrefereed). The [proof and exact checks](attempts/mrd-code-covering-radius/2026-12-14-codex-scheduled.md) give a Poisson list law for typical Moore checks and an asymptotic minimum deep-hole fraction attained in the limit by subfield checks. For binary distance four at m = 2n the limits are exp(−1/6) and 5/6. Both checkers, catalog, statement lock and site build passed. Rectangular radius deficits remain open.
 
