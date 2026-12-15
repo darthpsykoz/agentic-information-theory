@@ -1,3 +1,9 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalTriangularShift
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalFlagGeometry
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.PhysicalTriangular
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularCanonical
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalCanonicalEntropy
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerEntropyBridge
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TriangularVariableWeights
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.LayerPhysicalInput
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DependentGaussianEntropy
@@ -538,7 +544,15 @@ run_cmd do
       ``dependentLayerPast_integrable_iff, ``triangular_layers_ajn,
       ``canonicalDensity_representation, ``canonical_dependent_layer_entropy_of_steps, ``canonical_gaussian_layer_entropy_of_steps,
       ``layerPhysicalNoisyLaw_eq_smoothed, ``layerCleanCoordinates_sq_integrable,
-      ``triangular_receiver_step_bounds, ``triangular_layers_variable_ajn] do
+      ``triangular_receiver_step_bounds, ``triangular_layers_variable_ajn,
+      ``layerGaussianCost_eq_log_density, ``layerGaussianCost_integrable, ``layer_canonical_eq_unit_reference,
+      ``layer_conditional_canonical_entropy,
+      ``conditionalReferenceEntropy_eq_canonical_integral,
+      ``triangular_layers_canonical_ajn,
+      ``layerSynthesizeLinear, ``physicalCrossLayerMap, ``physicalHigherLayerShift,
+      ``fin_sum_prefix_of_later_zero, ``physicalCrossLayerMap_apply, ``physicalCross_expansion,
+      ``realFrame_eq_zero_of_lower, ``physicalCrossLayerMap_eq_zero_of_flag, ``physicalCrossLayerMap_diagonal_geometry,
+      ``physicalCross_eq_triangular, ``physicalHigherLayerShift_measurable, ``physicalHigherLayerShift_sq_integrable] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
