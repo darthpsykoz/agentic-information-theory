@@ -19,7 +19,7 @@ private theorem mimoExtendedSumCapacity_le {K M N : ℕ} {H : ConstantMimoChanne
   · exact ENNReal.ofReal_le_ofReal (mimoRateAchievable_sum_le hP h.2)
   · exact zero_le
 
-private theorem mimoExtendedNormalizedCapacity_eventually_bounded {K M N : ℕ}
+theorem mimoExtendedNormalizedCapacity_eventually_bounded {K M N : ℕ}
     (H : ConstantMimoChannel K M N) : ∃ B : ℝ≥0∞, B ≠ ∞ ∧
       ∀ᶠ P : ℝ in atTop, mimoExtendedNormalizedCapacity H P ≤ B := by
   let A := 2 + 2*mimoGainEnergy H
@@ -69,7 +69,7 @@ theorem mimoOperationalCapacityDoF_measurable {K M N : ℕ} :
 
 open Lean in
 run_cmd do
-  for decl in #[``mimoOperationalCapacityDoF_measurable] do
+  for decl in #[``mimoExtendedNormalizedCapacity_eventually_bounded, ``mimoOperationalCapacityDoF_measurable] do
     let extra := (← Lean.collectAxioms decl).filter
       (· ∉ [``propext, ``Classical.choice, ``Quot.sound])
     unless extra.isEmpty do
