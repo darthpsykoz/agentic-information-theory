@@ -2195,20 +2195,19 @@ private theorem planarWitnessFourier_annulus_compact (σ : SignedMeasure ℂ) {b
   intro z hz
   simpa only [Metric.mem_closedBall, dist_zero_right] using (h hz).2
 
-/-- On the plane, band-limited radial mollification retains the strict
-variation bound and any imposed strict second-moment bound, and approaches
-the input in a prescribed bounded continuous pairing. -/
-theorem exists_planarSmoothWitness_near (σ : SignedMeasure ℂ) {b : ℝ} (hb : 1 < b)
+/-- Band-limited planar mollification with the exact variation, moment, and
+pairing controls, allowing nonradial input. Rotation invariance is preserved
+whenever the input has it. -/
+theorem exists_planarFourierWitness_near (σ : SignedMeasure ℂ) {b : ℝ} (hb : 1 < b)
     (hgap : ∀ ξ : ℂ, ‖ξ‖ ≤ b → planarWitnessFourier σ ξ = 0)
-    (hR : ∀ u ξ : ℂ, ‖u‖ = 1 → planarWitnessFourier σ (u*ξ) = planarWitnessFourier σ ξ)
     {P : Prop} {M : ℝ}
     (hM : P → Integrable (fun z : ℂ => ‖z‖^2) σ.totalVariation ∧
       (∫ z, ‖z‖^2 ∂σ.totalVariation) < M)
     {f : ℂ → ℝ} (hf : Continuous f) {C : ℝ} (hC : ∀ z, ‖f z‖ ≤ C)
     {η : ℝ} (hη : 0 < η) :
-    ∃ τ : SignedMeasure ℂ, ∃ g : 𝓢(ℂ,ℝ), ∃ b' B : ℝ,
-      1 < b' ∧ b' < B ∧ τ = (volume : Measure ℂ).withDensityᵥ g ∧
-      (∀ u z : ℂ, ‖u‖ = 1 → g (u*z) = g z) ∧
+    ∃ τ : SignedMeasure ℂ, ∃ b' B : ℝ, 1 < b' ∧ b' < B ∧
+      ((∀ u ξ : ℂ, ‖u‖ = 1 → planarWitnessFourier σ (u*ξ) = planarWitnessFourier σ ξ) →
+        (∀ u ξ : ℂ, ‖u‖ = 1 → planarWitnessFourier τ (u*ξ) = planarWitnessFourier τ ξ)) ∧
       ContDiff ℝ ∞ (planarWitnessFourier τ) ∧
       (∀ ξ : ℂ, ‖ξ‖ ≤ b' → planarWitnessFourier τ ξ = 0) ∧
       (∀ ξ : ℂ, B < ‖ξ‖ → planarWitnessFourier τ ξ = 0) ∧
@@ -2230,7 +2229,6 @@ theorem exists_planarSmoothWitness_near (σ : SignedMeasure ℂ) {b : ℝ} (hb :
   have hgapS := planarWitnessCosineTaper_fourier_gap σ planarWitnessFrequencyMeasure hε.le
     planarWitnessFrequencyMeasure_ae_unit hgap
   have hSm := planarWitnessFrequencyBump_taper_fourier_contDiff σ hε.ne'
-  have hSr := planarWitnessFrequencyBump_taper_fourier_radial σ ε hR
   have hSle : S.totalVariation ≤ σ.totalVariation :=
     planarWitnessTaper_variation_le σ (planarWitnessCosineTaper_continuous _ _).measurable
       (planarWitnessCosineTaper_norm _ _)
@@ -2264,8 +2262,10 @@ theorem exists_planarSmoothWitness_near (σ : SignedMeasure ℂ) {b : ℝ} (hb :
   have hband (ξ : ℂ) (hξ : U < ‖ξ‖) :
       (∫ z, radialWitnessFourierPhase ξ z ∂κ) = 0 :=
     planarWitnessBandKernel_scaled_fourier_zero hδ ((le_max_left _ _).trans_lt hξ)
-  have hrad (u ξ : ℂ) (hu : ‖u‖ = 1) :
+  have hrad (hR : ∀ u ξ : ℂ, ‖u‖ = 1 → planarWitnessFourier σ (u*ξ) = planarWitnessFourier σ ξ)
+      (u ξ : ℂ) (hu : ‖u‖ = 1) :
       planarWitnessFourier τ (u*ξ) = planarWitnessFourier τ ξ := by
+    have hSr := planarWitnessFrequencyBump_taper_fourier_radial σ ε hR
     unfold τ
     rw [planarWitnessConvolution_fourier, planarWitnessConvolution_fourier, hSr _ _ hu]
     unfold κ K
@@ -2280,9 +2280,7 @@ theorem exists_planarSmoothWitness_near (σ : SignedMeasure ℂ) {b : ℝ} (hb :
       exact congrArg (planarWitnessFourier S ξ * ·) (planarWitnessScaleKernel_fourier K δ ξ)
     rw [H]
     exact hSm.mul (planarWitnessBandKernel_fourier_contDiff.comp (by fun_prop))
-  obtain ⟨g, hG, hRg⟩ := planarWitnessFourier_schwartz_density τ hrad hsd
-    (planarWitnessFourier_annulus_compact τ (planarWitnessConvolution_fourier_support S κ hgapS hband))
-  refine ⟨τ, g, L, U, hL, hU, hG, hRg, hsd, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨τ, L, U, hL, hU, hrad, hsd, ?_, ?_, ?_, ?_, ?_⟩
   · intro ξ hξ
     exact (planarWitnessConvolution_fourier S κ ξ).trans (by rw [hgapS ξ hξ, zero_mul])
   · intro ξ hξ
@@ -2296,6 +2294,37 @@ theorem exists_planarSmoothWitness_near (σ : SignedMeasure ℂ) {b : ℝ} (hb :
     change dist (∫ᵛ z, f z ∂<•τ) (∫ᵛ z, f z ∂<•S) < η/2 at hk
     rw [← Real.dist_eq]
     exact (dist_triangle (∫ᵛ z, f z ∂<•τ) (∫ᵛ z, f z ∂<•S) _).trans_lt (by linarith)
+
+/-- On the plane, band-limited radial mollification retains the strict
+variation bound and any imposed strict second-moment bound, and approaches
+the input in a prescribed bounded continuous pairing. -/
+theorem exists_planarSmoothWitness_near (σ : SignedMeasure ℂ) {b : ℝ} (hb : 1 < b)
+    (hgap : ∀ ξ : ℂ, ‖ξ‖ ≤ b → planarWitnessFourier σ ξ = 0)
+    (hR : ∀ u ξ : ℂ, ‖u‖ = 1 → planarWitnessFourier σ (u*ξ) = planarWitnessFourier σ ξ)
+    {P : Prop} {M : ℝ}
+    (hM : P → Integrable (fun z : ℂ => ‖z‖^2) σ.totalVariation ∧
+      (∫ z, ‖z‖^2 ∂σ.totalVariation) < M)
+    {f : ℂ → ℝ} (hf : Continuous f) {C : ℝ} (hC : ∀ z, ‖f z‖ ≤ C)
+    {η : ℝ} (hη : 0 < η) :
+    ∃ τ : SignedMeasure ℂ, ∃ g : 𝓢(ℂ,ℝ), ∃ b' B : ℝ,
+      1 < b' ∧ b' < B ∧ τ = (volume : Measure ℂ).withDensityᵥ g ∧
+      (∀ u z : ℂ, ‖u‖ = 1 → g (u*z) = g z) ∧
+      ContDiff ℝ ∞ (planarWitnessFourier τ) ∧
+      (∀ ξ : ℂ, ‖ξ‖ ≤ b' → planarWitnessFourier τ ξ = 0) ∧
+      (∀ ξ : ℂ, B < ‖ξ‖ → planarWitnessFourier τ ξ = 0) ∧
+      τ.totalVariation univ ≤ σ.totalVariation univ ∧
+      (P → (∫ z, ‖z‖^2 ∂τ.totalVariation) < M) ∧
+      |(∫ᵛ z, f z ∂<•τ) - (∫ᵛ z, f z ∂<•σ)| < η := by
+  obtain ⟨τ, L, U, hL, hU, hrot, hsd, hlow, hhigh, hnorm, hm', hd⟩ :=
+    exists_planarFourierWitness_near σ hb hgap hM hf hC hη
+  have hc : HasCompactSupport (planarWitnessFourier τ) := by
+    apply planarWitnessFourier_annulus_compact (b := L) (B := U) τ
+    apply closure_minimal _ (isClosed_Icc.preimage continuous_norm)
+    intro ξ hξ
+    exact ⟨le_of_not_gt (fun h => hξ (hlow ξ h.le)),
+      le_of_not_gt (fun h => hξ (hhigh ξ h))⟩
+  obtain ⟨g, hg, hRg⟩ := planarWitnessFourier_schwartz_density τ (hrot hR) hsd hc
+  exact ⟨τ, g, L, U, hL, hU, hg, hRg, hsd, hlow, hhigh, hnorm, hm', hd⟩
 
 private theorem signedWitness_pairing_vector (σ : SignedMeasure ℝ≥0)
     {f : ℝ≥0 → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ y, ‖f y‖ ≤ C) :
