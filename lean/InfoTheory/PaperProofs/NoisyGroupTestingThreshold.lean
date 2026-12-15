@@ -17,6 +17,8 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.InformationRowMe
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.ReferenceInformationDensity
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.GlobalInformationConverse
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.SupportCountRate
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.DummyPadding
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.PaddingSparsity
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
@@ -304,6 +306,47 @@ theorem threshold_spex_parameters {θ p β : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ
     (div_lt_iff₀ hf).mpr (hmul.trans_le (mul_le_mul_of_nonneg_left hF hb'.le))
   have hx₀ : 0 < x := (Real.log_pos (by norm_num)).trans_le hx.1
   exact ⟨x,hx,β',hβ',hb',hInf,(spex_local_threshold_iff hθ.1 hθ.2 hp.1 hp.2 hx₀ hb').mpr hd⟩
+
+/-- The printed rate constraint is uniformly below the strong-converse
+budget for every fixed rate above the proposed capacity. -/
+theorem rateBudget_strongConverseSlack {θ p R : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (hR : (1-θ)*threshold θ p/Real.log 2 < R) :
+    ∃ ε ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ n : ℕ in atTop,
+      let k := ⌊(n : ℝ)^θ⌋₊
+      Real.log (n.choose k : ℝ)/Real.log 2/R ≤ (1-ε)*k*Real.log n/threshold θ p := by
+  let B := threshold θ p
+  let b := (1-θ)/Real.log 2
+  have hB : 0 < B := threshold_pos hθ hp
+  have hb : 0 < b := div_pos (sub_pos.mpr hθ.2) (Real.log_pos (by norm_num))
+  have hRB : b*B < R := by simpa [b,B,mul_div_right_comm] using hR
+  have hR₀ : 0 < R := (mul_pos hb hB).trans hRB
+  let ε := (1-b*B/R)/2
+  have hε : ε ∈ Set.Ioo (0 : ℝ) 1 := by
+    have hQ := (div_lt_one hR₀).mpr hRB
+    have hQ₀ := div_pos (mul_pos hb hB) hR₀
+    exact ⟨by dsimp [ε]; linarith,by dsimp [ε]; linarith⟩
+  have hcut : b < R*(1-ε)/B := by
+    apply (lt_div_iff₀ hB).mpr
+    have hEq : R*(1-ε) = (R+b*B)/2 := by
+      dsimp [ε]
+      field_simp
+      <;> ring
+    rw [hEq]
+    linarith
+  have hL : Tendsto (fun n : ℕ => Real.log (n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  refine ⟨ε,hε,?_⟩
+  filter_upwards [(supportCount_bits_normalization hθ).eventually_lt_const hcut,
+    eventually_ge_atTop (1 : ℕ),hL.eventually_ge_atTop 1] with n h hn hLn k
+  have hk : (0 : ℝ) < k := by
+    exact_mod_cast Nat.floor_pos.mpr (Real.one_le_rpow (by exact_mod_cast hn) hθ.1.le)
+  have hpositive := mul_pos hk (zero_lt_one.trans_le hLn)
+  have h' := (div_lt_iff₀ hpositive).mp h
+  apply (div_le_iff₀ hR₀).mpr
+  change Real.log (n.choose k : ℝ)/Real.log 2 <
+    R*(1-ε)/B*((k : ℝ)*Real.log n) at h'
+  convert h'.le using 1
+  ring
 
 open Lean Elab Command in
 run_cmd do
