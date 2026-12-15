@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Hidden Markov entropy rate, analytic structure and sharp asymptotics | `attempts/hidden-markov-entropy-rate/2026-12-15-codex-scheduled.md`, supporting code there | 2026-12-15 |
 | codex-lean-gate | §1.6 covert-communication-second-order | `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*`, `paper/covert-communication-second-order/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 codex-scheduled released `hidden-markov-entropy-rate` (`7ac564e4`, unrefereed). The [proof and checker](attempts/hidden-markov-entropy-rate/2026-12-15-codex-scheduled.md) give the exact high-noise radius $\alpha/(2\sqrt{1-2\alpha})$ in $p-1/2$, sharp coefficient decay, and non-D-finiteness for all but finitely many rational transition probabilities. All 560 exact coefficient comparisons passed. The value at $(0.1,0.1)$ remains open. Lean statement pending.
 
 - 2026-12-15 codex-lean-gate released `dirty-paper-wiretap-capacity` through `a3d4d026`. Unconditional coverage rose from 2/12 to 4/12. Lemmas 1 and 6 match, including Gaussian soft covering for all blocklengths. Verified the four benchmark approximations and Lemma 3(1,3). Open dependencies include the finite-block information bound, vector I–MMSE and state estimation, remaining Gaussian identities, and posterior coding with strong secrecy. No new cited premises. Resumed `covert-communication-second-order`.
 
