@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.InterferenceDimension
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeParameters
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DigitSeparation
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GenericFeasibility
@@ -189,7 +190,10 @@ run_cmd do
       ``power_series_separate, ``digit_separation, ``uniform_digit_entropy,
       ``real_null_of_dimH_zero, ``hochman_interval, ``hochman_specialization,
       ``good_depth, ``good_digit_range, ``choose_contraction, ``edge_window,
-      ``alphabet_dimension, ``gain_log_slack, ``edge_load_bound, ``edge_parameters] do
+      ``alphabet_dimension, ``gain_log_slack, ``edge_load_bound, ``edge_parameters,
+      ``digit_series_summable, ``digit_series_prefix, ``compact_digit_support,
+      ``digit_series_cell_count, ``digit_series_entropy, ``digit_series_dimension,
+      ``interference_dimension_bound, ``edge_interference_slack] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
