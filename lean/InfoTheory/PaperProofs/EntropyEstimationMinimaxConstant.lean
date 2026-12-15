@@ -15,6 +15,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinE
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinUpperBound
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinPeriodization
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinPolynomialDual
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinLowerValue
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentAffineMajorant
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDual
@@ -1286,6 +1287,49 @@ theorem entropyUniformApproximationConstant_le_bernstein {d : ℕ} (hd : 1 ≤ d
     _ = _ := by
       dsimp only [D]
       field_simp [hd0.ne', (show (d : ℝ)+1 ≠ 0 by positivity), (show (d : ℝ)+2 ≠ 0 by positivity)]
+
+/-- The exact lower finite-degree inequality, by periodizing an attaining compact dual pair. -/
+theorem bernstein_le_entropyUniformApproximationConstant {d : ℕ} (hd : 1 ≤ d) :
+    (d : ℝ)^2*bernsteinBestPolynomialError d ≤ entropyUniformApproximationConstant := by
+  obtain ⟨μ,ν,hμ,hν,hm,hpoly,hE⟩ := exists_bernsteinPolynomial_dual_pair d
+  letI := hμ
+  letI := hν
+  have hz (k : ℤ) (hk : k.natAbs ≤ d) : bernsteinCosineMoment μ k = bernsteinCosineMoment ν k :=
+    bernstein_dual_cosine_moment_zero μ ν hpoly k hk
+  let σ := bernsteinPeriodizedSigned (d : ℝ) μ ν
+  let τ := signedRadiusMeasure σ
+  have hv : τ.totalVariation Set.univ ≤ 1 := by
+    change (signedRadiusMeasure σ).totalVariation Set.univ ≤ 1
+    rw [signedRadiusMeasure_totalVariation]
+    exact (bernsteinPeriodizedSigned_variation (d : ℝ) μ ν).trans hm
+  have hτgap : ∀ s ∈ Set.Icc (-1 : ℝ) 1, realSignedCosineTransform τ s = 0 :=
+    bernsteinPeriodizedSigned_gap μ ν hz
+  have hobj : realCosineTail τ 1 = (d : ℝ)^2*bernsteinBestPolynomialError d := by
+    change realCosineTail (signedRadiusMeasure (bernsteinPeriodizedSigned (d : ℝ) μ ν)) 1 = _
+    rw [bernsteinPeriodizedSigned_tail hd μ ν hm hz,
+      ← bernstein_entropy_cosine_moment_tail μ ν hd hz, hE]
+  have hdual : entropyUniformApproximationConstant = sSup (realCosineGapValues 1) := by
+    simpa using entropyUniformApproximationConstant_cosine_gap_scaled (D := 1) zero_lt_one
+  have hb : BddAbove (realCosineGapValues 1) := by
+    rw [realCosineGapValues_one_eq_signed]
+    refine ⟨entropyUniformApproximationConstant, ?_⟩
+    rintro _ ⟨σ',hnorm,hgap,rfl⟩
+    exact witnessEntropyTarget_le_uniformApproximationConstant σ' hnorm hgap
+  rw [hdual]
+  exact le_csSup hb ⟨τ,signedRadiusMeasure_even σ,hv,hτgap,hobj⟩
+
+/-- Theorem 2, the two-sided nonasymptotic Bernstein sandwich for the actual entropy problem. -/
+theorem entropyBernstein_sandwich {d : ℕ} (hd : 1 ≤ d) :
+    (d : ℝ)^2*bernsteinBestPolynomialError d ≤ entropyUniformApproximationConstant ∧
+    entropyUniformApproximationConstant ≤
+      ((d : ℝ)+1)^2*bernsteinBestPolynomialError d+1/(2*(d : ℝ)*((d : ℝ)+2)) :=
+  ⟨bernstein_le_entropyUniformApproximationConstant hd, entropyUniformApproximationConstant_le_bernstein hd⟩
+
+/-- Theorem 2, convergence of the scaled degree error to the actual infinite-budget constant. -/
+theorem entropyBernstein_tendsto :
+    Tendsto (fun d : ℕ => (d : ℝ)^2*bernsteinBestPolynomialError d) atTop
+      (𝓝 entropyUniformApproximationConstant) :=
+  tendsto_of_bernstein_sandwich _ _ (fun _ => entropyBernstein_sandwich)
 
 /-- Actual unit-gap cosine objective values with the finite squared-radius moment budget. -/
 def realCosineGapBudgetValues (a : ℝ) : Set ℝ :=
@@ -2969,7 +3013,12 @@ run_cmd do
       ``bernsteinUnitFejer_fourier, ``bernsteinFejer_modulated_periodization,
       ``bernsteinFejer_periodization_mass, ``bernsteinFejer_cos_periodization,
       ``exists_riesz_pair_compact_mass, ``exists_bernsteinPolynomial_dual_pair,
-      ``bernstein_dual_cosine_moment_zero,
+      ``bernstein_dual_cosine_moment_zero, ``bernsteinPeriodizedMeasure_mass,
+      ``bernsteinPeriodizedMeasure_integral, ``bernsteinPeriodizedMeasure_cosine,
+      ``bernsteinPeriodizedSigned_variation, ``bernsteinPeriodizedSigned_cosine,
+      ``bernsteinPeriodizedSigned_gap, ``bernsteinPeriodizedSigned_tail,
+      ``bernstein_entropy_cosine_moment_tail, ``bernstein_le_entropyUniformApproximationConstant,
+      ``entropyBernstein_sandwich, ``entropyBernstein_tendsto,
       ``bernsteinFejerWindow_eq, ``bernsteinFejerWindow_mem_Icc, ``bernsteinFejerWindow_cos_mul,
       ``bernsteinUpperDensity_dominates, ``bernsteinGridHat_gap_mass,
       ``bernsteinUpperDensity_gap_mass, ``bernsteinUpperDensity_excess,

@@ -222,7 +222,7 @@ private theorem realSignedCosineTransform_map {X : Type*} [MeasurableSpace X]
   exact VectorMeasure.integral_map hφ hc.aestronglyMeasurable
     (signed_integrable_bounded σ (hc.measurable.comp hφ) (fun _ => Real.abs_cos_le_one _))
 
-private theorem signedCosineProfile_eq_integral (σ : SignedMeasure ℝ≥0) (s : ℝ) :
+theorem signedCosineProfile_eq_integral (σ : SignedMeasure ℝ≥0) (s : ℝ) :
     signedCosineProfile σ s = ∫ᵛ y, Real.cos (s*entropyRadius y) ∂<•σ := by
   let J := σ.toJordanDecomposition
   let f (y : ℝ≥0) := Real.cos (s*entropyRadius y)
