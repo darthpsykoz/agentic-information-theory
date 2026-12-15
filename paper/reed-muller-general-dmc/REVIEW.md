@@ -40,7 +40,7 @@ tags: [coding-theory, reed-muller-codes, channel-capacity, asymmetric-channels, 
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-Seven of thirteen whole numbered results match. No external theorem enters as a `CITED` hypothesis.
+Eight of thirteen whole numbered results match. No external theorem enters as a `CITED` hypothesis.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
@@ -57,7 +57,8 @@ Seven of thirteen whole numbered results match. No external theorem enters as a 
 | Theorem 2 (positive-support extension and exact second/fourth moments of the low-dimensional lattice sum) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.exists_jointRestriction_of_productConfig` realizes every positive product restriction. `extendedLatticeComponent_on_joint` and `extendedLatticeComponent_congr` give the fiberwise extension. `lowLatticeSum_moment_eq_product` matches each moment via the span of its indexing subspaces, and `lowLatticeSum_hypercontractive` applies the exact product bound on the original joint law. | `MATCH` |
 | Lemma 4 (symmetry-free extrinsic origin projection $P_{\{0\}} T_n = a_n S$) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.extrinsic_origin_projection` proves the exact identity on the actual positive joint support for $0 \le r \le n$. `jointOrigin_fiber_expectation` factors out the origin channel mass, `uniform_origin_bit` proves fairness by the all-ones involution, and `extrinsicPosterior_tower` verifies the posterior moment identity including null observations. | `MATCH` |
 | Section IV, definition and linear invariance of the extrinsic bit-MAP error (equation `eq:pn-def`) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.extrinsic_bit_map_optimal` proves optimality of the deterministic sign decoder with ties to zero on the actual punctured output. `extrinsic_bit_map_formula` proves $p_n=(1-\E[|T_n|])/2$. `extrinsic_joint_posterior_invariant` and `extrinsic_error_indicator_invariant` prove linear invariance of the posterior and the error indicator used in Lemma 5. | `MATCH` |
-| Lemma 5 (two- and three-hyperplane error recursions) | The three-hyperplane error recursion is proved below. The two-hyperplane variance recursion still needs the averaged-posterior second-moment bound and final ratio. | `WEAKER` |
+| Lemma 5 (two- and three-hyperplane error recursions) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.two_hyperplane_variance_recursion` and `three_hyperplane_error_recursion` prove both recursions on the actual joint Reed–Muller law with the printed hypotheses and constants. | `MATCH` |
+| Lemma 5(1) (two-hyperplane variance recursion) | `two_hyperplane_variance_recursion` proves $a_{n+1}>0$ and the exact $3/4$ ratio contraction for $a_n>0$. It uses the true extrinsic posteriors on two hyperplanes, the origin projection, and Cauchy–Schwarz for their average estimator. | `MATCH` |
 | Lemma 5(2) (three-hyperplane small-error recursion) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.three_hyperplane_error_recursion` proves the exact bound for $1 \le n$ and $4d \le r \le n$ on the actual extrinsic bit-MAP error. `supportProjection_restrict_support` transports conditional expectations to the lower-dimensional joint law, `two_hyperplane_error_product_le` controls each pair, and the finite majority bound closes the recursion. | `MATCH` |
 | Lemma 6 (entropy initialization chain) | Analytic (self-contained proof in Section IV-C) | `NONE` |
 | Theorem 1(1) (extrinsic bit-MAP error decay $2^{-c_0\sqrt{m}\log_2 m}$) | Analytic (self-contained proof in Section IV-C) | `NONE` |
