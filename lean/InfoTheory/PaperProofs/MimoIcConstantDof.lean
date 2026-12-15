@@ -1,3 +1,8 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ScalarHausdorff
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.VectorDigitProduct
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeDigitSums
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ScalarPackingCover
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.VectorDigitLaw
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeFrames
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EdgeInput
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ScalarMassSet
@@ -326,7 +331,14 @@ run_cmd do
       ``scalar_exact_positive_mass_set, ``scalar_disjoint_ball_packing, ``scalar_exact_mass_and_packing,
       ``edgeScalarVectorLaw_prob, ``edgeDigitPair_prob, ``edgeDigitPair_compact, ``edgeDigitPair_exact,
       ``edgeInput_zero, ``edgeInput_succ, ``edgeInput_prob, ``edgeInput_compact, ``edgeInput_exact,
-      ``exists_edge_nested_frame, ``exists_edge_receive_frame, ``edge_cross_coefficients] do
+      ``exists_edge_nested_frame, ``exists_edge_receive_frame, ``edge_cross_coefficients,
+      ``vectorDigitSeries_measurable, ``vectorDigitLaw_probability, ``vectorDigitLaw_compact,
+      ``vectorDigitSeries_linear, ``vectorDigitLaw_map_linear,
+      ``scalar_mass_finite_cover, ``scalar_mass_finite_cover_cost,
+      ``signedGainDigitSums_of_finite, ``complex_sum_signed_digits, ``paddedDigitVectors_card,
+      ``mem_paddedDigitVectors, ``padded_complex_digit_vectors, ``edgePaddedDigitVector_mem,
+      ``iidWords_pair, ``vectorDigitLaw_append,
+      ``scalar_mass_hausdorff_bound, ``scalar_exact_hausdorff_le, ``scalar_digit_exact_lower] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
