@@ -11,6 +11,7 @@ import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.MinimumDistance
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.BitErrorDecay
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.ListMiss
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.WeightShells
+import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.CapacityAchievability
 
 /-! Formal components of Reed–Muller achievability on binary-input DMCs. -/
 
@@ -51,7 +52,9 @@ run_cmd do
       ``eventual_first_phase_endpoint, ``eventual_second_phase_factor, ``eventual_boosting_initialization,
       ``reed_muller_extrinsic_bit_map_error_decay, ``jointState_translate_expectation,
       ``extrinsicHardWord_expected_distance, ``extrinsicHardWord_list_miss_le,
-      ``rm_competitor_shell_sum, ``rm_competitor_shell_sum_zero] do
+      ``rm_competitor_shell_sum, ``rm_competitor_shell_sum_zero, ``rmListDecoder_error_le,
+      ``rmOptimalBlockError_le, ``rmBlockError_eq_decoderRisk, ``reed_muller_map_error_decay,
+      ``reed_muller_uniform_input_achievability] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
