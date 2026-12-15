@@ -1,3 +1,10 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AjnUncentered
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AjnReferenceBridge
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianFactorDensity
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianLinearDensity
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.GaussianLinearMoment
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EntropyTranslation
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.AjnLayer
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothedKLFinite
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReferenceDensity
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothedKL
@@ -411,7 +418,15 @@ run_cmd do
       ``varianceSmoothedConditionalReferenceKL_ne_top_of_bound,
       ``reference_density_entropy, ``bounded_density_reference_kl, ``standard_vector_gaussian_log_density,
       ``standard_vector_gaussian_cost_integrable, ``bounded_density_gaussian_entropy,
-      ``varianceSmoothedConditionalReferenceKL_standard_ne_top] do
+      ``varianceSmoothedConditionalReferenceKL_standard_ne_top,
+      ``ajn_centered_conditional_layer,
+      ``translated_rnDeriv, ``translated_density_entropy, ``translated_ajn_integrable, ``translated_ac,
+      ``translated_second_moment, ``centered_mean_zero, ``ajn_admissible_translate, ``ajn_center_law, ``translated_pi_linear,
+      ``linearMap_coordinate_sq_integrable, ``vectorGaussian_linear_coordinate_sq_integrable,
+      ``gaussian_linear_invertible_le_volume,
+      ``gaussian_orthonormal_factor_le_volume,
+      ``ajnDensity_eq_of_density, ``ajnEntropy_eq_reference_of_density,
+      ``ajn_uncentered_pointwise, ``ajn_conditional_layer] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
