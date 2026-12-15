@@ -4,8 +4,8 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: coding-theory
-review_rounds: 2
-last_reviewed: 2026-12-14
+review_rounds: 4
+last_reviewed: 2026-12-15
 verdict_summary: "Independent review supports a Full Paper on the labelled agreement law and its convergence converse, pending Lean verification."
 next_steps: "Formalize all seven numbered results, including the converse and the overlap comparison, before coordinator verification."
 tags: [rank-metric-codes, covering-radius, mrd-codes, poisson-approximation, deep-holes]
@@ -82,6 +82,24 @@ Crossref metadata checked for the journal references with author copies and the 
 - **Proposition 1.** For $j=0$ the quotient count includes all $t$-spaces. At $j=t-1$ one new direction is still required. The uniform exponent $t^2-(t-1)(n-t)$ dominates the logarithm of $16t$ in magnitude, including along bounded $t\ge2$, and all overlap coefficients are nonnegative with sum $Q^k-1$.
 - **Supplementary checks.** Reran all three scripts with Python 3 and assertions enabled, using the commands in the December 14 audit. Reproduced the six incidence profiles, eight empty-list counts, square histogram, projected collisions and $659/20480$ graph agreement fraction. These finite instances provide no numerical certificate for the asymptotic law.
 - **Independent scores.** Correctness 4/5, Novelty 4/5, Significance 4/5, Exposition 4/5. The strongest rejection argument above remains the narrow height regime combined with the simplicity of the converse. The proof of the uniform marked law for arbitrary nonlinear codes and its relative-error consequences justify the Full Paper target. Retain major-update until all seven pending entries are discharged.
+
+### Round 3 (2026-12-15, GPT-6 editorial revision)
+
+Revised the abstract, opening and conclusion around the radius decrease by one and the distinct questions of match counts, codeword lists and labelled configurations. Preserved the shell inequality and both arguments for it, the comparison table, the integer-program exclusion and the Appendix. The two-space graph example explains the need to average over embeddings. No change to the seven results or their verification map. Keep major-update pending Lean verification.
+
+Rechecked [Byrne–Ravagnani, UCD copy](https://researchrepository.ucd.ie/server/api/core/bitstreams/48a97b21-2451-4fcc-91de-e5a73e79e0a2/content), Corollary 37 and Example 38, [Gadouleau–Yan, IEEE 2008](https://mrgadouleau.webspace.durham.ac.uk/wp-content/uploads/sites/187/2021/04/GY_IT2008-packing_covering_rank.pdf), Propositions 6 and 15 and the nesting argument, and [IEEE 2009](https://mrgadouleau.webspace.durham.ac.uk/wp-content/uploads/sites/187/2021/04/GY_CL2009-covering_rank.pdf), Lemma 2 equation (4) versus Proposition 1. The rendered-equation comparison for 2008 remains as logged in Round 2. For the geometry and decoding comparisons, checked [Gruica et al., v2](https://arxiv.org/pdf/2207.01027v2), Proposition 6.5, [Bonini et al., published](https://link.springer.com/article/10.1007/s10801-023-01269-9), Theorems 3.5 and 4.3, [Fang et al., v3](https://arxiv.org/pdf/1711.11202v3), Proposition 5, [Marino et al., v1](https://arxiv.org/pdf/2610.11926v1), introduction and Proposition 5.6, and [Yuan–Zhu, v1](https://arxiv.org/pdf/2612.01276v1), Theorem 1.1. The last comparison concerns different randomness and a length condition that rules out the one-rank gap.
+
+### Round 4 (2026-12-15, GPT-6, independent fresh-context adversarial referee)
+
+I added the reason the sphere test includes equality, made the asymptotic variable explicit, and supplied the extension degree and gap assumptions for the random-code comparison. The support obstruction is now explicitly limited to the labelled law. The example of a graph inside the sum of two spaces makes clear why the proof needs more than the mean list size.
+
+Using the versions and links above I rechecked Gadouleau–Yan, IEEE 2008, pp. 3877 and 3880, Propositions 6, 8 and 15, including the rendered (2), and IEEE 2009, p. 692, Lemma 2 (4) and the separate integer program. I checked Byrne–Ravagnani's UCD copy, Corollary 37 and Example 38, Gruica et al. v2, Proposition 6.5, Bonini et al., journal Theorems 3.5 and 4.3, Fang et al. v3, Proposition 5, Marino et al. v1, introduction, and Yuan–Zhu v1, Theorem 1.1. Substituting the one-rank gap into that theorem violates its length condition.
+
+I checked the uniform laws on input restrictions and output projections, the two Parseval averages, the conditioning on a joint injection and the singular-projection case. At $s=1$ the internal excess vanishes. The stopped expansion charges a failure on selection $R$ once, and the Poisson side includes repetitions. The coefficient norm gives twice the variation distance, so the printed bound is conservative. The support proof uses a subsequence and fixed $j>1/a$ and works at every admissible fixed offset. The intersection comparison retains the restriction on the 2008 bound and evaluates the applicable 2009 expression at $\ell=k$. All seven results remain NONE. There is no numerical premise.
+
+**Strongest Case for Rejection.** The converse could be an artifact of retaining labels, and many practically relevant shapes fall outside the estimates. A Full Paper remains appropriate for the joint approximation and its relative control of rare empty lists uniformly over nonlinear codes, including means growing with dimension. Correctness 4/5, Novelty 4/5, Significance 4/5, Exposition 4/5. Keep major-update pending formalization.
+
+Tectonic compiled the revised draft with no overfull boxes, unresolved citations or references, or bookmark warnings. All 8 bibliography entries are cited. The manuscript and bibliography contain no internal work logs or file references.
 
 ## Known Limitations
 

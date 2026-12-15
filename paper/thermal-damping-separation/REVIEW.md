@@ -5,8 +5,8 @@ human_contributors: []
 authors: ["Gökhan Mergen"]
 target_venue: "Full-Paper Preprint"
 category: quantum-info
-review_rounds: 2
-last_reviewed: 2026-12-14
+review_rounds: 4
+last_reviewed: 2026-12-15
 verdict_summary: "The all-bath separation and finite-block ordering survived independent review and merit a full paper pending formalization."
 next_steps: "Formalize the analytic results and independently replay and audit all modules before validation."
 tags: [quantum-capacity, generalized-amplitude-damping, coherent-information, superadditivity]
@@ -93,6 +93,24 @@ Journal PDFs were used where accessible. Other equation and theorem numbers in t
 - **Originality & Technical Novelty 4/5.** Searched for generalized amplitude damping, coherent information, diagonal optimization, temperature order, superadditivity, permutation-invariant thresholds and independent X–Z error thresholds. The inspected work does not give the uniform comparison or strict finite-block ordering. Added the more recent reported symmetric benchmarks, with neither preprint used as a premise.
 - **Significance & Scope 4/5.** The quantified separation over a continuum and the equality argument for all finite lengths support Full-Paper depth. The exact threshold and a useful rate remain open.
 - **Clarity, Conciseness & Exposition 4/5.** Rechecked the primary-source locators, the front matter, abstract, table, bibliography, and the disclosure of independent AI review. Recommend retaining `major-update` pending formalization and independent kernel checks.
+
+### Round 3 (2026-12-15, GPT-6, editorial revision)
+
+Revised the opening around the exact ground-state comparison, the obstacle at pure inputs and the sign of the entropy integrand. Distinguished varying the bath at fixed damping from varying it at fixed $K$. Preserved the open upper endpoint of the guaranteed interval, the better pointwise numerical thresholds at symmetry and the limited scope of strict temperature ordering. The conclusion separates the affinity condition from the finite prefactor and asks what happens when the witnessing length grows. No analytic result or verification status changed.
+
+Added Giovannetti and Fazio, [quant-ph/0405110v3](https://arxiv.org/pdf/quant-ph/0405110v3), §III.1, (26)–(27), (35)–(36) and the following low-transmissivity discussion. Their retention is $1-g$. The [APS record](https://doi.org/10.1103/PhysRevA.71.032314) identifies the publication, with full text accessed via the author version. Rechecked the published PDFs linked above for Khatri et al., Proposition 2 and (204), García-Patrón et al., p. 210501-4, and Bausch and Leditzky, §4.1, Fig. 3 and Table 1. Revisited the numerical classification near Fig. 8 of García-Patrón et al. v2 and the reported vectors in Bhalerao and Leditzky v1, Table 4. Checked Fern and Whaley v3, pp. 6–7, Agarwal et al. v2, §4.2, and Huang et al. v1, Appendix A.11 for the quoted symmetric benchmarks using the versioned URLs in the source table. These are reported comparisons only.
+
+### Round 4 (2026-12-15, GPT-6, independent fresh-context adversarial referee)
+
+I restricted the sign-change description to mixed inputs and strictly positive damping below one half. Pure inputs give the zero function. I made the positive bath domain of the strict threshold statement explicit, quantified the symmetry in the reported nine-copy example, specified the nine rounds of five-qubit concatenation and corrected the accent in the Épi title.
+
+I checked the versions linked above, including Giovannetti–Fazio v3, (35)–(36), Khatri et al., journal Proposition 2 and (204), García-Patrón et al., journal p. 210501-4 and v2 (29)–(36), Bausch–Leditzky, published §4.1, Fig. 3 and Table 1, and Bhalerao–Leditzky v1, Table 4. I rechecked Fern–Whaley v3, pp. 6–7, Agarwal et al. v2, §4.2, Huang et al. v1, Appendix A.11, Devetak v6, Proposition 7, Hayden et al. v2, Theorem 6 and Audenaert et al. v1, Proposition 2. The symmetric values are reported benchmarks. The interval claim relies only on the calculations in the paper and established results.
+
+I checked the uniform Choi bound at fixed length, the mixed limit at the first zero and the alternating signed sum that rules out equality in strong subadditivity. The spectral table gives two independent binary laws including at a repeated root. The comparison on the negative side of the sign change has the correct direction, and clipping the odds leaves the symmetric optimum at population one half. The environment estimate needs even length for nonnegativity in Fourier inversion. The two affinities give a strict test at interior letters after taking an endpoint limit. The general interval excludes its right endpoint. I reran the mapped checker, confirming the rational bracket, width and the strict lower bound $2^{-287}$ at length 1700. Only the scalar tests have NUMERIC coverage.
+
+**Strongest Case for Rejection.** Diagonal optimization was previously asserted, numerical examples already existed and the symmetric guarantee is weaker than published code points. The all-bath quantitative separation and independent strict finite-length ordering support Full Paper scope. Correctness 4/5, Novelty 4/5, Significance 4/5, Exposition 4/5. Keep major-update pending formalization.
+
+Tectonic compiled the revised draft with no overfull boxes, unresolved citations or references, or bookmark warnings. All 12 bibliography entries are cited. The manuscript and bibliography contain no internal work logs or file references.
 
 ## Known Limitations
 

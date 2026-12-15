@@ -32,7 +32,7 @@
 \thanks{\raggedright G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
 AI agents assisted with preparation and independent review. Interval arithmetic certifies the scalar inequalities. Lean~4 verification is pending.
 Companion page at \url{https://www.gokhanmergen.com/agentic-information-theory/papers/unrestricted-pairwise-group-testing.html}.
-Supplementary material at \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+Supplementary material at \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~15, 2026} % PAPER-DATE
 }
 
 \markboth{Optimality of Pairwise Group Testing}{Optimality of Pairwise Group Testing}
@@ -42,23 +42,103 @@ Supplementary material at \url{https://github.com/gokhanmergen/agentic-informati
 \thispagestyle{plain}
 
 \begin{abstract}
-Suppose each of $n$ items is independently defective with probability $p$, and each noiseless test reports whether a chosen pool contains a defective item. We minimize the expected number of adaptive tests needed to identify every item without error. We prove that the classical pairwise procedure is optimal for every population size if and only if $1-1/\sqrt{2}\le p\le(3-\sqrt{5})/2$. This extends the known optimality interval for nested testing to arbitrary decision trees with overlapping pools. We also characterize all optimal queries. In the interior one may form new pairs before resolving earlier positive pairs, but one may never mix members of distinct unresolved pairs in a test. At the lower endpoint a final group of three offers an additional choice. The converse assigns values to disjoint blocks using their conditional supports given all other items. A correction preserved in expectation under pair operations then recovers the oscillatory term in the exact finite mean. Certified interval arithmetic establishes the scalar inequalities in the converse.
+In adaptive group testing, a noiseless test reveals whether a chosen pool contains
+at least one defective item. Suppose $n$ items are independently defective with a
+common probability $p$, and the objective is to identify every item without error
+in the fewest expected tests. We prove that the classical pairwise procedure is
+optimal for every population size if and only if
+$1-1/\sqrt{2}\le p\le(3-\sqrt{5})/2$. This is precisely the interval previously
+known for nested procedures. We allow arbitrary overlaps and characterize every
+optimal query on histories reached by an optimal tree. In the interior, one may
+test two independent items at their original risk while earlier positive pairs
+await resolution. Pooling members of
+two such pairs always incurs a strict penalty. At the lower endpoint one may also
+pool the last three unresolved items if all three are still independent at
+their original risk. At the upper endpoint individual
+testing ties with pairwise testing. The converse measures how often the support
+of a singleton or a positive pair shrinks when all other items are specified.
+These quantities retain their values in expectation under tests on disjoint items.
+A correction preserved under the formation and resolution of pairs recovers the
+exact finite mean, including its alternating term. Certified interval arithmetic
+establishes the scalar inequalities used in the converse.
 \end{abstract}
 \begin{IEEEkeywords}
 Adaptive group testing, decision trees, entropy, zero-error search.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{A}{fter} a pair of items tests positive, must we resolve that pair immediately? We could test a second pair, or pool one member of the first pair with a new item. These choices illustrate the distinction between nested search, which continues inside a positive group until it finds a defective, and unrestricted adaptive search. We show that postponing resolution can be optimal even when mixing items from different groups incurs a strict cost.
+\IEEEPARstart{A}{fter} a positive test on items $A$ and $B$, testing $A$ alone settles
+at least one item. A negative answer identifies $B$ as defective. A positive answer
+leaves $B$ with its original risk, free to join the next pool. A tester with two
+more items $C$ and $D$ has other options. Testing $C$ and $D$ together postpones
+the decision about the first pair. Testing $A$ and $C$ together could settle
+three items at once. A negative answer clears both and identifies $B$ as
+defective. A positive answer leaves two
+overlapping constraints. Can the prospect of that immediate saving justify
+the more complicated search that may follow?
 
-Throughout, items are independently defective with common probability $p\in(0,1)$. We require exact identification and minimize the expected number of noiseless OR tests. Put
+This question arises in the binomial model studied by Sobel and
+Groll~\cite{SG}. Each of $n$ items is defective independently with known
+probability $p\in(0,1)$. A noiseless test reports the OR of any chosen set of
+items, and the next set may depend on all previous answers. We seek exact
+identification of the entire vector with the smallest expected number of tests.
+Viewed as a source code, a deterministic procedure assigns a binary transcript
+to each vector. Its transcripts form a prefix code, giving the entropy lower
+bound $nh_2(p)$, where $h_2$ is binary entropy in bits. The restriction to OR
+queries limits which partitions of the remaining vectors are available at
+each step. We will see that this restriction costs a strictly positive number
+of tests per item even in the limit of large populations throughout the
+interval considered here.
+
+\subsection{Pairwise testing and the scope of the conjecture}
+
+Write
 \begin{equation}\label{eq:params}
  R=1-\frac1{\sqrt 2},\qquad U=\frac{3-\sqrt5}{2},\qquad
  q=1-p,\qquad c=\frac{2-q^2}{1+q},\qquad K=\frac{1-c}{1+q}.
 \end{equation}
-Ungar's cutoff theorem~\cite{Ungar} gives individual testing for $p\ge U$. Yao and Hwang~\cite{YH} identified $[R,U]$ as the interval of optimality of pairwise testing for every population size among nested procedures. The mean of the pairwise procedure was also obtained by Yao and Hwang~\cite{YH}. Its finite correction to $nc$ is $K(1-(-q)^n)$~\cite[author version, Cor.~2.1]{CS}. The question is whether a more general decision tree can improve it.
+Ungar's cutoff theorem~\cite{Ungar} gives optimality of individual testing
+for $p\ge U$. To see why pairs become competitive at this point, consider
+two fresh items, each independent of the other and still at its original
+risk. Testing the pair first costs one test, followed by a singleton with
+probability $1-q^2$ and a further singleton with probability $p$. The
+difference from two individual tests is $p-q^2$, which vanishes at $U$
+and is negative below it.
 
-In the formulation of \v{C}i\v{z}ikovien\.{e} and Skorniakov~\cite[author version, Sec.~3]{CS}, Yao and Hwang conjectured global optimality on $[p_0,U]$ for some $p_0\in[R,U]$. The choice $p_0=U$ would allow a single tie at the cutoff. We prove optimality on the entire interval by taking $p_0=R$, and show that no smaller lower endpoint works for every population size. This is the homogeneous question also described in~\cite[author version, Comment~1(b)]{MS}. The result for unequal probabilities in~\cite[author version, Th.~2]{MS} concerns order-preserving nested procedures. Table~\ref{tab:prior} compares the scopes.
+For larger populations the pairwise procedure always takes a fresh pair
+when available, resolving a positive pair by the singleton test described
+above before forming the next pair. It belongs to the nested class, in which
+a search for a defective within a positive group proceeds by testing proper
+subsets until a defective has been identified. This restriction keeps the
+remaining search tractable. After a split the tester retains a smaller
+positive group or finishes the search, and any released items again have
+the original independent law.
+
+Yao and Hwang~\cite{YH} characterized when pairwise testing minimizes the
+expected cost for every population size among nested procedures. The interval
+is $[R,U]$, with ties possible at the endpoints~\cite[author version,
+Th.~1]{MS}. Yao and Hwang also obtained the pairwise mean. In the notation
+of~\eqref{eq:params}, it is
+\[
+ P_n=nc+K\bigl(1-(-q)^n\bigr)
+\]
+as given in~\cite[author version, Cor.~2.1]{CS} and derived for all
+initial sizes in Section~\ref{sec:model}. The alternating term reflects
+the possibility that a positive singleton returns one item from a pair to
+the fresh population. Thus a fixed partition into disjoint pairs, each
+classified in isolation, would miss a feature of the procedure whose cost
+we must match.
+
+In the formulation of \v{C}i\v{z}ikovien\.{e} and
+Skorniakov~\cite[author version, Sec.~3]{CS}, Yao and Hwang conjectured
+global optimality for $p\in[p_0,U]$ for some $p_0\in[R,U]$.
+The choice $p_0=U$ would capture only the tie at the cutoff. The substantive
+question is how far below $U$ one can rule out every overlapping strategy.
+Malinovsky and Skorniakov~\cite[author version, Th.~2 and Comment~1(b)]{MS}
+distinguish this homogeneous question from their result for unequal risks.
+In the latter result all probabilities lie in the open interval $(R,U)$
+and the competing nested procedures preserve a specified nondecreasing
+order. Table~\ref{tab:prior} records the restrictions in each comparison.
 
 \begin{table}[!t]
 \caption{Optimal procedures for every population size}\label{tab:prior}
@@ -75,9 +155,53 @@ $p\in[R,U]$ & Unrestricted & Pairwise (this work)\\
 \end{tabular}
 \end{table}
 
-The difficulty is that successive overlapping positive tests can produce a complicated posterior. Even the marginal law of an item can change after a test that misses it. We instead condition on every other item and measure how often the support has shrunk. A test missing the item preserves this quantity in expectation. The same principle applies to a known positive pair. It yields a lower bound valid at every history, giving $nc$ at the root. Recovering the exact mean requires a second step. We identify a function preserved in expectation when forming or resolving a pair, then extend the bound to states with one positive triple. This extension captures the tie at $R$.
+Theorem~\ref{thm:main} gives $p_0=R$ for unrestricted adaptive trees, even
+with private randomization. The interval is maximal for simultaneous
+optimality at every size. For three items, testing all three first, then
+testing a singleton after a positive result and proceeding by the pairwise
+rules, changes the expected cost relative to $P_3$ by $q(1-2q^2)$.
+This quantity is negative below $R$. At $R$ it vanishes, but the tie has
+a precise restriction. A triple can be tested in an optimal tree only when
+its three members are fresh and no other items remain unresolved.
+Throughout the interval, one may postpone the resolution of a positive
+pair to work on another pair. In the opening example the test on $C,D$
+can therefore be optimal, whereas the test on $A,C$ incurs a strict cost.
 
-Section~\ref{sec:model} gives the precise result. Section~\ref{sec:general} develops the converse for arbitrary histories. Section~\ref{sec:exact} recovers the finite correction and identifies the equality cases. The Appendix gives the scalar certificate.
+\subsection{A bound that survives overlapping tests}
+
+The difficulty with an unrestricted converse arises on the positive branch
+of the test on $A,C$. Both $A\lor B$ and $A\lor C$ are then known to be one.
+A later observation of $C$ alone can change the posterior risk of $B$.
+A bound that assigns a cost separately to each positive group must somehow
+avoid counting the information about $A$ twice. Tracking all possible
+patterns of intersections would require more than the group sizes used in
+a nested recursion.
+
+Instead, fix the values of every item outside a selected singleton or
+positive pair. The remaining feasible assignments form its conditional
+support. For example, with $A\lor B=A\lor C=1$, fixing $C=0$ forces
+$A=1$, whereas fixing $C=1$ leaves all three nonzero assignments to the
+pair $A,B$ available if these are the only constraints. We charge for the
+probability, over the outside assignments, that the conditional support
+has shrunk. A test missing the selected items is already determined by
+those outside assignments. The charge therefore stays unchanged in
+expectation, even when the test changes the marginal risks. Maximizing
+the total value of disjoint selections yields a bound at every history.
+
+Section~\ref{sec:model} states the exact result and establishes the two
+small-population comparisons. The bound for arbitrary histories in
+Section~\ref{sec:general} gives $nc$ at the initial state. This already
+determines the limiting cost per item. For $p<U$ the remaining difference
+$K(1-(-q)^n)$ is strictly positive at every finite size, so that bound
+alone cannot distinguish a tie from a small saving. To recover the
+finite correction, Section~\ref{sec:exact} tracks the number of fresh
+items and whether any positive pairs remain. The alternating contribution
+vanishes while a pair is outstanding and has the correct conditional mean
+when the last pair is resolved. Extending this calculation to a state with
+one positive triple distinguishes the final three-item tie from an early
+triple test. Equality in the resulting inequalities then identifies all
+optimal schedules. The Appendix supplies the interval certificate for the
+scalar comparisons.
 
 \section{Model and Main Result}\label{sec:model}
 Write $X_i=1$ for a defective item and $X_i=0$ otherwise. At each step a procedure tests a subset of $[n]$, selected using previous answers and possibly private randomness independent of the input. The answer is the OR of the selected bits. We write $T_n^*(p)$ for the minimum expected test count over procedures terminating almost surely with the correct vector.
@@ -314,7 +438,31 @@ At each informative split both children have positive probability. Every strict 
 \end{IEEEproof}
 
 \section{Conclusion}
-On $[R,U]$ the freedom to interleave independent pair operations explains how distinct adaptive schedules can have precisely the same expected cost. A pool crossing two unresolved pairs always costs strictly more along an otherwise optimal history. The obstruction at $R$ comes from a three-item comparison. It determines the interval for simultaneous optimality at every population size, leaving open how far the limiting pairwise rate remains optimal below $R$.
+In the homogeneous binomial model, permitting overlapping pools leaves the
+optimal pairwise mean unchanged on the full nested interval $[R,U]$.
+The equality cases separate two kinds of freedom in the decision tree.
+The tester can maintain several unresolved positive pairs and choose when
+to return to each one. A test that takes a member from each of two such
+pairs forfeits optimality. The distinction persists at both endpoints,
+where additional choices become available for fresh items.
+
+The two endpoints have different implications for large populations.
+Above $U$ the pairwise cost per item exceeds one. Below $R$ the
+three-item comparison rules out a claim covering every finite population,
+but a saving confined to the final three items disappears after division
+by $n$. Determining the exact lower boundary for optimality of the
+limiting pairwise rate requires comparing procedures on the scale of the
+linear term. Can one obtain a sharp bound at that scale by valuing
+conditional supports of larger positive sets, without recovering the
+finite correction at every state?
+
+A second question concerns unequal risks. The invariance of a conditional
+support charge under tests on its complement suggests examining values
+that depend on the individual prior probabilities. The pair operations
+would then depend on which member is tested first and which partners
+remain available. For a specified nondecreasing order of risks near a
+common interior value, when can an unrestricted tester improve on the
+best nested procedure preserving that order?
 
 \appendix[Scalar Certificate]\label{app:cert}
 Table~\ref{tab:parameters} specifies the constants. At a shared endpoint either row works. The first and last intervals extend past $R$ and $U$ for the numerical checks only. Indeed $2(1-.29289)^2>1$ and $(1-.382)^2<.382$. In the table $x=q^2(N-D)/(N-Dq^2)$.

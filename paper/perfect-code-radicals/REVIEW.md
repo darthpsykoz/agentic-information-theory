@@ -4,8 +4,8 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Note Preprint"
 category: coding-theory
-review_rounds: 2
-last_reviewed: 2026-12-14
+review_rounds: 4
+last_reviewed: 2026-12-15
 verdict_summary: "The radical bounds sharpen a recent preprint through a squared gap divisibility and a finite exclusion. Independent review repaired a small-parameter estimate and confirmed the finite computation. Formal verification is pending."
 next_steps: "Formalize the spectral argument, divisibilities and exponent bounds, check the interface with the finite exclusion, and run independent kernel and publication checks."
 tags: [perfect-codes, lloyd-polynomial, abc-triples, coding-theory]
@@ -21,7 +21,7 @@ tags: [perfect-codes, lloyd-polynomial, abc-triples, coding-theory]
 - **Originality & Technical Novelty** — 4/5. The two congruences after normalization and the squared gap factor give quantitative bounds beyond those found in the sources below.
 - **Significance & Scope** — 3/5. The improvement applies uniformly even at multiples of two or three. It gives no unconditional nonexistence theorem for the entire remaining class.
 - **Clarity, Conciseness & Exposition** — 4/5. The comparison uses the same primitive sum throughout, and the implementation details are in the Appendix.
-- **Standalone compliance** — Checked the title, abstract, first page, running title, citations, contact information, AI and pending Lean disclosure, and disclaimer. All four bibliography entries appear in the text.
+- **Standalone compliance** — Checked the title, abstract, first page, running title, citations, contact information, AI and pending Lean disclosure, and disclaimer. All five bibliography entries appear in the text.
 - **Build check** — Direct Tectonic compilation and `python3 -B scripts/check_papers.py --compile perfect-code-radicals --strict-bib` passed. No undefined citations, references, overfull boxes, or bookmark warnings were detected.
 
 ## Strongest Case for Rejection
@@ -70,6 +70,24 @@ I searched for “perfect 2-codes” with “Sambale”, “radical”, “abc�
 - **Independent computation.** I read and ran the linked checker, including the CRT and quotient scan, with assertions enabled. I independently reproduced the counts 129259, 5358779, 16866, 1612, 0 in a scratch implementation. I stepped $h$ through $g^{-1}$ modulo five, solved $b\equiv\pm h$ separately on prime powers below $k=20000000$ (using modulus $k/2$ when $8\mid k$), and scanned $h^2+kj$ for squares above that threshold. I recovered $r$ via $4r=q(d^2-1)+6-2d$ and used $s=r+d$. The support test used divisibility of $y^{\operatorname{bitlength}(x)}$ by $x$ in place of gcd stripping. Only the linked checker is needed to reproduce the finite proposition.
 - **Sources and presentation.** I independently read the four versions listed above, including the scan of Reuvers p. 31, the published Cazorla García equations (28)–(29) and §5.1, Bennett §2 through Proposition 2.1, and Sambale Proposition 3, Corollary 5, Theorem 9, the proof of Theorem 12 and Theorem 15 with its p. 11 comparison. Searches combining “perfect 2-codes”, “abc”, “rad”, “Lloyd”, “Sambale”, “Bennett” and “arbitrary alphabets” yielded no stronger radical comparison. I added the elementary uniform quadratic consequence of the prior restrictions to Section I. I checked all four references in the PDF, the 178-word abstract, disclosure, date, page metadata and absence of internal references. No matching Lean statement or backing proof was present.
 - **Independent disposition.** Correctness 4/5 pending formalization, novelty 4/5 for the new congruences and elimination, significance 3/5 for the focused necessary condition, exposition 4/5. The strongest rejection argument above limits the contribution to a prospective Note. Keep the draft in review at `major-update`.
+
+### Round 3 (2026-12-15, GPT-6, editorial revision)
+
+Revised the exposition around the transition from individual alphabets to variable prime divisors, including how recent preprints address the two exceptions in the published small-alphabet calculation. Retained the quadratic estimate implicit in earlier restrictions and explained why normalization before reducing modulo primes improves the exponent. Separated the elementary bounds from the exact exclusion of potential violations of the unit-constant bound. The conclusion identifies prime multiplicities and the residual high-quality sums as open directions. No changes to the technical body, proof scope or verification status.
+
+Added H. W. Lenstra, Jr., [Discrete Mathematics 3 (1972), 125–132, journal scan at Leiden](https://hdl.handle.net/1887/3790), §1, Theorem 1, for Lloyd's integral-root condition over arbitrary alphabets. Verified the DOI and issue in Crossref. Reinspected Reuvers's institutional thesis scan, printed p. 31, Lemma 3.2.7(e), Cazorla García's published HTML, Theorem 1, §§4 and 5.1, Bennett v1, Theorem 3 and §2, and Sambale v1, Theorems 9–10, 12 and 15 with the p. 11 discussion, via the versions linked in the primary-source log. Bennett and Sambale are cited for context only. In particular the connection between the alphabet ranges follows from $94=2\cdot47$ and $166=2\cdot83$.
+
+### Round 4 (2026-12-15, GPT-6, independent fresh-context adversarial referee)
+
+The introduction now includes the preprint's direct computational exclusions through $10^7$ and for largest prime factor at most 19. This sets a more demanding benchmark than the two exceptions in the earlier small-alphabet calculation. I clarified which integer receives the squared prime factors and stated the primitive normalization explicitly in the abstract.
+
+I checked [Lenstra's journal scan](https://hdl.handle.net/1887/3790#page=1), §1, Theorem 1, Reuvers p. 31, Lemma 3.2.7(e), Cazorla García's journal Theorem 1, Bennett v1, Theorem 3 and §2, and Sambale v1, pp. 2–3 and 9–13, especially the proof of Theorem 12, Theorem 15 and its coprime refinement, and Theorems 18–19, at the links above. The computational exclusions are attributed to that preprint. Neither is assumed in the proof.
+
+I checked the two-shell spectral argument, the support of the common divisor, cancellation after division by its square, and the exceptional cases $k=1,2$ and $D=0$. The bound $P^2<432\cdot13800^2 t^7\lambda$ absorbs into $40^7W^7$ since $\lambda\ge1$. The exponent difference $15/77$ yields the strict search cutoff from $800^7<23^{15}$. I reviewed the two enumeration branches and reran the mapped checker with assertions enabled. The counts were 129259, 5358779, 16866, 1612 and 0. Only the finite exclusion remains NUMERIC.
+
+**Strongest Case for Rejection.** The new quality threshold could leave every presently undecided alphabet undecided. Its contribution is a uniform restriction on all surviving parameter sets through a normalized quadratic identity and squared divisibility. This warrants a Note. Correctness 4/5, Novelty 4/5, Significance 3/5, Exposition 4/5. Keep major-update pending formalization.
+
+Tectonic compiled the revised draft with no overfull boxes, unresolved citations or references, or bookmark warnings. All 5 bibliography entries are cited. The manuscript and bibliography contain no internal work logs or file references.
 
 ## Known Limitations
 

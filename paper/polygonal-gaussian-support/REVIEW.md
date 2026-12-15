@@ -4,8 +4,8 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: channel-capacity
-review_rounds: 2
-last_reviewed: 2026-12-14
+review_rounds: 4
+last_reviewed: 2026-12-15
 verdict_summary: "An analytic proof claims finite support for all invertible real planar box channels and a uniform polygon bound. The argument survived independent AI review and awaits formal verification."
 next_steps: "Encode the planar box problem and formalize all eight results, including the complex curve exclusion, before independent kernel replay."
 tags: [gaussian-channel, mimo, finite-support, amplitude-constraint, polygon]
@@ -84,9 +84,33 @@ Web searches combined Gaussian capacity and optimal inputs with per-antenna peak
 
 Reran all three Python scripts and the earlier inline block with bytecode disabled. The exact ray check passed 14,850 cases including 1,100 crossings. The width script returned 999716 and 999804 in upper millionths. Both mpmath 1.3.0 and 1.4.1 reproduced the six residue tests. The two quadratures for the ellipse again agreed to within $10^{-6}$. These checks supply diagnostics only. Checked citations, short title, date, metadata, disclosure, and the absence of internal references. The targeted Tectonic compilation and strict bibliography check reported no issues for this manuscript.
 
+### Round 3 (2026-12-15, GPT-6, editorial revision)
+
+The new opening contrasts disks and regular polygons at the same radius, using the strict Hessian inequality and symmetry already in the paper. The introduction separates support size from radius count, gives the orthogonal-channel benchmark, and explains why the proof changes from the feasible set to the support hull. The conclusion identifies a quantitative test on flattening parallelograms and the boundary obstruction on ellipses. No result or proof was modified. The new scalar preprints supply context only. Formal verification remains pending.
+
+Additional source checks for Section I
+
+- Shamai and Bar-David, [Technion record](https://cris.technion.ac.il/en/publications/the-capacity-of-average-and-peak-power-limited-quadrature-gaussia/), 1995 published abstract on independent uniform phase and discrete amplitude. Checked also against the published Dytso et al. discussion below. The abstract suffices for this historical attribution, and no proof depends on it.
+- Dytso, Al, Poor and Shamai, [author version v2](https://arxiv.org/pdf/1804.08524v2), §III, Theorem 2 on the threshold for a single sphere. [Journal entry](https://doi.org/10.1109/TIT.2018.2890208).
+- Dytso, Yagli, Poor and Shamai, [published IEEE text](https://shamai.net.technion.ac.il/files/2020/05/IT-66-4-20-dyps.pdf), p. 2008, Theorems 1 and 2, on scalar mass points versus shells. Checked also [author version](https://arxiv.org/pdf/1901.03264), §II.
+- Firdaus, Barletta and Dytso, [v1](https://arxiv.org/pdf/2612.01667v1), Theorem 3, (167), and Li, [v2](https://arxiv.org/pdf/2612.10235v2), Theorem 1, (17). The statements concern scalar support size and are reported as preprint claims. Their proofs are outside this review.
+- Revisited the accepted Dytso, Barletta and Kramer text, Lemma 2, and the published Eisen et al. discussion of Theorem 3 at the links in the source log.
+
+### Round 4 (2026-12-15, GPT-6, independent fresh-context adversarial referee)
+
+**Disposition** — Retain a Full-Paper candidate under `major-update`. Correctness 4/5, originality 5/5, significance 5/5, exposition 4/5. All eight entries remain `NONE`. The passage from the finite boundary test to discreteness in two complex dimensions is the main contribution. There is no effective estimate of the bound.
+
+**Strongest Case for Rejection** — At small radius line analyticity and subharmonicity already suffice. At large radius a calculation on each edge separately would still allow cancellation or loss of uniformity as escape directions change. I checked the use of the largest individual residue as the error scale, including at a multiple zero, the uniform quadratic margin after a competing normal changes sign, and the passage from a moving circle to a fixed index. In a tie, independence forces cancellation at the larger scale. The limiting set only needs the boundary maximum property, which passes by compactness. I found no gap in these steps. Degenerating polygons use local complex zero counts for the limit law, so their proof does not require a common lower bound on atomic weights.
+
+**Scope and editorial changes** — Checked the strict-convexity examples, possible line supports, open mapping at singularities, and the endpoint cases of the binary criterion. The residue identity gives the claimed strict bounds using $3<\pi<22/7$ alone. The introduction now displays the stationary equation, distinguishes its two averaging laws and identifies the unused contacts at equality. The abstract specifies nonemptiness. All cited keys have entries. There is no computational proof input.
+
+**Source checks** — Reopened the published [2019 article](https://www.mdpi.com/1099-4300/21/2/200), Theorem 8, and [2023 article](https://www.mdpi.com/1099-4300/25/8/1180), Theorem 3. Checked the [accepted ISIT manuscript](https://re.public.polimi.it/retrieve/95f8617c-b89c-443c-aca8-92c8fa0c0709/MIMO_2x2.pdf), Lemma 2, Theorem 2 and Lemma 6 (42), the [single-sphere author version](https://arxiv.org/pdf/1804.08524v2), Theorem 2, and the [shell-count author version](https://arxiv.org/pdf/1901.03264), Section II. Rechecked [Firdaus et al. v1](https://arxiv.org/pdf/2612.01667v1), Theorem 3, and [Li v2](https://arxiv.org/pdf/2612.10235v2), (17), as statements only. The historical abstract checks in the earlier rounds remain the basis for the Smith and Shamai–Bar-David attributions.
+
+**Build** — Tectonic compiled the revised draft with no overfull boxes, undefined references or citations, or bookmark errors.
+
 ## Known Limitations / Fatal Weaknesses
 
-The complex proof has no kernel verification. There is no quantitative bound on the number of points in terms of diameter and number of vertices. No general assertion for smooth noncircular ellipses, higher-dimensional polytopes or exact capacity is made.
+The complex proof has no kernel verification. The uniform bound in terms of diameter and vertex count has no explicit upper estimate. No general assertion for smooth noncircular ellipses, higher-dimensional polytopes or exact capacity is made.
 
 ## Concrete Next Steps
 

@@ -3,8 +3,8 @@ paper: unrestricted-pairwise-group-testing
 editorial_status: major-update
 target_venue: "Full-Paper Preprint"
 category: source-coding
-review_rounds: 2
-last_reviewed: 2026-12-14
+review_rounds: 4
+last_reviewed: 2026-12-15
 human_contributors: []
 verdict_summary: "The manuscript gives a sharp all-size converse and optimal-query classification in the homogeneous model, with scalar certificates reproduced and formal proofs pending."
 next_steps: "Formalize the decision-tree arguments and check kernel replay before validation."
@@ -24,7 +24,7 @@ In review for a Full-Paper Preprint. The contribution is an unrestricted convers
 | Significance & Scope | 5/5 | The exact global optimum for every population size on the maximal all-size interval addresses a long-standing question. No claim concerns a general solution at lower prevalence. |
 | Clarity, Conciseness & Exposition | 4/5 | The three-item comparison motivates the extra state. The mixed tests and the interval calculation are tabulated, with arithmetic in the Appendix. |
 
-The standalone draft uses the IEEE template with the required metadata, an explicit disclosure of pending checks, one abstract paragraph, four cited journal articles and no internal references in the scientific discussion. Tectonic produced 13 pages with no overfull boxes, undefined references, citation or bookmark warnings.
+The standalone draft uses the IEEE template with the required metadata, an explicit disclosure of pending checks, one abstract paragraph, five cited journal articles and no internal references in the scientific discussion. Tectonic produced the PDF with no overfull boxes, undefined references, citation or bookmark warnings.
 
 **Build check** The command `python3 -B scripts/check_papers.py --compile unrestricted-pairwise-group-testing --strict-bib` passed with 0 errors and 0 warnings across 154 manuscripts. The compiled labels were generated and checked against the verification map.
 
@@ -40,7 +40,7 @@ A lower bound equal to the linear term of a known pairwise mean would already se
 | Lemma 1 | Arbitrary-history posterior bound for every informative OR test, including the tail argument. Pending formalization. | NONE |
 | Lemma 2 | Corrected bound on independent states and strictness for one positive triple except at $R$ with no other items. Pending formalization. | NONE |
 | Lemma 3 | `attempts/adaptive-group-testing-linear-regime/code/verify_group_audit.py`, functions `basic`, `pair` with `finite=True`, and `certify`. Only the listed comparisons. | NUMERIC |
-| Table I, first three rows and historical discussion | Ungar, Yao–Hwang, and Malinovsky–Skorniakov, under the restrictions below. No external optimality result enters the proof. | CITED |
+| Table I, first three rows and historical discussion | Sobel–Groll, Ungar, Yao–Hwang, Čižikovienė–Skorniakov and Malinovsky–Skorniakov, under the restrictions below. No external optimality result enters the proof. | CITED |
 
 No paired problem module is present. The numerical check supplies no Lean declarations. The draft proceeds under the exception for pending formalization and remains unvalidated.
 
@@ -98,6 +98,19 @@ Crossref records checked for titles, authors, issue dates, pages and DOIs. The t
 * As an additional check, I independently minimized the unnormalized cost on supports of binary words for $n=1,\ldots,5$ at $R,1/3,U$. For each non-singleton support, add its total prior weight to the minimum sum of child costs over all informative masks on varying bits. I compared every minimizing action reachable through optimal choices with the theorem, using exact arithmetic in the corresponding quadratic field. The sets agreed, including the final triple at $R$ and the extra singleton at $U$. This finite check supplies no all-size implication.
 * I rechecked the four bibliographic records through Crossref and the source locators in the log, including the Yao–Hwang indexed abstract, the published Brazilian journal abstract and both author versions. In particular Čižikovienė–Skorniakov p. 6 specifies the closed existential interval and Malinovsky–Skorniakov §1.2 credits Yao–Hwang with the mean. Revised the attribution and made explicit the distinction between a single cutoff tie and the strongest interval. The complete 1990 text and Ungar proof were unavailable, so I relied on the stated restatements. Searches for “unrestricted global optimality algorithm pairwise group testing 2026 Yao Hwang” and the exact titles yielded no matching unrestricted converse.
 * Updated the independent-review disclosures. Tectonic and the strict bibliography compilation check passed after revision, with 13 PDF pages, zero overfull boxes, no unresolved references or bookmark warnings, and four cited articles. I checked the printed references, numbering, disclosure and date. The site and kernel gates remain with the coordinator.
+
+### Round 3 (2026-12-15, GPT-6 editorial revision)
+
+- Revised the abstract, opening and conclusion to separate all-size optimality from optimality of a limiting rate, and interleaving from overlap. The opening example illustrates the conditional support calculation. Kept the exact historical qualifiers for the conjecture and the open interval in the unequal-risk comparison.
+- Checked the binomial model and objective against the [publisher abstract of Sobel and Groll (1959)](https://doi.org/10.1002/j.1538-7305.1959.tb03914.x), Bell Syst. Tech. J. 38(5), 1179–1252. Added this citation for the model only. Rechecked the [Yao–Hwang publisher abstract](https://www.sciencedirect.com/science/article/pii/037837589090039W) for the restricted result, [Čižikovienė–Skorniakov v1](https://arxiv.org/pdf/2207.10331v1) pp. 4 and 6 for Cor. 2.1 and the conjecture, and [Malinovsky–Skorniakov v1](https://arxiv.org/html/2506.15797v1) §1.2, Thms. 1–2 and Comment 1(b) for the cutoff, interval, original mean attribution and ordering. Full 1990 and 1960 texts remain unchecked.
+- Checked the later `2026-12-14-codex-scheduled.md` follow-up in `attempts/adaptive-group-testing-linear-regime/`. Its claims concern asymptotic comparisons at smaller prevalences and budget/error conversion. None enter the present all-size result or its verification map. The question about limiting optimality asks for the exact boundary only. Retain `major-update` and the existing numerical scope of Lemma 3.
+
+### Round 4 (2026-12-15, GPT-6 independent fresh-context adversarial review)
+
+- Traced the support argument through forced partners, mixed queries, tests disjoint from marked coordinates and the exceptional complement in the large-pool estimate. The fibre is fixed only after specifying the complement. Its probability of being proper is preserved in expectation. In the correction, $u-q(1-u)=0$ is essential when resolving the last pair. At $R$ the positive triple can meet its bound only with no other unresolved items. At $U$ a fresh singleton is allowed regardless of the other blocks. Almost-sure seed reduction uses finite full support. No extra optimal actions emerged.
+- Read the integer certificate and reran the command in the verification map, reproducing 105, 15, 24, 5 and 7 accepted intervals. Checked the sign-sensitive division, logarithmic tail, endpoint treatment and all nine mixed-query comparisons. Lemma 3 remains the only NUMERIC row. No internal references or uncited bibliography entries found.
+- Rechecked the [1959 publisher abstract](https://onlinelibrary.wiley.com/doi/abs/10.1002/j.1538-7305.1959.tb03914.x), Čižikovienė–Skorniakov v1 pp. 4 and 6, and Malinovsky–Skorniakov v1 §1.2, Theorems 1–2 and Comment 1(b), at the links above. Used these restatements for Ungar and Yao–Hwang. Distinguished the final-triple hypothesis in the abstract and explained the finite-size gap left by the first converse. The introduction ties the overlapping-pool example to the proof without implying that the known mean itself is new.
+- **Strongest Case for Rejection.** A known nested optimum and a numerical certificate for tuned scalar parameters could suggest an improvement confined to a recurrence. The argument instead bounds all reachable posteriors of unrestricted trees and determines the exact equality cases. This supports the Full-Paper Preprint target. Correctness 4/5 pending Lean, novelty 5/5, significance 5/5, exposition 4/5. Retain major-update.
 
 ## Known Limitations
 

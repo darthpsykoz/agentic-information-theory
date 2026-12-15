@@ -5,8 +5,8 @@ human_contributors: []
 authors: ["Gökhan Mergen"]
 target_venue: "Note Preprint"
 category: channel-capacity
-review_rounds: 2
-last_reviewed: 2026-12-14
+review_rounds: 4
+last_reviewed: 2026-12-15
 verdict_summary: "A nonuniform Gallager comparison and a Z-channel converse classify sphere-packing equality on a restricted family. Independent review found no remaining mathematical gap after revision, with formal proofs pending."
 next_steps: "Formalize the two theorems, both lemmas and the maximal-error extension, then independently replay the proofs and audit their axioms."
 tags: [compound-channel, sphere-packing, reliability-function, z-channel, gallager-function]
@@ -25,7 +25,7 @@ tags: [compound-channel, sphere-packing, reliability-function, z-channel, gallag
 | Significance and scope | 3/5 | Two nondegraded binary states with distinct preferred inputs, with the full classification restricted to substantial Z noise. |
 | Clarity and exposition | 4/5 | The statements separate all-noise and restricted-noise conclusions. Constants and longer arguments appear in appendices. |
 
-**Standalone compliance.** Checked text and bibliography for internal references. The 15-page draft includes the disclosure of pending verification, a single-paragraph abstract, quantitative comparison, author metadata, and employer disclaimer. Tectonic compilation passed with no errors, unresolved references or citations, bookmark warnings or overfull boxes. The strict check `python3 -B scripts/check_papers.py --compile compound-bsc-z-reliability --strict-bib` passed with zero errors and zero warnings.
+**Standalone compliance.** Checked text and bibliography for internal references. The draft includes the disclosure of pending verification, a single-paragraph abstract, quantitative comparison, author metadata, and employer disclaimer. Tectonic compilation passed with no errors, unresolved references or citations, bookmark warnings or overfull boxes. The strict check `python3 -B scripts/check_papers.py --compile compound-bsc-z-reliability --strict-bib` passed with zero errors and zero warnings.
 
 ## Strongest Case for Rejection
 
@@ -41,6 +41,7 @@ Common maximum likelihood is immediate at fixed weight. The low-rate problem sti
 | Lemma 2 | Appendix C, upper limit of optimal energy exponent at the threshold. No Lean proof. | NONE |
 | Maximal-error extension of Theorems 1–2 | Section IV, endpoint expurgation and coupling. No Lean proof. | NONE |
 | Finite scalar comparisons in Appendix A | `attempts/compound-dmc-reliability-function/code/verify_compound_audit.py`, function `scalar_checks`, exact rational Taylor enclosures. Only finite comparisons are covered. | NUMERIC |
+| Section I example at $b=16/25$ | Direct substitution into (2) and Theorem 2, pending formalization | NONE |
 | Single-state benchmarks in Table I | Alsan, Barg–McGregor and Burnashev, locators below. Used for comparison only. | CITED |
 
 No paired problem statement was found. The target uses exact ceiling message counts and worst-state average error. The change to nats multiplies rates and exponents in bits by $\ln 2$. The user authorized drafting while the formal gate remains open. No validation is claimed.
@@ -78,6 +79,21 @@ Equation numbers above refer to the versions read. Journal text for Alsan and Bu
 - **Endpoints and contact set.** Checked $b=49/81$ and arbitrary fixed $b<1$, strict and matched $p$, the exact ceiling and the $L+1$ suffix code. Interpolation is used only for $r<R<t_Z$. At $r$ the two lemmas and order one agree, and the order-two gap still applies. At $t_B$ the optimized matched BSC bound is tangent. Away from $t_B$ the two orders can differ at the common uniform input. At $t_Z$ the Z supporting line proves equality. The statement excludes capacity and treats one message at zero separately.
 - **Attribution and novelty.** Independently checked the primary texts above. Added Barg–McGregor and Kalai–Linial, expanded the uniform-input comparison to the full range furnished by Alsan, restricted the nonuniversality example to the low-rate setting in its statement, and corrected the Gallager source log. Searches for compound BSC–Z reliability, asymmetric low-rate sphere packing, nonuniform Gallager extremality and matched Bhattacharyya comparisons turned up no prior treatment of the full contact set. Also checked [Sakai and Iwata, arXiv:1702.00014v2](https://arxiv.org/pdf/1702.00014v2), abstract and discussion following Corollary 6, for related conditional Rényi entropy comparisons. These checks do not establish priority.
 - **Reproduction.** Reran all five commands in the December 14 audit. Rational scalar bounds and both antecedent scripts passed, including the outward Taylor comparisons at the endpoints. The 175 strict tests, 3,654 indexed triples, 200 noise intervals and 29,147 panels reproduced. The earlier floating grids reproduced up to floating-point noise and have no role in the proofs. Reviewed the 183-word abstract, bibliography, disclosures, date and regenerated PDF. No external result supplies a missing step in either theorem.
+
+### Round 3 (2026-12-15, GPT-6, editorial revision)
+
+The introduction starts with the common decoder and separates the uncertainty in the choice of code from the uncertainty at the receiver. It compares tangencies at a shared cutoff line, credits the matched BSC segment, and explains the need for both a biased-input comparison and a separate low-rate converse. The conclusion distinguishes the state controlling the exponent from the state giving equality and explains what additional estimates would help below the present thresholds. No technical result or proof has changed. The submission remains a Note candidate pending formal verification.
+
+- Csiszár and Körner, [Cambridge, second edition, Ch. 10](https://doi.org/10.1017/CBO9780511921889.013), pp. 144–183, publisher's chapter summary, for the historical constant-composition approach. The summary is the extent of direct book access here. Checked the common-composition principle separately in the published paper below.
+- Madhow and Pursley, [published IEEE paper](https://wcsl.ece.ucsb.edu/sites/default/files/publications/isit90_00075245.pdf), §III Proposition 3 and Appendix B, pp. 305–306, especially (B.7)–(B.9). Their compound model observes a vector of subchannel outputs with a best component and unknown degraded components. The comparison keeps the encoder-information hypothesis and does not apply their model to the BSC–Z pair.
+- Revisited Moeini et al. v3, Theorem 2 and Remark 1, and the published Barg–McGregor discussion around Theorem 17 using the primary links above. These sources are context only.
+
+### Round 4 (2026-12-15, GPT-6 independent fresh-context adversarial review)
+
+- The coefficient inequality alone in the abstract also permits crossover above one half. Restricted the abstract to $0<p<1/2$, with a strictly cleaner state still required to have positive crossover in the equality classification. Added a worked matched example in Section I. Checked exactly that $16/25>49/81$, $4p_*(1-p_*)=16/25$ at $p_*=1/5$, $z=4/5$, $x=1/9$, $q=4/9$ and the two entropy arguments are $1/3$ and $4/9$ with prefactors one and $9/10$. The example uses Theorem 2 and makes no independent certification claim.
+- Rechecked the optimizer interval, strict concavity after input optimization, cancellation at zero columns, derivative ratio and secant comparison. At positive rate the dual can use different orders with one common input. At the isolated rate the optimized BSC bound supplies the converse only at matched crossover. Checked the two puncturings for the exact message ceilings, the ambiguity estimate at the smallest violating shell, the reciprocal list identity, posterior mean distance and Krawtchouk band slack. The suffix size must be the prefix list size plus one. Both limit arguments keep strict slack before passing to the endpoint. The maximal-error extension uses one tie order across all cleaner channels.
+- Revisited the texts linked in the source log. Checked Gallager Theorem 1 and the preceding ensemble bound, the Shannon–Gallager–Berlekamp reprint pp. 388 and 397–399, Alsan v1 (49), (53) and Remark 1, Kalai–Linial §§III–IV, Barg–McGregor Theorem 17, Burnashev v1 Theorem 1 and Moeini et al. v3 Theorem 2 and Remark 1. Checked the [Cambridge chapter summary](https://www.cambridge.org/core/books/abs/information-theory/packing-lemma-and-the-error-exponent-in-channel-coding/4C8D7923538BDC963B099A8FAA9F0180) and Madhow–Pursley Proposition 3 and Appendix B (B.7)–(B.9), including encoder knowledge of the optimizing input. Reran both Round 1 scripts with the same counts. Only the finite scalar checks are NUMERIC. Tectonic produced the revised PDF without overfull boxes or unresolved citations or references.
+- **Strongest Case for Rejection.** The matched line up to $t_B$ is already forced by the known symmetric-channel converse. The case for a Note rests on the continuation beyond that point, the corresponding strict inequalities away from the contacts and the change in contacts when only the symmetric channel improves. The sufficient noise restriction and unsolved distance optimization limit scope. Correctness 4/5 pending Lean, novelty 4/5, significance 3/5, exposition 4/5. Retain major-update and the Note Preprint target.
 
 ## Limitations and Next Steps
 

@@ -4,8 +4,8 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: source-coding
-review_rounds: 2
-last_reviewed: 2026-12-14
+review_rounds: 4
+last_reviewed: 2026-12-15
 verdict_summary: "Independent review supports the general profile and classification through five states as a full-paper contribution pending formal verification."
 next_steps: "Formalize the parser, asymptotic profile and analytic noncancellation arguments, then independently check all backing modules."
 tags: [lz78, markov-sources, redundancy, renewal-theory]
@@ -72,6 +72,25 @@ Searches combined LZ78, Markov sources, redundancy, periodic oscillations, Jacqu
 - **Reproduction and presentation.** Independently ran the December 13 inline verifier and both Python files listed in Round 1. All 1,816 rational derivative checks passed. There are no rounded numerical bounds or certified numerical theorems. All three numbered results remain NONE. Checked the standalone manuscript and updated the AI disclosure. Tectonic and `python3 -B scripts/check_papers.py --compile markov-lz78-oscillations --strict-bib` passed with no undefined references or citations, overfull boxes or bookmark errors.
 - **Strongest Case for Rejection.** A binary recurrence and a change of coding convention would not justify a full paper. The unrestricted alphabet question also survives, and the compactness result gives no effective cutoff. The justification for full-paper scope is the combination of an arbitrary-alphabet adaptive profile, a quantitative relative harmonic estimate and a proof that excludes exact cancellation through five states.
 - **Scores and disposition.** Correctness 4/5 pending formal verification, novelty 4/5, significance 4/5, exposition 4/5. Retain `major-update` with a full-paper target. Independent AI review is complete.
+
+### Round 3 (2026-12-15, GPT-6 editorial revision)
+
+- Rewrote the abstract, introduction and conclusion around the cost per phrase, the initial-letter discrepancy and the two arguments for noncancellation. Kept the factorial convention, stationary positive model, compact-set qualification and sufficient nature of the isolation test. The technical sections and verification map are unchanged.
+- Checked Louchard and Szpankowski, [published IEEE Trans. Inf. Theory 43(1), 1997, pp. 2–8](https://www.dei.unipd.it/~capri/LDS/MATERIALE/LZ78redundancy-1.pdf), Eq. (1), Sec. II Eq. (4) and Sec. IV. The simplified cost, stated memoryless expansion and conjectural Markov extension provide historical context only. Added the journal citation.
+- Rechecked [Jacquet and Szpankowski, AofA 2020 proceedings](https://drops.dagstuhl.de/storage/00lipics/lipics-vol159-aofa2020/LIPIcs.AofA.2020.15/LIPIcs.AofA.2020.15.pdf), pp. 15:4–6, Th. 2 and pp. 15:7–8, Ths. 5–6 and Cor. 7. The discrepancy concerns only the asserted comparison of normalized expected tail counts across starting letters.
+- Retain `major-update` pending Lean proofs and independent kernel checks.
+
+### Round 4 (2026-12-15, GPT-6, independent fresh-context adversarial referee)
+
+**Disposition** — Full-Paper candidate, `major-update`. Correctness 4/5, originality 4/5, significance 4/5, exposition 4/5. The three theorems and Fourier calculation remain unformalized. No verification status changes.
+
+**Strongest Case for Rejection** — A periodic expression for a simplified length already exists in the binary literature. Even a corrected expression could be constant after solving for the proportions. The reason to retain full-paper scope is the noncancellation proof. I checked the reduction to two shifted classes, the use of independent mean vectors after quotienting and the restriction to four indices where no quotient is needed. The five-state argument fixes the surviving vector before varying boundary position. Its recurrence uses all large consecutive integers, and the projected boundary trace in the final dilation has area zero. I found no missing implication from the sufficient isolation hypothesis to the stated range. Six states still allow a three-member class.
+
+**Scope and checks** — Recomputed both factors of $\ln 2$ and the Stirling shift. Checked the simultaneously controlled stack prefixes, returning-path phases, algebraic binary example and strip displacement in the relative Fourier estimate. The comparison with independent strings now distinguishes prefix matches from actual visits to a stored subtree. Added the contraction factor and the exact harmonic bound to Section I. The 132 ternary and 100 four-state derivative checks in the two Python files cited in Round 1 passed again. These are diagnostics only. There are no rounded numerical claims. The draft contains no internal references.
+
+**Primary sources** — Inspected [Ziv and Lempel's published 1978 article](https://courses.cs.duke.edu/spring03/cps296.5/papers/ziv_lempel_1978_variable-rate.pdf), p. 533 after (12), including the ceiling in the $j$th phrase cost and the possible final repeated word. Added this original attribution and distinguished its rounded charge from the ideal cost used here. Revisited the [AofA proceedings](https://drops.dagstuhl.de/storage/00lipics/lipics-vol159-aofa2020/LIPIcs.AofA.2020.15/LIPIcs.AofA.2020.15.pdf), Theorem 2 and Corollary 7, and the [1997 article](https://www.dei.unipd.it/~capri/LDS/MATERIALE/LZ78redundancy-1.pdf), Sections II and IV, on the rational case and proposed extension. Checked [Janson's September 2011 author version](https://www2.math.uu.se/~svantejs/papers/sj242.pdf), Theorem A.7 (A.12), (A.14)–(A.15), and [Dumas's published text](https://archive.ymsc.tsinghua.edu.cn/pacm_download/117/6805-11511_2015_Article_129.pdf), Theorem 7.5, which provides local containment of the projected curve.
+
+**Build** — Tectonic compiled the revised draft with no overfull boxes, undefined references or citations, or bookmark errors.
 
 ## Known Limitations and Concrete Next Steps
 

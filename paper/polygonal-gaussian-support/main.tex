@@ -32,7 +32,7 @@
 \thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
 AI research agents prepared this draft. An independent AI referee checked the arguments. Lean~4 verification is pending.
 Companion page \url{https://www.gokhanmergen.com/agentic-information-theory/papers/polygonal-gaussian-support.html}.
-Public archive \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+Public archive \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~15, 2026} % PAPER-DATE
 }
 \markboth{Planar Gaussian Channels With Polygonal Constraints}{Planar Gaussian Channels With Polygonal Constraints}
 \newcommand{\R}{\mathbb R}
@@ -48,33 +48,82 @@ Public archive \url{https://github.com/gokhanmergen/agentic-information-theory}.
 \thispagestyle{plain}
 
 \begin{abstract}
-Does a finite constellation achieve capacity when two peak-limited real inputs are mixed by an invertible matrix before independent Gaussian noise is added? We prove that the unique optimal law has finite support for every such matrix and every finite peak. More generally, for any compact planar constraint, finiteness of the boundary equality set in the capacity optimality condition implies finiteness of the entire equality set. This applies to arbitrary polygons, including nonsymmetric ones. For convex polygons with bounded diameter and bounded vertex count we obtain a common finite, nonconstructive bound that remains valid as the polygons flatten. The key step excludes complex curves of stationary points of the divergence from the output law. We deform the integral of the posterior mean and express the leading contribution of each edge of the support hull as a tangential vector times a finite sum of Gaussian residues. A projection argument controls cancellations within one sum, and a maximum principle for limiting directions handles ties between edges. Separately, we characterize binary optimality on ellipsoids and exhibit a failure of a complex continuation argument for ellipses.
+A scalar Gaussian channel with a peak constraint achieves capacity with finitely many signals. In two dimensions a disk can require a continuum of signals, even at arbitrarily small radius. We show that every nonempty compact polygonal constraint in the plane admits a unique capacity-achieving distribution with finite support at every amplitude. In particular, two real transmit antennas with individual peak limits need only a finite joint constellation for any invertible channel matrix in white Gaussian noise. Our result concerns the entire set of feasible signals at which the divergence to the optimal output law equals capacity. For an arbitrary compact planar constraint, we prove that finiteness of this set on the boundary implies finiteness throughout the constraint. The proof uses the convex hull of the optimal support. Its edges carry isolated atoms whose contributions to the complex extension of the averaged posterior mean rule out a curve of interior stationary points. For convex polygons we obtain a common finite bound depending only on diameter and vertex count, even as the polygons collapse to segments. The bound is nonconstructive. We also characterize when two signals suffice on an ellipsoid and give a binary example in which a proposed growth estimate for the analytic continuation on an ellipse fails.
 \end{abstract}
 \begin{IEEEkeywords}
 Amplitude constraints, channel capacity, discrete distributions, Gaussian channels, multiple-input multiple-output (MIMO) systems.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{S}{mith's} scalar result~\cite{Smith} gives a finite capacity-achieving
-constellation for each finite amplitude constraint. It also settles the real
-two-antenna box problem when the channel columns are orthogonal. An output
-rotation separates the scalar channels, output entropy is subadditive, and
-independent scalar optimizers attain equality. With oblique columns the
-noiseless received signal ranges over a parallelogram. Rotations preserving
-white noise cannot turn this set into a Cartesian product.
+\IEEEPARstart{H}{ow} many signals does it take to achieve the capacity of a
+peak-limited Gaussian channel? Consider a disk of radius $0<r<1$ in the
+plane and a regular $m$-gon inscribed in it, with independent standard
+Gaussian noise in each coordinate. On the disk the optimal signal is
+uniform on the circumference. On the polygon it is uniform on the $m$
+vertices. Both statements follow from the same calculation. The
+divergence from the conditional output law to the optimal output law
+is strictly convex in the signal at these radii, so it can attain its
+maximum only at extreme points. Symmetry then fixes the law
+(Sections~\ref{sec:pre} and~\ref{sec:uniform}). By increasing $m$ one
+can approximate the disk arbitrarily closely while retaining a finite
+optimal constellation at each step. What remains of this distinction
+when the radius is large enough for interior signals to compete with
+boundary signals?
 
-There is a second obstruction. In the plane, a real analytic optimality
-condition can hold on a curve while failing almost everywhere. Dytso
-\emph{et al.}~\cite[Thms.~3 and 8]{DGPS} obtained a nowhere dense,
-Lebesgue-null support and a boundary criterion at small radius.
-Eisen, Mazumdar and Mitran~\cite[Thm.~3, (101)]{EMM} place the support
-for compact constraints within a finite union of submanifolds of dimension
-at most one in the planar case. Their additional even-moment constraint
-can be made slack on a compact set. This dimension bound allows a full
-circle, as actually occurs for small disks. For example, on a disk of
-radius less than one the divergence is strictly convex by the posterior
-covariance formula below, and rotational invariance forces the unique
-optimizer to be uniform on the circumference.
+The question arises even with two transmit antennas and separate peak
+limits. Consider the real channel
+\[
+ Y=HX+Z,\qquad \|X\|_\infty\le A,\qquad Z\sim N(0,I_2),
+\]
+where $H$ is invertible, $0<A<\infty$, and $Z$ is independent of $X$.
+If the columns of $H$ are orthogonal, an output rotation separates
+the two scalar channels. Subadditivity of output entropy gives the sum
+of their capacities as an upper bound, attained by independent scalar
+optimizers. Smith's theorem~\cite{Smith} therefore supplies a finite
+product constellation. Oblique columns turn the input box into a
+parallelogram in the space of noiseless received signals. An
+orthogonal transformation preserves the angle between its sides.
+Applying $H^{-1}$ instead restores the box at the cost of correlating
+the noise. In either description the scalar argument loses the
+independence that made the product construction optimal.
+
+\subsection{What can be counted in a Gaussian channel?}
+The classical scalar argument counts zeros. For a feasible signal $s$,
+let $F(s)$ be the divergence from the output law given $s$ to the
+capacity-achieving output law, minus capacity. The variational
+condition gives $F(s)\le0$ with equality at every support point.
+Call any feasible zero a \emph{contact}. The distinction matters
+because a contact can receive zero probability, as we illustrate
+in Section~\ref{sec:ellipse}. On an interval, $F$ extends to an entire
+function and grows at real infinity. An accumulation of contacts
+would force it to vanish identically.
+
+Quantitative versions of this argument distinguish two kinds of
+cardinality. Dytso \emph{et al.}~\cite{DYPS} bound the number of scalar
+mass points by $O(A^2)$ for large normalized peak $A$ by counting
+crossings of a level by the output density. Recent preprints of
+Firdaus, Barletta and Dytso~\cite{FBD} and Li~\cite{Li} report,
+respectively, a lower bound of order $A^{4/3}$ and a leading
+asymptotic of that order. We use neither assertion. For a Euclidean
+ball, the corresponding quadratic upper bound in~\cite{DYPS} counts
+\emph{radii}. In the planar case Shamai and Bar-David~\cite{SBD}
+showed that the amplitude takes finitely many values while the phase
+is uniform and independent of the amplitude. Dytso \emph{et al.}~\cite{DAPS}
+characterized the largest radius for which a single sphere suffices.
+Even a single positive radius in this description requires infinitely
+many signals.
+
+Without rotational symmetry one can still restrict $F$ to any straight
+line and count its zeros on a bounded segment. A circle meets each
+line in at most two points, so such counts alone cannot exclude an
+entire curve of contacts. The general vector results in
+Table~\ref{tab:scope} make the remaining issue precise. Dytso
+\emph{et al.}~\cite[Thms.~3 and 8]{DGPS} established a nowhere dense
+support of Lebesgue measure zero and a small-radius boundary criterion.
+Eisen, Mazumdar and Mitran~\cite[Thm.~3, (101)]{EMM} cover the planar
+support by finitely many points and one-dimensional submanifolds.
+Their even-moment constraint can be chosen slack on a compact set.
+The disk shows why a dimension bound of one is sharp in that generality.
 
 \begin{table}[t]
 \caption{Planar support results in standard Gaussian noise. The radius
@@ -97,43 +146,72 @@ Theorems~\ref{th:finite} and~\ref{th:uniform}
 \end{tabular}
 \end{table}
 
-A useful benchmark in Table~\ref{tab:scope} follows by applying
-the subharmonicity test of Dytso, Barletta and Kramer~\cite[Lem.~2]{DBK}
-to a polygon. If $r\le\sqrt 2$, the Laplacian of the divergence is at
-least $2-r^2$. The strong maximum principle then precludes an interior
-maximum. On each side the scalar analytic argument gives only finitely
-many contacts. For larger polygons we must exclude curves in the
-interior, even curves meeting each straight line in finitely many points.
+For a polygon the line argument already handles every side.
+One can therefore finish the proof at small amplitude using the
+subharmonicity test of Dytso, Barletta and Kramer~\cite[Lem.~2]{DBK}.
+If the noiseless signals lie within radius $r$ of the origin, the
+posterior covariance formula gives $\Delta F\ge 2-r^2$. For
+$r\le\sqrt{2}$ the strong maximum principle excludes an interior
+contact, since $F$ cannot be constant on an open set. At larger radii
+this lower bound changes sign. The question becomes whether the
+interior can contain a continuum of maxima even though the boundary
+has only finitely many contacts.
 
-\subsection{Contributions and proof strategy}
-We prove that finitely many contacts on the boundary suffice at any
-amplitude. Here a contact means equality in the capacity optimality
-condition, even at a point unused by the optimal input. We also prove a
-uniform cardinality bound for convex polygons. It requires no lower bound
-on angles or area. It gives no algorithm for evaluating $N(D,m)$, and
-even arbitrarily small regular $m$-gons can require $m$ points.
+\subsection{Main results and the role of the support hull}
+Theorem~\ref{th:finite} answers this question for every compact planar
+constraint. Finitely many boundary contacts suffice to make the
+whole contact set finite. In particular the theorem applies to
+boundaries covered by finitely many polynomial arcs, including
+nonconvex polygons. Corollary~\ref{cor:box} settles the two-antenna
+problem for all angles compatible with invertibility.
+For a convex polygon of diameter at most $D$ with at most $m$ vertices,
+Theorem~\ref{th:uniform} gives a common bound $N(D,m)$ on the number
+of contacts. It requires no lower bound on area, edge length, or angle.
 
-Section~\ref{sec:pre} derives the analytic optimality condition.
-Section~\ref{sec:reduce} shifts attention from the constraint to the convex
-hull of the optimal support. Its edges carry isolated atoms, while
-interior contacts are stationary. Section~\ref{sec:contour} shows how
-these atoms determine the large complex values of the gradient through
-residues. The leading vector for a single edge is tangential. Its
-coefficient can vanish, but it stays large relative to the largest
-summand on suitable circles. In Section~\ref{sec:curve} this fact forces
-any stationary curve with one dominant edge to extend along a ray on
-which the normal equation fails. When two edges tie, their independent
-tangents restrict cancellation to sets too small to carry even a limit
-of such curves. Section~\ref{sec:uniform} treats degenerating polygons.
+The proof begins with a change of polygon. The feasible set is given,
+but the convex hull of the optimal support is unknown. Why work with
+the latter? Let $S$ have the optimal law, and put
+$m(y)=\E[S\mid S+Z=y]$. At an interior contact $s$ the first
+derivative condition reads
+\[
+  0=\nabla F(s)=s-\E[m(s+Z)].
+\]
+The outer average uses the output law for the single signal $s$.
+At every observation the Gaussian likelihood assigns positive
+weight to every part of the support of positive prior mass.
+The posterior mean therefore lies strictly inside the support hull
+relative to its affine span, as does its average. Hence in the full-dimensional case every support point on the
+hull boundary must be a boundary contact of the original constraint.
+Section~\ref{sec:reduce} uses this observation to show that the hull
+has only finitely many extreme points and that the support on its
+edges consists of isolated atoms. At this stage the law inside the
+hull can still have a continuous part.
 
-Curved boundaries require a separate analysis. Section~\ref{sec:ellipse}
-gives the exact binary threshold for ellipsoids, including equality and
-without a radius restriction. We compare with the accepted author
-manuscript of~\cite[Thms.~2 and 3]{DBK}. An optimal binary law also
-separates the entire continuation used here from a pointwise complex
-logarithm in that work. This identifies a gap in the argument for
-unequal small ellipses and leaves the general finiteness conclusion
-for those ellipses undecided here.
+Those edge atoms provide the missing information about interior
+contacts. A continuum of stationary points would give a complex
+analytic set reaching arbitrarily far from the real region of
+interest. In Section~\ref{sec:contour} we deform the integral for the
+averaged posterior mean. Far out along the normal to an edge, the
+atoms on the edge dominate the exponential transform of the input.
+The resulting poles in the posterior mean contribute in the tangential
+direction. Section~\ref{sec:curve} uses this separation of directions
+to rule out a stationary curve. When a single edge dominates, the
+tangential equation constrains the curve until the normal equation
+fails. When two edges compete, their independent tangents constrain
+the possible directions of escape, which must themselves satisfy a
+maximum principle. Section~\ref{sec:uniform} obtains uniformity by
+counting zeros near a limiting law, including limits supported on a line.
+
+Finally, Section~\ref{sec:ellipse} examines the boundary hypothesis
+itself. We give an exact criterion for binary optimality on ellipsoids
+in every dimension $d\ge2$. In the plane, at the threshold in
+Proposition~\ref{pr:binary}, both ends of the minor axis are contacts
+even though all mass lies at the ends of the major axis. A binary
+example also lets us test the
+complex continuation used for unequal planar semiaxes in the accepted
+manuscript of~\cite[Thms.~2 and 3]{DBK}. We identify a failure of the
+pointwise logarithm representation and the resulting growth estimate.
+The finiteness assertion for those ellipses remains undecided here.
 
 \section{Preliminaries and Notation}\label{sec:pre}
 Use natural logarithms and standard Gaussian noise $Z\sim N(0,I_d)$,
@@ -849,14 +927,32 @@ whose stated hypothesis uses $b\le a<\sqrt2$ and whose finite case
 includes $b<a$.
 
 \section{Conclusion}
-In the plane, finitely many boundary contacts suffice to exclude
-all interior continua of contacts. For polygonal constraints this
-gives finite optimal constellations at every amplitude. The uniform
-bound survives loss of dimension, but effective dependence on diameter
-and vertex count remains to be determined. Extending the argument to
-higher dimensions would require controlling contributions from faces
-of different dimensions. For ellipses outside the binary regime the
-principal obstacle here is to rule out equality along the whole boundary.
+The capacity problem for a planar polygon separates into two questions
+of different dimensions. Restriction to the sides controls the
+boundary contacts. The posterior mean then links those finitely many
+contacts to the geometry of the optimal support hull, even though the
+hull is unknown before optimization. This link allows the edge atoms
+to constrain all stationary points in the interior. For two real
+transmit antennas it gives a finite optimal constellation even when the
+channel couples the scalar signaling problems.
+
+The first quantitative question is how the smallest uniform bound
+$N(D,m)$ grows. The small regular polygons in the introduction force
+a lower bound of $m$ at every positive diameter allowance. A separate
+test is a square of increasing side length, for which the support
+size is the square of the scalar support size. Can one give an
+explicit bound for parallelograms of comparable diameter that remains
+valid as the angle tends to zero? The compactness argument controls
+this degeneration without estimating the multiplicities of the
+limiting zeros.
+
+For an ellipse the obstruction is already present on the boundary.
+Infinitely many boundary contacts force equality around the entire
+ellipse. Can unequal semiaxes preclude that identity outside the
+binary regime? The disk shows that some geometric hypothesis is
+essential. Proposition~\ref{pr:continuation} shows why a bound on a
+pointwise complex logarithm cannot by itself answer the question for
+the Gaussian average.
 
 \appendices
 \section{Holomorphic Disks and Local Counts}\label{app:local}

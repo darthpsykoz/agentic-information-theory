@@ -29,7 +29,7 @@
 \thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
 Prepared with AI assistance and cross-checked by an independent AI referee. Lean~4 verification is pending.
 Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/compound-bsc-z-reliability.html}.
-Public archive: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+Public archive: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~15, 2026} % PAPER-DATE
 }
 \markboth{Sphere-Packing Equality for a Compound Binary Channel}{Sphere-Packing Equality for a Compound Binary Channel}
 \begin{document}
@@ -37,24 +37,76 @@ Public archive: \url{https://github.com/gokhanmergen/agentic-information-theory}
 \thispagestyle{plain}
 
 \begin{abstract}
-When is the sphere-packing bound tight for a compound channel whose two states favor different input laws? We consider a Z-channel that changes a one to a zero with probability $b$ and a binary symmetric channel whose row Bhattacharyya coefficient is at most $\sqrt b$. For every $0<b<1$, we identify the optimized random-coding exponent and prove sphere-packing equality from the critical rate of the Z-channel up to, but excluding, capacity. The key comparison of Gallager functions holds on an interval containing every input law that optimizes the Z-channel function at a positive random-coding order. For $49/81\le b<1$, both limiting reliability exponents coincide with their respective Z-channel counterparts at every positive rate below capacity. Equal row coefficients give exactly one additional rate of sphere-packing equality, the critical rate of the symmetric channel. A strict coefficient inequality removes this isolated equality. Below an explicit threshold the exponent remains a binary distance optimization. A converse based on revealing surviving ones bounds that optimization tightly enough to establish strict separation from sphere packing throughout this range. Constant-weight codes and one minimum-distance decoder suffice even for maximal error.
+For a single discrete memoryless channel the random-coding and sphere-packing bounds agree on an interval extending up to capacity. We exhibit a compound binary channel for which sphere packing is also tight at one isolated rate below that interval. One state is a Z-channel that changes a one to a zero with probability $b$. The other is a binary symmetric channel with crossover $0<p<1/2$ and row Bhattacharyya coefficient at most $\sqrt b$. For every $0<b<1$ the Z-channel determines the compound capacity and the optimized random-coding exponent, with sphere-packing equality from its critical rate up to capacity. For $49/81\le b<1$ we characterize the full equality set at positive rates strictly below capacity. When the coefficients agree, the two states have a common cutoff rate but different critical rates. The reliability exponent follows the same straight line through both critical rates, and the smaller critical rate gives the isolated equality. Decreasing this matched crossover to any smaller positive value removes that equality while preserving both limiting reliability exponents. The proof compares Gallager functions at biased inputs and bounds the overlap of error events by revealing the surviving ones. Below an explicit threshold, the exponents reduce to a binary distance optimization. We establish strict separation from sphere packing there without evaluating that optimization.
 \end{abstract}
 \begin{IEEEkeywords}
 Compound channels, error exponents, sphere packing, Z-channel, constant-weight codes.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{A}{n} encoder and a decoder must communicate over one of two channels, with neither terminal told which channel is in use. Suppose that the channels have the same cutoff rate, but their sphere-packing curves touch the cutoff line at different rates. If the compound exponent follows this line through both contacts, the earlier contact can be an isolated point of equality. To classify all contacts we must also rule them out at lower rates where the exponent itself is unknown.
+\IEEEPARstart{S}{uppose} the transmitter and receiver know that a binary channel
+is either symmetric or can change only ones to zeros. The state stays
+fixed for the entire block, and neither terminal learns it. One might
+expect the main difficulty to be the choice of decoder. Yet if every
+codeword has the same Hamming weight, minimum distance is a
+maximum-likelihood rule in both states. On the one-sided channel, a
+received one identifies a transmitted one with certainty. Every
+codeword containing all the received ones then has the same likelihood,
+and these words are precisely the nearest neighbors. The harder
+question is whether a single collection of codewords can have the
+right error exponent for both noise mechanisms.
 
-Consider a Z-channel $Z_b$ that preserves zeros and flips ones with probability $b$, and a binary symmetric channel (BSC) $B_p$ with crossover probability $p$. Assume
+This distinction matters when using the sphere-packing bound to
+identify the reliability function. For a single channel, the
+random-coding bound of Gallager~\cite{Gallager} and the sphere-packing
+converse of Shannon, Gallager and Berlekamp~\cite{SGB} agree at high
+rates. In their parametric descriptions the random-coding optimization
+stops at order $\rho=1$, while sphere packing can use larger orders.
+At a differentiable transition the line of slope $-1$ supplied by
+order one is tangent to the sphere-packing curve at the critical rate.
+Two channels can supply the very same line and touch it at different
+rates. Can the earlier tangency survive as an isolated equality for a
+code that must work on both channels?
+
+\subsection{A common composition and two tangencies}
+Let $Z_b$ preserve zeros and change ones to zeros with probability $b$.
+Let $B_p$ be the binary symmetric channel (BSC) with crossover
+probability $p$. We consider
 \begin{equation}\label{eq:range}
 0<b<1,\qquad 0<p\le p_*=\tfrac12(1-\sqrt{1-b}).
 \end{equation}
-Their row Bhattacharyya coefficients are $z=\sqrt b$ and $2\sqrt{p(1-p)}\le z$. The channels have different optimal inputs and neither is an output degradation of the other. Still, on constant-weight codes minimum Hamming distance maximizes both likelihoods. The difficulty is to find one code whose error decays as fast as the optimal error for $Z_b$.
+The row Bhattacharyya coefficients, obtained by summing the geometric
+means of corresponding row entries, are $z=\sqrt b$ and
+$2\sqrt{p(1-p)}\le z$. At $p=p_*$ the two coefficients coincide.
+Both states then give the cutoff line $a-R$ with
+$a=\ln(2/(1+z))$ in nats. The BSC prefers the uniform input for
+capacity, whereas the Z-channel favors zeros.
 
-Gallager's random-coding bound~\cite{Gallager} and the sphere-packing converse of Shannon, Gallager and Berlekamp~\cite{SGB} use the same function $E_0$ with different ranges of its parameter $\rho$. Alsan's extremality theorem~\cite{Alsan} compares binary-input channels under the uniform law. When the order-one values agree, the BSC gives a lower bound on $E_0$ for all $\rho\ge1$ and an upper bound for $0<\rho<1$. For the latter direction, a strict inequality in the opposite direction at the smaller order would persist up to one by the same theorem. Our achievability argument needs the comparison below one at the generally biased input preferred by $Z_b$.
+The constant-composition approach of Csisz\'ar and
+K\"orner~\cite[Ch.~10]{CK} exposes the cost of this disagreement.
+One chooses a single fraction of ones before taking the worse of the
+two exponents. Madhow and Pursley~\cite[Prop.~3 and App.~B]{MP}
+analyzed a parallel receiver model in which the other subchannels
+are degraded versions of the best one. With its optimizing composition
+known at the encoder, the best subchannel determines their high-rate
+exponent. There is no such degradation order here. Producing $Z_b$
+from $B_p$ by output processing would force both BSC outputs to map to
+zero. Producing $B_p$ from $Z_b$ would require $p\ge b(1-p)$, whereas
+$p\le p_*< b/(1+b)$.
 
-For the matched BSC, Barg and McGregor~\cite{BM} and Burnashev~\cite{Burnashev} establish a segment of slope $-1$ up to its critical rate $t_B$. In particular, when $b\ge49/81$, we have $p_*>0.046$ and the BSC interval in Table~\ref{tab:scope} already follows from~\cite{BM}. Order-one coding then gives the same segment for the matched pair. To continue it through the higher rate $t_Z$, or to handle $p<p_*$, we need a converse for $Z_b$. One cannot generally assume that low-rate constructions transfer across states. Moeini, Dalai and Guill\'en i F\`abregas~\cite{Moeini} exhibit two binary-input, four-output channels with equal Bhattacharyya distances whose expurgated exponents cannot be attained simultaneously at sufficiently small positive rates.
+Nor does matching the row coefficients settle the question.
+Alsan~\cite{Alsan} compares Gallager functions $E_0$ at the uniform
+input. With equal order-one values the BSC is a lower comparator
+for $\rho\ge1$ and an upper comparator for $0<\rho<1$. The latter
+direction also follows by observing that a strict reverse inequality
+at a smaller order would persist up to one. For coding above the
+Z-channel critical rate we need this comparison at its generally
+biased optimizing input. At low rates even identical pairwise
+Bhattacharyya distances can conceal differences in the way error
+events overlap. In a recent preprint, Moeini, Dalai and
+Guill\'en i F\`abregas~\cite{Moeini} give two binary-input channels with
+four outputs and equal distances whose expurgated exponents cannot
+be achieved simultaneously at sufficiently small positive rates.
 
 \begin{table}[t]
 \caption{Comparison in nats. The rates and $a$ are defined in Section~\ref{sec:notation}. The last two rows assume $b\ge49/81$.}
@@ -71,7 +123,56 @@ Compound pair, this work & $a-R$ on $[r,t_Z]$, sphere-packing equality precisely
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:scope} summarizes the comparison. We remove the pure powers in each column of the Gallager sum and express the remainder as a concave function of a hyperbolic secant power. At low rates we follow the distance-distribution approach of~\cite{BM} but control overlaps of error events by exploiting the one-sided noise. Observing surviving ones progressively forces an ambiguous list to shrink unless some closer pair already accounts for the error. This reduces reliability to a weighted sum over binary distances. Section~\ref{sec:notation} states the results, Sections~\ref{sec:comparison} and~\ref{sec:high} establish the analytic comparison and high-rate formula, and Section~\ref{sec:low} derives the equality set. The appendices prove the estimates for the distance sum.
+\subsection{Which rates give equality?}
+Theorem~\ref{thm:high} shows that the Z-channel determines capacity
+and the optimized random-coding exponent throughout~\eqref{eq:range}.
+For every order strictly between zero and one, we prove a strict
+comparison on a whole interval of input biases containing the
+Z-channel optimizer. Removing the pure powers from each column of
+the Gallager sum leaves only the contribution from outputs that
+could arise from either input. The BSC has two such outputs and
+the Z-channel only one. A concavity argument compares their
+contributions at the same bias. The resulting exponent meets sphere
+packing from the Z-channel critical rate $t_Z$ up to, but excluding,
+its capacity $C_Z$.
+
+For $b\ge49/81$, Theorem~\ref{thm:low} classifies every equality at
+positive rates below $C_Z$. Write $t_B$ for the critical rate of the
+matched BSC $B_{p_*}$. The distinction in Table~\ref{tab:scope} is
+between reaching $t_B$ and continuing the line \emph{past} $t_B$.
+Barg and McGregor~\cite{BM} and Burnashev~\cite{Burnashev} establish
+a linear segment for the BSC. Since $p_*>0.046$ in this regime,
+their single-state converse and order-one coding already give
+the matched compound exponent $a-R$ on $[r,t_B]$, with $r$ defined
+in~\eqref{eq:rates}. The BSC converse ceases to force this line above
+$t_B$. We prove that the Z-channel itself forces it all the way to
+$t_Z>t_B$. For $p=p_*$ the set of equality rates is consequently
+$\{t_B\}\cup[t_Z,C_Z)$. Decreasing $p$ strictly removes the first
+point while leaving the reliability exponents unchanged.
+
+For example, take $b=16/25$ and $p=p_*=1/5$. The common coefficient
+is $z=4/5$, so $x=1/9$ and $q=4/9$ in~\eqref{eq:rates}. With $h$ denoting
+binary entropy in nats, the two critical rates are
+\[
+ t_B=\ln 2-h(1/3),\qquad t_Z=\ln 2-\tfrac9{10}h(4/9).
+\]
+Sphere packing is tight at $t_B$, strictly loose at every rate between
+these two values, and tight again for $t_Z\le R<C_Z$.
+
+The converse uses the one-sided noise a second time. Each surviving
+one restricts the list of possible transmitted words. Following this
+list as more ones are revealed controls the overlap of pairwise
+error events and relates the exponent below $r$ to a weighted sum
+over codeword distances. A strict gap estimate there rules out further
+contacts. The coding arguments use one constant-weight code and one
+decoder at each length and rate, even for maximal error over both
+states and their cleaner versions.
+
+Section~\ref{sec:notation} states the results precisely.
+Sections~\ref{sec:comparison} and~\ref{sec:high} prove the comparison
+and the high-rate formula. Section~\ref{sec:low} identifies the
+remaining contacts. The appendices give the scalar estimates and the
+two bounds on the distance sum.
 
 \section{Definitions and Results}\label{sec:notation}
 All logarithms are natural. Write $h(v)=-v\ln v-(1-v)\ln(1-v)$, with $0\ln0=0$. For $\cW=\{Z_b,B_p\}$ the state is fixed over $n$ memoryless uses. For $M_n(R)=\lceil e^{nR}\rceil$ equiprobable messages let $P_n(R)$ be the minimum over deterministic encoders and decoders of the larger state average error. Let $E_-(R)$ and $E_+(R)$ denote the limit inferior and superior of $-n^{-1}\ln P_n(R)$, respectively. Use $P_{Z,n},E_{Z,\pm}$ for $Z_b$ alone. At rate zero one message gives infinite exponent. We consider $0<R<C_Z$, with $C_Z=\max_w I(w,Z_b)$.
@@ -278,7 +379,31 @@ by $e^{-v}\le1-v+v^2/2$ for $v\ge0$. Hence $E_0\ge3d/4-5d^2/12>0.62d$. The match
 by Jensen's inequality, since at most $N^2/4$ unordered pairs disagree in each column. Thus $E_+=F_+\le d/2-R$. As $R\le r<0.1035d$, this proves the strict gap and completes Theorem~\ref{thm:low}.
 
 \section{Conclusion}
-The isolated equality occurs because the matched BSC bounds the exponent at its own critical rate, while the Z-channel forces the same line to continue beyond that rate. Even a strict decrease in the BSC crossover probability removes the contact. The exact optimization of the binary pair sum below $r$, existence of its limiting exponent there, and the extension of the low-rate converse to smaller $b$ remain open here.
+The isolated equality separates two roles a channel state can play.
+For $b\ge49/81$ the Z-channel determines both limiting reliability
+exponents throughout the positive rates below capacity. Yet at
+$p=p_*$ it is the symmetric state that makes the sphere-packing bound
+tight at $t_B$. The distinction can be seen by improving only that
+state. Its sphere-packing curve moves above the cutoff line at the
+earlier tangency, and the Z-channel still forces the same straight
+segment. Thus the set of rates at which the converse is sharp can
+change even when the optimal error exponents stay fixed.
+
+Two questions concern the limits of this description. First, how far
+below $49/81$ does the isolated equality persist? The comparison for
+biased inputs holds throughout $0<b<1$. The restriction enters the
+low-rate estimates, where one needs enough control of overlapping
+errors to continue the straight line through $t_B$. A converse at a
+single rate below $t_B$ that met the line could support the same
+interpolation argument.
+
+Second, for $0<R<r$ does the optimized weighted distance sum have
+a limiting exponential rate? The reduction to binary codes keeps
+the contributions of all distances, so a minimum-distance estimate
+alone can miss the effect of exponentially many pairs. Establishing
+convergence of that optimization would also settle existence of the
+reliability limit here for both the single Z-channel and the compound
+pair.
 
 \appendices
 \section{Scalar Estimates}\label{app:scalar}

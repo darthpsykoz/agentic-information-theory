@@ -32,7 +32,7 @@
 \thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
 Prepared with AI research assistance and cross-checked by an independent AI referee. Lean~4 verification is pending.
 Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/affine-deletion-redundancy.html};
-source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~15, 2026} % PAPER-DATE
 }
 
 \markboth{Affine Deletion Codes}{Affine Deletion Codes}
@@ -42,16 +42,91 @@ source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-
 \thispagestyle{plain}
 
 \begin{abstract}
-How much redundancy does a binary affine code need to correct $t$ adversarial deletions from a word of length $n$? We prove that the minimum redundancy is asymptotic to $2\sqrt{(2t-1)n}$ for every fixed positive $t$ and, more generally, whenever $\limsup t^5/n<32/9$. Our converse counts the independent parity checks supported on consecutive intervals. An interval with too few checks admits a projected word that can be aligned with itself using only strictly displaced matches. A dimension argument then produces a collision between distinct codewords if the interval is too long. For the matching construction, we separate payload blocks by markers that can carry information. One affine constraint per marker excludes every nonzero shift of magnitude at most $t$ between a marker and itself. Additional checks on sums of odd numbers of markers force corresponding markers to agree in any two words sharing a deletion output. The converse also gives a strict rate separation between binary affine and unrestricted codes for every sufficiently small positive constant fraction of insertions and deletions.
+Binary linear codes correcting a single deletion have rate at most one half, yet affine codes can approach rate one. How much redundancy must an affine encoder still pay for synchronization? We prove that the minimum redundancy for correcting $t$ adversarial deletions in a word of length $n$ is asymptotic to $2\sqrt{(2t-1)n}$ for every fixed positive $t$ and throughout the growing range $\limsup t^5/n<32/9$. For fixed $0<\delta<1/2$ and $t=\lfloor\delta n\rfloor$, the converse forces an asymptotic affine rate loss of at least $2\sqrt{2\delta(1+2\delta)}-6\delta$. This separates binary affine and unrestricted codes for every sufficiently small fixed positive fraction of insertions and deletions in total. Inside any nonempty interval supporting fewer than $2t-1$ independent parity checks, the converse finds a word that aligns with itself using only strictly displaced matches. If the interval is too long, a dimension count converts that alignment into a common deletion output of distinct words. The construction places variable markers between payloads. One affine check per marker rules out short nonzero shifts of the marker against itself. Checks on summaries of odd sums of markers leave at most $2t$ marker discrepancies in a confusable pair. A final syndrome eliminates these discrepancies. At most $2t-1$ payloads can differ, recovering the same factor as in the converse.
 \end{abstract}
 \begin{IEEEkeywords}
 Deletion codes, affine codes, synchronization errors, redundancy.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{A}{dding} a fixed binary vector to every codeword preserves Hamming distances but can change which pairs share a subsequence. For example, $00$ and $11$ have no common bit, whereas translating both by $01$ produces $01$ and $10$. The effect of translation persists at large block lengths. Linear codes correcting one deletion have rate at most one half~\cite{AGFC}, yet Cheng, Guruswami, Haeupler, and Li~\cite{CGHL} constructed binary affine codes with rate arbitrarily close to one correcting a positive fraction of insertions and deletions. In Section~10 of their author version they ask whether there is any separation between affine and unrestricted codes for these errors.
+\IEEEPARstart{D}{eleting} a bit erases both its value and its location. The receiver
+must compare symbols that may have occupied different coordinates at the encoder.
+This makes even a fixed, publicly known translation of a code consequential.
+The words $00$ and $11$ have disjoint single-deletion outputs. Add $01$ to both
+over $\mathbb F_2$ and the resulting words $01$ and $10$ have identical sets of
+outputs. Their Hamming distance has stayed equal to two.
 
-We answer this question affirmatively. For small fixed error fractions $\delta$, the rate loss forced by affinity is at least $2\sqrt{2\delta}-O(\delta)$, whereas unrestricted codes can achieve a loss of at most $2H_2(\delta)$, where $H_2$ denotes binary entropy. For a fixed number $t$ of deletions, we determine the leading term of the minimum affine redundancy, including its constant. In particular, two deletions require $(2\sqrt{3}+o(1))\sqrt n$ redundant bits. Table~\ref{tab:rates} distinguishes the regimes.
+An affine encoder has the form $x\mapsto Gx+u$ over $\mathbb F_2$ with $G$
+injective. Its image is a translate of a linear subspace, and its redundancy
+is the number of independent parity checks, whose right-hand sides may now
+be nonzero. How much of the redundancy required of a linear deletion code
+can one save just by choosing those right-hand sides? We consider codes of
+binary words of length $n$ and require correction of $t$ adversarial
+deletions. For words of equal initial length this also corrects any
+combination of at most $t$ insertions and deletions in total, as recalled
+in Section~II.
+
+\subsection{From one deletion to a positive fraction}
+For a single deletion, two classical bounds illustrate the range of possible
+answers. Levenshtein~\cite[Thm.~1]{Lev66} showed that the maximum size of an
+unrestricted binary code is asymptotic to $2^n/n$, with the lower bound
+$2^n/(n+1)$ obtained from the Varshamov--Tenengol'ts construction.
+Thus the optimal redundancy is $\log_2 n+o(1)$ bits. In a binary linear
+code even one deletion forces rate at most one half~\cite{AGFC}, attained
+for even lengths by repeating each bit twice. The linear restriction
+changes the redundancy from logarithmic to linear.
+
+Cheng, Guruswami, Haeupler and Li~\cite{CGHL} showed that a translation
+allows rates arbitrarily close to one even for a positive fraction of
+insertions and deletions. For each fixed rate gap $\epsilon>0$, Theorem~1.5
+of their author version gives an explicit binary affine family with efficient
+decoding, writing the correctable fraction as $O(\epsilon^3)$. In their
+Construction~8.2 a fixed pattern marks block boundaries. Inserting zeros
+periodically inside the blocks prevents the data from imitating that pattern.
+Both operations are compatible with an affine encoder because they occupy
+prescribed coordinates. This explains how a translation can provide
+synchronization information. The result at fixed $\epsilon$ leaves open
+the smallest possible cost of supplying that information as the rate tends
+to one. Section~10 of the same version asks whether affine and unrestricted
+codes for insertions and deletions admit any separation.
+
+For fixed $t$, the unrestricted benchmark remains logarithmic.
+Levenshtein's packing and maximality arguments~\cite[Lemma~2]{Lev66} give
+leading bounds $t\log_2 n-O_t(1)$ and $2t\log_2 n+O_t(1)$ on the minimum
+redundancy. For fixed $t\ge2$, an unrefereed preprint of En Gad~\cite[Thm.~1.1]{Gad}
+reports an upper bound of $(2t-1)\log_2 n+O_t(\log\log n)$ bits, even
+allowing substitutions in the total error budget. The hash there is linear
+in substring counts. A count of prescribed substrings can depend on products
+of input bits, so linearity in these counts need not give an affine code
+in the transmitted coordinates. We use these bounds only for comparison.
+
+\subsection{Two consequences of an interval bound}
+Let $A_t(n)$ be the minimum redundancy among binary affine codes and put
+$s=2t-1$. Theorem~\ref{th:lower} gives the finite converse
+\[
+ A_t(n)\ge\left\lceil 2\sqrt{s(n+s+1)}\right\rceil-3s
+ \qquad(1\le t\le n).
+\]
+Theorem~\ref{th:upper} complements it with
+\[
+ A_t(n)\le 2\sqrt{sn}+O(t^2\log n+t\log^2 n)
+ \qquad\text{if }\ \limsup_{n\to\infty}t^5/n<32/9 .
+\]
+In this range the bounds agree to leading order. One deletion costs
+$(2+o(1))\sqrt n$ bits and two cost $(2\sqrt3+o(1))\sqrt n$.
+For one deletion, both the ratio of linear to affine redundancy and the
+ratio of affine to unrestricted redundancy diverge with $n$.
+
+The converse continues to apply at a fixed error fraction
+$0<\delta<1/2$. With $t=\lfloor\delta n\rfloor$, Theorem~\ref{th:gap}
+gives a lower bound of $2\sqrt{2\delta(1+2\delta)}-6\delta$ on the
+limit inferior of the affine rate loss. Greedy packing gives unrestricted
+codes with asymptotic loss at most $2H_2(\delta)$, where $H_2$ is binary
+entropy. Since $H_2(\delta)=o(\sqrt{\delta})$ as $\delta$ decreases to
+zero, the two bounds strictly separate the rates for all sufficiently
+small fixed positive $\delta$. This answers the question in~\cite[Sec.~10]{CGHL}
+for the binary alphabet. Table~\ref{tab:rates} distinguishes this rate
+comparison from the sharp redundancy result for smaller budgets.
 \begin{table}[ht]
 \caption{Binary codes of length $n$. The rate loss is redundancy divided by $n$.}
 \label{tab:rates}
@@ -61,7 +136,7 @@ We answer this question affirmatively. For small fixed error fractions $\delta$,
 Code class & Deletion budget & Rate loss or redundancy\\
 \midrule
 Affine~\cite{CGHL} & Fixed fraction $O(\epsilon^3)$ & Loss $\epsilon$\\
-Affine, this work & Small fixed fraction $\delta$ & Loss $\ge 2\sqrt{2\delta}-6\delta-o(1)$\\
+Affine, this work & Small fixed fraction $\delta$ & Loss $\ge 2\sqrt{2\delta(1+2\delta)}-6\delta-o(1)$\\
 Unrestricted, greedy & Fixed fraction $\delta<1/2$ & Loss $\le 2H_2(\delta)$\\
 Unrestricted~\cite{Gad} & Fixed $t\ge2$ & $\le (2t-1)\log n+O_t(\log\log n)$ bits\\
 Affine, this work & $\limsup t^5/n<32/9$ & $(2+o(1))\sqrt{(2t-1)n}$ bits\\
@@ -69,12 +144,43 @@ Affine, this work & $\limsup t^5/n<32/9$ & $(2+o(1))\sqrt{(2t-1)n}$ bits\\
 \end{tabular}
 \end{table}
 
-Theorem~1.5 of the author version of~\cite{CGHL} states the efficiently decodable fraction as $O(\epsilon^3)$ for fixed rate gap $\epsilon$. Its construction uses fixed boundaries and inserts zeros inside data blocks to prevent spurious boundaries. This fixed-gap guarantee does not give sharp redundancy for bounded $t$. The unrestricted bound in Table~\ref{tab:rates} is reported in an unrefereed preprint~\cite[Th.~1.1]{Gad}. Its hash is linear in substring counts, which need not be affine in the transmitted bits. Neither comparison is an input to our proofs.
+\subsection{Why the same factor appears twice}
+A linear code contains the zero word, which matches itself at every
+displacement. A translate may exclude every constant word. The converse
+in Section~\ref{sec:lower} finds a substitute on an interval supporting
+fewer than $s$ independent checks. Take consecutive differences modulo
+two. A sum of at most $s-1$ prefix indicators realizes the required
+syndrome in the derivative space, so some projected word has at most
+$t-1$ runs of ones in its derivative. On a constant stretch the word
+matches itself at displacement one. On an alternating stretch it matches
+at displacement two, with each derivative run costing one extra deletion
+per copy. The resulting strictly displaced alignment uses at most $t$
+deletions per copy. It provides a consistent system of equations in which
+a long interval allows enough freedom to obtain two distinct codewords.
+Partitioning into intervals that just support $s$ checks bounds the total
+length in terms of the redundancy.
 
-\subsection{Proof strategy}
-For linear codes a displaced alignment can always be imposed on the zero word. An affine translate can exclude that word. Section~\ref{sec:lower} finds an alternative using the binary derivative on an interval. Each run of ones in the derivative allows a shift by two instead of one at a cost of one extra deletion per word. This gives a threshold of $2t-1$ local checks. Summing over disjoint intervals then yields a bound on the length in terms of the redundancy.
+The construction in Section~\ref{sec:upper} faces the reverse problem.
+It must interrupt displaced matches without fixing so many coordinates
+that the leading constant is lost. A single affine constraint suffices to
+exclude every self-shift of a marker by one through $t$ positions. For
+$t=2$, for instance, a three-bit marker need only have opposite endpoints.
+The difficulty is that two different valid markers may still overlap at
+a nonzero shift. We compare short linear summaries of sums of consecutive
+markers. Odd group sizes preserve the nonzero right-hand side of the local
+check. Beginning with large groups and working down to single markers
+forces the summaries to agree. Along an alignment, at most $2t$ markers
+can be disrupted by deletions. All remaining markers must agree bit for
+bit, since their equal summaries rule out displacement. A separate
+syndrome on the full markers resolves the possible exceptions.
 
-Section~\ref{sec:upper} recovers the same factor $2t-1$ by counting payload blocks that can differ. Fixed markers would charge every marker bit to redundancy. Instead we spend one local check per marker and protect short linear summaries of groups of markers. These summaries rule out a common shift even when the two words use different markers. Section~\ref{sec:gap} derives the rate separation.
+Each differing payload now requires a displacement somewhere along the
+alignment. Returning to zero at the end and crossing the intervening
+markers requires at least $h+1$ deletion steps if $h>0$ payloads differ.
+The two copies together allow $2t$ steps, leaving at most $s$ differing
+payloads to protect. Balancing the cost of one check per marker against
+the checks for these $s$ payloads yields the leading constant.
+Section~\ref{sec:gap} completes the comparison at fixed error fractions.
 
 \section{Preliminaries and Notation}
 All logarithms have base two. A code $C\subseteq\mathbb F_2^n$ corrects $t$ deletions if distinct codewords have no common subsequence of length $n-t$. Equivalently, it corrects any combination of at most $t$ insertions and deletions in total. Indeed, two words giving the same received string would be joined by at most $2t$ such operations. Equal initial and final lengths imply at most $t$ deletions along this path, so at least $n-t$ original symbols survive in order. The converse follows by considering deletions alone.
@@ -201,7 +307,29 @@ For all sufficiently large $n$ we have $p=t/n\in(0,1/2)$. Each binary pattern wi
 \end{IEEEproof}
 
 \section{Conclusion}
-The same factor $2t-1$ governs the local check threshold in the converse and the number of differing payloads in the construction. The condition on $t^5/n$ ensures room for the markers. Whether the asymptotic formula persists beyond this range remains open. The separation leaves undetermined both the optimal affine rate at constant error fractions and the leading logarithmic redundancy coefficient for unrestricted two-deletion codes.
+For one deletion the three redundancy scales are now distinct. An unrestricted
+code needs about $\log_2 n$ bits, an affine code needs about $2\sqrt n$,
+and a linear code needs at least $n/2$. The difference between the last two
+scales reflects what a nonzero parity-check syndrome can do. It can prevent
+a marker from matching a shifted copy of itself while leaving most of its
+coordinates free. Conversely, too few local checks always admit a word
+with a displaced alignment, whatever syndrome the encoder chooses.
+
+For growing $t$, the restriction on $t^5/n$ comes from physical space in
+the word. The construction needs about $\sqrt{(2t-1)n}$ markers of length
+$\tfrac38t^2+O(t)$. Although most marker bits can carry information, their
+positions must still fit. Can one use shorter markers or share positions
+between synchronization checks while retaining the same leading redundancy?
+In particular, does the equivalent persist for $t$ growing faster than
+$n^{1/5}$?
+
+At a fixed small error fraction $\delta$, the converse forces a rate loss
+of order at least $\sqrt{\delta}$. Is there an affine family with loss
+$O(\sqrt{\delta})$ as $\delta$ tends to zero? The separation from unrestricted
+codes leaves this question open. It also leaves the logarithmic coefficient
+for unrestricted two-deletion codes undetermined. There the gap between the
+packing lower bound and the reported substring-hash upper bound concerns
+two versus three bits per $\log_2 n$, well below the affine scale.
 
 \section*{Acknowledgment}
 This work was carried out by AI agents under human direction. An independent AI referee cross-checked the proofs and comparisons. Lean~4 verification is pending. No separate human review was performed.

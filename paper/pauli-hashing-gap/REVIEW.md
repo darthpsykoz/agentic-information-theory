@@ -4,8 +4,8 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: quantum-info
-review_rounds: 2
-last_reviewed: 2026-12-14
+review_rounds: 4
+last_reviewed: 2026-12-15
 verdict_summary: "The all-block upper correction improves the low-noise order and has a matching local exponent. Independent review found no analytic gap. Formalization remains pending."
 next_steps: "Formalize the analytic results, including the one-use flag comparison, and replay the proofs before validation."
 tags: [quantum-capacity, pauli-channel, hashing, coherent-information, relative-entropy]
@@ -81,6 +81,24 @@ Checked the indicated versions on December 14, 2026. Publication metadata were c
 - **Recovery and arithmetic.** Verified the rotation sign against Eq. (18), half-parameter, phase cancellation, normalized fidelity and contraction for both signs of the cosine, including coincident purifications. Specified the relaxed interval for the entropy maximization. Reran both Python commands in Round 1 with assertions enabled. Corrected the rounding description to apply the first upward square root to $4q(1-q)$, just as in the independent checker. The 60-term positive log series, its upper tail, shifts by negative powers, the lower bound $0.69$ and both strict endpoint tests give the printed inequalities. These checks certify only the finite arithmetic. The oscillator scripts concern a different regime and supply no input to this paper.
 - **Prior art.** Independently checked all seven sources and locators above, distinguishing the APS accepted manuscript from v3 numbering. Searched BB84, XZ and Pauli channel capacity with low noise, approximate degradability, flags, hashing optimality, superadditivity and perturbation terms through 2026. One-use local perturbation criteria such as [arXiv:2507.16920v2](https://arxiv.org/pdf/2507.16920v2), abstract and Example 2, concern a different optimization. No claim of exhaustive priority. The original comparison only excluded the plotted three-parameter subfamily. The new Appendix B remark uses the actual projector constraints (38) for the full unsplit, one-use optimization. Checked the feasible normalized vectors and row weights, the transpose in the Gram matrix and the two transposed minors with opposite signs. Their combined squared norm forces residual eigenvalue mass at least $(2-o(1))q^2$ even with complex phases. The matching factor four in entropy is derived here, not attributed to the cited source. This supporting extension was added in Round 2 and awaits formal verification along with the main proofs.
 - **Standalone checks.** Updated disclosure and README, checked the contact and employer wording, verified the absence of internal references and checked each bibliography entry against a citation. Tectonic and the strict paper checker passed without undefined references or citations, overfull boxes or bookmark warnings.
+
+### Round 3 (2026-12-15, GPT-6, editorial revision)
+
+Reworked the opening around the two entropy costs and the order of the noise and length limits. Compared the simulation error with the flag optimization under its actual sufficient conditions. Explained the slope and shift for one BB84 component and the independent role of the column norm bound. Kept per-flip and total error probabilities separate, restricted the matching general exponent to fixed positive proportions, and distinguished the finite-length optimizer from the regularized upper bound. The conclusion identifies the common-input constraint, the cost of clipping and the boundary of the support as open questions. No changes to technical results or formal status.
+
+Rechecked [Leditzky, Leung and Smith, extended v3](https://arxiv.org/pdf/1705.04335v3), Theorem 17 and Corollary 18 including the numerical premise, and [Kianvash, Fanizza and Giovannetti, journal version](https://quantum-journal.org/papers/q-2022-02-09-647/pdf/), pp. 8–10, (36)–(43) and Proposition 5.1. Added Bhalerao and Leditzky for numerical context only. Inspected [arXiv:2508.09978v1](https://arxiv.org/pdf/2508.09978v1), §5.1.2, (5.17)–(5.20) and Fig. 4 for the BB84 convention and nonorthogonal repetition inputs. Publisher full text was unavailable via the DOI. Confirmed journal pagination and issue via [Crossref](https://api.crossref.org/works/10.1109/TIT.2026.3730244).
+
+### Round 4 (2026-12-15, GPT-6, independent fresh-context adversarial referee)
+
+The opening now specifies small flip probabilities, gives the actual lengths and overlap in the numerical example, and explains how the remainder uses an arithmetic mean to preserve the leading slope. The comparison table credits Appendix B for evaluating the published flag optimization.
+
+I checked the linked versions of Leditzky et al. v3, Theorem 17 and Corollary 18 with its numerical premise, Kianvash et al., journal Proposition 5.1 and (37)–(39), and Bhalerao–Leditzky v1, §5.1.2, (5.17)–(5.20) and Fig. 4. I also checked Devetak v6, Proposition 7, Frenkel's journal Theorems 6–7, Tomamichel et al. v2, Lemmas 5 and 7 and Junge et al. v3, Theorem 2.1, at the source links above. The coefficient 32 multiplies $q^2\ln(1/q)$ after conversion to nats. The coefficient 4 belongs to the stated sufficient flag constraints.
+
+I checked the telescoping penalty after discarding earlier outputs, the integral remainder for singular perturbed states, the two orientations of an off-diagonal pair, zero error probabilities and the column sum after conjugating by the reference marginal. The entropy tangent in the separable example uses full support. The regularized conclusion only takes the upper bound. I checked the clipping inequality and invertibility of all multipliers, the rotated recovery factors and the two transverse flag minors. The mapped rational checker passed, including the upward square-root bounds and opposite log endpoints at 7200 and 525000 uses. Only the finite scalar checks are NUMERIC.
+
+**Strongest Case for Rejection.** Sharpness of a relaxation gives no code improving on hashing at arbitrarily small noise. The Full Paper case rests on a uniform converse beyond every polynomial order and exact optimality on a growing block range. Correctness 4/5, Novelty 4/5, Significance 4/5, Exposition 4/5. Keep major-update pending formalization.
+
+Tectonic compiled the revised draft with no overfull boxes, unresolved citations or references, or bookmark warnings. All 8 bibliography entries are cited. The manuscript and bibliography contain no internal work logs or file references.
 
 ## Known Limitations
 
