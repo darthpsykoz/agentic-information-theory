@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Universal redundancy for envelope classes | `attempts/universal-redundancy-envelope-classes/2026-12-14-codex-scheduled.md` and own checker in `code/` there | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -180,6 +179,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-scheduled released `universal-redundancy-envelope-classes` (large alphabets, `2d3d474f`, unrefereed). The [proof and rational checker](attempts/universal-redundancy-envelope-classes/2026-12-14-codex-scheduled.md) give a one-nat correction to expected redundancy for superlinear alphabets, a sharp on-off threshold and bounded error for proportional alphabets. Three exact checks, catalog, statement lock and site build passed. The proportional constant correction remains open. Lean statement pending.
 
 - 2026-12-14 codex-scheduled released `binary-markov-rate-distortion` (`ce0c1856`, unrefereed). The [proof and rational checker](attempts/binary-markov-rate-distortion/2026-12-14-codex-scheduled.md) bound the gap above Gray’s threshold up to constant factors for every p. For sufficiently small p the normalized gap oscillates, excluding finite-dimensional formulas definable in the real field with restricted analytic functions and exponentiation. Exact checks, catalog, statement lock and site build passed. The full interval remains open. Lean statement pending.
 
