@@ -23,6 +23,7 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.SpexRecovery
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.PhaseRegimes
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.PhaseBoundaries
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.NoiselessPhase
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.ChenScarlettRecovery
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
@@ -363,10 +364,17 @@ theorem groupTesting_above_threshold {θ p β ε : ℝ} (hθ : θ ∈ Set.Ioo (0
   have hx₀ : 0 < x := (Real.log_pos (by norm_num)).trans_le hx.1
   exact spex_floor_recovery_at_budget hθ hp cited hx₀ hb' hβ'.2 hI hLocal hε
 
+/-- Vanishing statistical error above each fixed test multiplier. -/
+def StatisticalRecoveryAboveThreshold (θ p : ℝ) : Prop :=
+  ∀ β ε : ℝ, 1/threshold θ p < β → 0 < ε →
+    ∀ᶠ n : ℕ in atTop, ∃ D : RecoveryDesign n ⌊(n : ℝ)^θ⌋₊,
+      (D.tests : ℝ) ≤ β*⌊(n : ℝ)^θ⌋₊*Real.log n ∧ 1-ε ≤ D.success p
+
 /-- Every positive rate below the formula is achieved by a single sequence
-of designs and decoders, conditional on the statistical SPEX theorem. -/
-theorem groupTesting_rate_achievable {θ p R : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
-    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedSpexFixedSlackSuccess θ p)
+of designs and decoders whenever recovery is available above each fixed
+test multiplier. -/
+theorem groupTesting_rate_achievable_of_above_threshold {θ p R : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (available : StatisticalRecoveryAboveThreshold θ p)
     (hR : 0 < R) (hbelow : R < (1-θ)*threshold θ p/Real.log 2) :
     GroupTestingRateAchievable θ p R := by
   let B := threshold θ p
@@ -402,12 +410,20 @@ theorem groupTesting_rate_achievable {θ p R : ℝ} (hθ : θ ∈ Set.Ioo (0 : �
   have hnn (n) (D : A n) : 0 ≤ cost n D :=
     sub_nonneg.mpr (D.1.success_le_one ⟨hp.1.le,hp.2.le.trans (by norm_num)⟩ (floorSparsity_le hθ n))
   have htol (ε : ℝ) (hε : 0 < ε) : ∀ᶠ n : ℕ in atTop, ∃ D, cost n D ≤ ε := by
-    filter_upwards [hevent,groupTesting_above_threshold hθ hp cited hβ hε] with n hh hD
+    filter_upwards [hevent,available β ε hβ hε] with n hh hD
     obtain ⟨D,hT,hS⟩ := hD
     exact ⟨⟨D,hT.trans hh⟩, by change 1-D.success p ≤ ε; linarith only [hS]⟩
   obtain ⟨D,hD⟩ := select_vanishing_cost hne cost hnn htol
   refine ⟨hR,fun n => (D n).1.pointMass,fun n => (D n).2,?_⟩
   simpa [cost] using (tendsto_const_nhds (x := (1 : ℝ))).sub hD
+
+/-- Statistical achievability under the named SPEX premise. -/
+theorem groupTesting_rate_achievable {θ p R : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedSpexFixedSlackSuccess θ p)
+    (hR : 0 < R) (hbelow : R < (1-θ)*threshold θ p/Real.log 2) :
+    GroupTestingRateAchievable θ p R :=
+  groupTesting_rate_achievable_of_above_threshold hθ hp
+    (fun _ _ => groupTesting_above_threshold hθ hp cited) hR hbelow
 
 /-- The full strong converse gives the operational capacity upper bound. -/
 theorem groupTesting_rate_le_limit {θ p R : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
@@ -423,10 +439,9 @@ theorem groupTesting_rate_le_limit {θ p R : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ
   letI := d.probability
   exact (not_lt_of_ge (hl d.tests d.law d.decoder ((hD n).trans hn) d.nonneg d.normalized)) hh
 
-/-- Exact statistical capacity conditional on the published SPEX success
-guarantee. -/
-theorem groupTesting_capacity {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
-    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedSpexFixedSlackSuccess θ p) :
+/-- Exact statistical capacity given recovery above each fixed test multiplier. -/
+theorem groupTesting_capacity_of_above_threshold {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (available : StatisticalRecoveryAboveThreshold θ p) :
     groupTestingCapacity θ p = (1-θ)*threshold θ p/Real.log 2 := by
   let C := (1-θ)*threshold θ p/Real.log 2
   let rates := {R | GroupTestingRateAchievable θ p R}
@@ -434,15 +449,22 @@ theorem groupTesting_capacity {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
       (Real.log_pos (by norm_num))
   have hbound (R : ℝ) (hR : R ∈ rates) : R ≤ C := groupTesting_rate_le_limit hθ hp hR
   have hne : rates.Nonempty :=
-    ⟨C/2,groupTesting_rate_achievable hθ hp cited (by positivity) (by linarith)⟩
+    ⟨C/2,groupTesting_rate_achievable_of_above_threshold hθ hp available (by positivity) (by linarith)⟩
   have hb : BddAbove rates := ⟨C,hbound⟩
   apply le_antisymm (csSup_le hne hbound)
   apply le_of_not_gt
   intro h
   obtain ⟨r,hr,hcr⟩ := exists_between (show max (sSup rates) 0 < C from max_lt h hC)
   have hr₀ : 0 < r := (le_max_right _ _).trans_lt hr
-  have hmem : r ∈ rates := groupTesting_rate_achievable hθ hp cited hr₀ hcr
+  have hmem : r ∈ rates := groupTesting_rate_achievable_of_above_threshold hθ hp available hr₀ hcr
   exact (not_lt_of_ge (le_csSup hb hmem)) ((le_max_left _ _).trans_lt hr)
+
+/-- Exact statistical capacity under the named SPEX premise. -/
+theorem groupTesting_capacity {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedSpexFixedSlackSuccess θ p) :
+    groupTestingCapacity θ p = (1-θ)*threshold θ p/Real.log 2 :=
+  groupTesting_capacity_of_above_threshold hθ hp
+    (fun _ _ => groupTesting_above_threshold hθ hp cited)
 
 /-- Every successful sequence eventually exceeds every smaller fixed test
 multiplier. The conclusion applies to randomized designs. -/
@@ -482,8 +504,8 @@ theorem groupTesting_exactRecovery_tests_lower {θ p β : ℝ} (hθ : θ ∈ Set
 
 /-- There is a single successful sequence whose test count has the
 optimal first-order coefficient. -/
-theorem groupTesting_exactRecovery_tests_sharp {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
-    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedSpexFixedSlackSuccess θ p) :
+theorem groupTesting_exactRecovery_tests_sharp_of_above_threshold {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (available : StatisticalRecoveryAboveThreshold θ p) :
     ∃ D : ∀ n : ℕ, RecoveryDesign n ⌊(n : ℝ)^θ⌋₊,
       Tendsto (fun n => (D n).success p) atTop (𝓝 1) ∧
         Tendsto (fun n => ((D n).tests : ℝ)/((⌊(n : ℝ)^θ⌋₊ : ℝ)*Real.log n))
@@ -502,7 +524,7 @@ theorem groupTesting_exactRecovery_tests_sharp {θ p : ℝ} (hθ : θ ∈ Set.Io
   have hL : Tendsto (fun n : ℕ => Real.log (n : ℝ)) atTop atTop :=
     Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
   have htol (ε : ℝ) (hε : 0 < ε) : ∀ᶠ n : ℕ in atTop, ∃ D, cost n D ≤ ε := by
-    filter_upwards [groupTesting_above_threshold hθ hp cited (show C < C+ε by linarith) hε,
+    filter_upwards [available (C+ε) ε (show C < C+ε by linarith) hε,
       eventually_ge_atTop (1 : ℕ),hL.eventually_ge_atTop 1] with n hD hn hLn
     obtain ⟨D,hT,hS⟩ := hD
     have hk : (0 : ℝ) < k n := by
@@ -525,6 +547,16 @@ theorem groupTesting_exactRecovery_tests_sharp {θ p : ℝ} (hθ : θ ∈ Set.Io
   have ht : t n (D n)-C ≤ cost n (D n) := le_max_right _ _
   change t n (D n) < β
   linarith only [ht,hn]
+
+/-- Sharp statistical test count under the named SPEX premise. -/
+theorem groupTesting_exactRecovery_tests_sharp {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedSpexFixedSlackSuccess θ p) :
+    ∃ D : ∀ n : ℕ, RecoveryDesign n ⌊(n : ℝ)^θ⌋₊,
+      Tendsto (fun n => (D n).success p) atTop (𝓝 1) ∧
+        Tendsto (fun n => ((D n).tests : ℝ)/((⌊(n : ℝ)^θ⌋₊ : ℝ)*Real.log n))
+          atTop (𝓝 (1/threshold θ p)) :=
+  groupTesting_exactRecovery_tests_sharp_of_above_threshold hθ hp
+    (fun _ _ => groupTesting_above_threshold hθ hp cited)
 
 private theorem threshold_eq_of_pool_max {θ p x : ℝ} (hx : x ∈ Set.Icc (Real.log 2) 1)
     (hmax : ∀ y ∈ Set.Icc (Real.log 2) 1,
@@ -684,9 +716,9 @@ theorem groupTesting_criticalExponents_tendsto_noiseless :
     simp only [x,dif_pos hp]
 
 /-- The information, balanced and deletion phase values apply to the
-actual operational capacity conditional on the published SPEX guarantee. -/
-theorem groupTesting_operational_phase_values {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) (1/2))
-    (θ : Set.Ioo (0 : ℝ) 1) (cited : CitedSpexFixedSlackSuccess θ p) :
+actual operational capacity when recovery is available above the threshold. -/
+theorem groupTesting_operational_phase_values_of_above_threshold {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) (1/2))
+    (θ : Set.Ioo (0 : ℝ) 1) (available : StatisticalRecoveryAboveThreshold θ p) :
     (θ ≤ informationCriticalExponent hp →
       groupTestingCapacity θ p = 1-binaryEntropy p/Real.log 2) ∧
     (informationCriticalExponent hp < θ → θ < deletionCriticalExponent hp →
@@ -694,7 +726,7 @@ theorem groupTesting_operational_phase_values {p : ℝ} (hp : p ∈ Set.Ioo (0 :
     (deletionCriticalExponent hp ≤ θ →
       groupTestingCapacity θ p = (1-(θ : ℝ))*rowDeletion θ p (deletionOptimizer hp θ)/Real.log 2 ∧
         groupTestingCapacity θ p < 1-binaryEntropy p/Real.log 2) := by
-  rw [groupTesting_capacity θ.2 hp cited]
+  rw [groupTesting_capacity_of_above_threshold θ.2 hp available]
   refine ⟨fun h => (groupTesting_phase_information hp θ h).1,?_,?_⟩
   · intro h₀ h₁
     obtain ⟨_,_,_,_,_,h,_⟩ := groupTesting_phase_balanced hp θ h₀ h₁
@@ -702,6 +734,53 @@ theorem groupTesting_operational_phase_values {p : ℝ} (hp : p ∈ Set.Ioo (0 :
   · intro h
     obtain ⟨_,he,hlt,_⟩ := groupTesting_phase_deletion hp θ h
     exact ⟨by rw [he],hlt⟩
+
+/-- Independent statistical achievability from Chen–Scarlett's
+near-constant tests-per-item maximum-likelihood theorem. -/
+theorem groupTesting_chenScarlett_above_threshold {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedChenScarlettNearConstantSuccess θ p) :
+    StatisticalRecoveryAboveThreshold θ p := by
+  intro β ε hβ hε
+  obtain ⟨x,hx,β',hβ',hb',hI,hLocal⟩ := threshold_spex_parameters hθ hp hβ
+  have hx₀ : 0 < x := (Real.log_pos (by norm_num)).trans_le hx.1
+  have hF := (spex_local_threshold_iff hθ.1 hθ.2 hp.1 hp.2 hx₀ hb').mp hLocal
+  have hI' : 1-θ < β*rowInformation p x :=
+    hI.trans (mul_lt_mul_of_pos_right hβ'.2 (rowInformation_positive hp hx.1))
+  exact chenScarlett_floor_recovery_at_budget hθ hp cited hx₀ (hb'.trans hβ'.2) hI'
+    (hF.trans hβ'.2) hε
+
+theorem groupTesting_rate_achievable_chenScarlett {θ p R : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedChenScarlettNearConstantSuccess θ p)
+    (hR : 0 < R) (hbelow : R < (1-θ)*threshold θ p/Real.log 2) :
+    GroupTestingRateAchievable θ p R :=
+  groupTesting_rate_achievable_of_above_threshold hθ hp
+    (groupTesting_chenScarlett_above_threshold hθ hp cited) hR hbelow
+
+theorem groupTesting_capacity_chenScarlett {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedChenScarlettNearConstantSuccess θ p) :
+    groupTestingCapacity θ p = (1-θ)*threshold θ p/Real.log 2 :=
+  groupTesting_capacity_of_above_threshold hθ hp (groupTesting_chenScarlett_above_threshold hθ hp cited)
+
+theorem groupTesting_exactRecovery_tests_chenScarlett {θ p : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : p ∈ Set.Ioo (0 : ℝ) (1/2)) (cited : CitedChenScarlettNearConstantSuccess θ p) :
+    ∃ D : ∀ n : ℕ, RecoveryDesign n ⌊(n : ℝ)^θ⌋₊,
+      Tendsto (fun n => (D n).success p) atTop (𝓝 1) ∧
+        Tendsto (fun n => ((D n).tests : ℝ)/((⌊(n : ℝ)^θ⌋₊ : ℝ)*Real.log n))
+          atTop (𝓝 (1/threshold θ p)) :=
+  groupTesting_exactRecovery_tests_sharp_of_above_threshold hθ hp
+    (groupTesting_chenScarlett_above_threshold hθ hp cited)
+
+theorem groupTesting_operational_phase_values_chenScarlett {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) (1/2))
+    (θ : Set.Ioo (0 : ℝ) 1) (cited : CitedChenScarlettNearConstantSuccess θ p) :
+    (θ ≤ informationCriticalExponent hp →
+      groupTestingCapacity θ p = 1-binaryEntropy p/Real.log 2) ∧
+    (informationCriticalExponent hp < θ → θ < deletionCriticalExponent hp →
+      groupTestingCapacity θ p < 1-binaryEntropy p/Real.log 2) ∧
+    (deletionCriticalExponent hp ≤ θ →
+      groupTestingCapacity θ p = (1-(θ : ℝ))*rowDeletion θ p (deletionOptimizer hp θ)/Real.log 2 ∧
+        groupTestingCapacity θ p < 1-binaryEntropy p/Real.log 2) :=
+  groupTesting_operational_phase_values_of_above_threshold hp θ
+    (groupTesting_chenScarlett_above_threshold θ.2 hp cited)
 
 open Lean Elab Command in
 run_cmd do
